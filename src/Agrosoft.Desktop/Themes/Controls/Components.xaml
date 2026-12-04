@@ -1,0 +1,308 @@
+<!--
+  Componentes de página compartidos por los módulos (estilos repetidos en las páginas del prototipo):
+  títulos, tarjetas, pestañas subrayadas, insignias, encabezados filtrables, marco de modal y estado vacío.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Agrosoft;component/Themes/Converters.xaml" />
+        <ResourceDictionary Source="/Agrosoft;component/Themes/Tokens/Tokens.xaml" />
+        <ResourceDictionary Source="/Agrosoft;component/Themes/Controls/Buttons.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- ═══ Textos ═══ -->
+
+    <!-- h1 de página: Outfit 800, 26 px, #0f172a -->
+    <Style x:Key="Pagina.Titulo" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+        <Setter Property="FontWeight" Value="ExtraBold" />
+        <Setter Property="FontSize" Value="26" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.TextStrong}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- Subtítulo de página: 13 px, #64748b, interlineado 1,5 -->
+    <Style x:Key="Pagina.Subtitulo" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="LineHeight" Value="19.5" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Margin" Value="0,6,0,0" />
+        <Setter Property="MaxWidth" Value="900" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+
+    <!-- Título de sección dentro de una tarjeta: Outfit 700, 16 px -->
+    <Style x:Key="Seccion.Titulo" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.TextStrong}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- Título verde de sección (SectionTitle de Dashboard/Configuración) -->
+    <Style x:Key="Seccion.TituloVerde" TargetType="TextBlock" BasedOn="{StaticResource Seccion.Titulo}">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="#15733E" />
+    </Style>
+
+    <!-- Etiqueta pequeña en mayúsculas de las tarjetas (LOTES, UNIDAD, ZONA) -->
+    <Style x:Key="Texto.Rotulo" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text3}" />
+    </Style>
+
+    <!-- ═══ Tarjeta: fondo blanco, borde #e2e8f0, radio 12, sombra 0 1px 4px rgba(0,0,0,.05) ═══ -->
+    <Style x:Key="Tarjeta" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Padding" Value="20" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid>
+                        <Border Background="White" CornerRadius="12">
+                            <Border.Effect>
+                                <DropShadowEffect Color="Black" Opacity="0.05" BlurRadius="4" ShadowDepth="1" Direction="270" />
+                            </Border.Effect>
+                        </Border>
+                        <Border Background="White" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1"
+                                CornerRadius="12" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter />
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Tarjeta sin relleno (tablas que llegan al borde) -->
+    <Style x:Key="Tarjeta.SinRelleno" TargetType="ContentControl" BasedOn="{StaticResource Tarjeta}">
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <!-- ═══ Pestañas subrayadas (nav de tabs: 12 px, activo #15733e con línea de 2 px) ═══ -->
+    <Style x:Key="Pestanas.Barra" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Margin" Value="0,0,0,20" />
+    </Style>
+
+    <Style x:Key="Pestana" TargetType="RadioButton">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Margin" Value="0,0,24,0" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Linea" Background="Transparent" BorderBrush="Transparent" BorderThickness="0,0,0,2" Padding="2,0,2,11">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Linea" Property="BorderBrush" Value="#15733E" />
+                            <Setter Property="Foreground" Value="#15733E" />
+                            <Setter Property="FontWeight" Value="Bold" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="#15733E" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ═══ Insignia de estado ═══ -->
+    <Style TargetType="controls:Insignia">
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Padding" Value="9,4" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:Insignia">
+                    <Border CornerRadius="999" Padding="{TemplateBinding Padding}"
+                            Background="{Binding Fondo, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource HexToBrush}}">
+                        <TextBlock Text="{TemplateBinding Texto}" FontSize="{TemplateBinding FontSize}" FontWeight="{TemplateBinding FontWeight}"
+                                   Foreground="{Binding Tinta, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource HexToBrush}}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ═══ Encabezado de columna filtrable ═══ -->
+    <Style TargetType="controls:FiltroColumna">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:FiltroColumna">
+                    <Grid>
+                        <ToggleButton x:Name="Disparador" Cursor="Hand" Focusable="False" AutomationProperties.Name="{TemplateBinding AutomationProperties.Name}"
+                                      IsChecked="{Binding EstaAbierto, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                      IsHitTestVisible="{Binding IsOpen, ElementName=Menu, Converter={StaticResource InverseBool}}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="Bd" Background="Transparent" CornerRadius="6" Padding="6,5" Margin="-6,-5">
+                                        <ContentPresenter />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#EEF2F1" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="Texto" Text="{TemplateBinding Etiqueta}" VerticalAlignment="Center"
+                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=controls:FiltroColumna}}" />
+                                <controls:Icon x:Name="Flecha" Data="{StaticResource Icon.ChevronDown}" Size="12" StrokeWidth="2.2" Margin="5,0,0,0"
+                                               Foreground="{Binding Foreground, ElementName=Texto}" />
+                                <TextBlock x:Name="Triangulo" Text="▾" Margin="5,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"
+                                           Foreground="{Binding Foreground, ElementName=Texto}" />
+                                <Ellipse x:Name="Punto" Width="5" Height="5" Fill="#15733E" Margin="5,0,0,0" Visibility="Collapsed" />
+                            </StackPanel>
+                        </ToggleButton>
+                        <Popup x:Name="Menu" PlacementTarget="{Binding ElementName=Disparador}" Placement="Bottom" VerticalOffset="7"
+                               StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade"
+                               IsOpen="{Binding EstaAbierto, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                            <Grid Margin="0,0,14,18" Width="210">
+                                <Border Background="White" CornerRadius="10" Effect="{StaticResource Shadow.Popup}" />
+                                <Border Background="White" BorderBrush="#DCE5DF" BorderThickness="1" CornerRadius="10" Padding="6">
+                                    <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto">
+                                        <ItemsControl ItemsSource="{TemplateBinding Opciones}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type controls:OpcionFiltro}">
+                                                    <Button Content="{Binding Texto}" CommandParameter="{Binding Valor}"
+                                                            Command="{Binding ElegirCommand, RelativeSource={RelativeSource AncestorType=controls:FiltroColumna}}">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button" BasedOn="{StaticResource Button.Base}">
+                                                                <Setter Property="MinHeight" Value="34" />
+                                                                <Setter Property="Padding" Value="10,0" />
+                                                                <Setter Property="FontSize" Value="11" />
+                                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                                                <Setter Property="Foreground" Value="{StaticResource Brush.Text2}" />
+                                                                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                                                                <Setter Property="controls:ButtonAssist.CornerRadius" Value="7" />
+                                                                <Setter Property="controls:ButtonAssist.EsPlano" Value="True" />
+                                                                <Style.Triggers>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter Property="Background" Value="#F3F7F4" />
+                                                                        <Setter Property="Foreground" Value="#15733E" />
+                                                                    </Trigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                </Border>
+                            </Grid>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="EstaActivo" Value="True">
+                            <Setter TargetName="Texto" Property="Foreground" Value="#15733E" />
+                            <Setter TargetName="Punto" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <!-- Píldora de Inventario: fondo fijo, alto 27, triángulo en lugar de la flecha y sin punto -->
+                        <Trigger Property="EsPildora" Value="True">
+                            <Setter TargetName="Disparador" Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="Bd" Background="#EEF2F1" CornerRadius="6" Padding="6,0" MinHeight="27">
+                                            <ContentPresenter VerticalAlignment="Center" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding EstaActivo, RelativeSource={RelativeSource AncestorType=controls:FiltroColumna}}" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#EAF6EE" />
+                                            </DataTrigger>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#E2E8F0" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Setter Property="HorizontalAlignment" Value="Left" />
+                            <Setter TargetName="Texto" Property="Foreground" Value="#64748B" />
+                            <Setter TargetName="Flecha" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="Triangulo" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Punto" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="EsPildora" Value="True" />
+                                <Condition Property="EstaAbierto" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Triangulo" Property="Text" Value="▴" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="EsPildora" Value="True" />
+                                <Condition Property="EstaActivo" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Texto" Property="Foreground" Value="#15733E" />
+                        </MultiTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ═══ Marco de modal: tarjeta blanca radio 14, relleno 28, título verde y botón X ═══ -->
+    <Style x:Key="Modal.Marco" TargetType="HeaderedContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Padding" Value="28" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="HeaderedContentControl">
+                    <Border Background="White" CornerRadius="14" Padding="{TemplateBinding Padding}">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Top" Margin="0,0,0,18"
+                                  Visibility="{TemplateBinding Header, Converter={StaticResource NullOrEmptyToVisibility}}">
+                                <TextBlock Text="{TemplateBinding Header}" VerticalAlignment="Center" Margin="0,0,40,0" TextWrapping="Wrap"
+                                           FontFamily="{StaticResource Font.Display}" FontWeight="Bold" FontSize="17" Foreground="#15803D" />
+                                <Button Style="{StaticResource Boton.CerrarModal}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                        Command="{Binding CerrarCommand}" AutomationProperties.Name="Cerrar">
+                                    <controls:Icon Data="{StaticResource Icon.X}" Size="14" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                </Button>
+                            </Grid>
+                            <ContentPresenter />
+                        </DockPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ═══ Estado vacío (ícono gris, texto centrado) ═══ -->
+    <Style x:Key="Vacio.Texto" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text3}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- ═══ Aviso informativo azul (infoBox del prototipo) ═══ -->
+    <Style x:Key="Aviso.Info" TargetType="Border">
+        <Setter Property="Background" Value="#E0F2FE" />
+        <Setter Property="BorderBrush" Value="#BAE6FD" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="Padding" Value="12,11" />
+        <Setter Property="TextElement.Foreground" Value="#075985" />
+        <Setter Property="TextElement.FontSize" Value="11" />
+    </Style>
+</ResourceDictionary>

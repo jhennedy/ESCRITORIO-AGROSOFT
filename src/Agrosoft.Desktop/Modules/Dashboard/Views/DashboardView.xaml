@@ -1,0 +1,43 @@
+<!--
+  Contenedor del Dashboard: muestra la vista del rol del usuario (Dashboard.tsx del prototipo).
+  La vista se elige por el tipo de DashboardViewModel.Panel.
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Dashboard.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Dashboard.ViewModels"
+             xmlns:adminVm="clr-namespace:Agrosoft.Desktop.Modules.Dashboard.ViewModels.Administrador"
+             xmlns:tecnicoVm="clr-namespace:Agrosoft.Desktop.Modules.Dashboard.ViewModels.Tecnico"
+             xmlns:aprendizVm="clr-namespace:Agrosoft.Desktop.Modules.Dashboard.ViewModels.Aprendiz"
+             xmlns:admin="clr-namespace:Agrosoft.Desktop.Modules.Dashboard.Views.Administrador"
+             xmlns:tecnico="clr-namespace:Agrosoft.Desktop.Modules.Dashboard.Views.Tecnico"
+             xmlns:aprendiz="clr-namespace:Agrosoft.Desktop.Modules.Dashboard.Views.Aprendiz"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:DashboardViewModel}"
+             d:DesignWidth="1060" d:DesignHeight="900">
+
+    <UserControl.Resources>
+        <DataTemplate DataType="{x:Type adminVm:DashboardAdministradorViewModel}">
+            <admin:DashboardAdministradorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type tecnicoVm:DashboardTecnicoViewModel}">
+            <tecnico:DashboardTecnicoView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type aprendizVm:DashboardAprendizViewModel}">
+            <aprendiz:DashboardAprendizView />
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <!-- Error de carga -->
+        <Border Margin="0,0,0,16" Padding="12,10" CornerRadius="8" BorderThickness="1"
+                Background="{StaticResource Brush.DangerBg}" BorderBrush="{StaticResource Brush.DangerBorde}"
+                Visibility="{Binding MensajeError, Converter={StaticResource NullOrEmptyToVisibility}}">
+            <TextBlock Text="{Binding MensajeError}" FontSize="13" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
+        </Border>
+
+        <ContentControl Content="{Binding Panel}" Focusable="False" />
+    </StackPanel>
+</UserControl>

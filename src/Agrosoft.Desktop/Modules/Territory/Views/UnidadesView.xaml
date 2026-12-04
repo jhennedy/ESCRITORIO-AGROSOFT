@@ -1,0 +1,125 @@
+<!--
+  Territorio y Cultivos (UnidadesProductivas.tsx): tarjetas de unidades productivas en una cuadrícula
+  "repeat(auto-fill, minmax(310px, 1fr))" con separación de 18. Con el formulario abierto se muestra
+  "Nueva unidad productiva" en su lugar.
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Territory.Views.UnidadesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Territory.ViewModels"
+             xmlns:views="clr-namespace:Agrosoft.Desktop.Modules.Territory.Views"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:UnidadesViewModel}"
+             d:DesignWidth="1060" d:DesignHeight="700">
+
+    <UserControl.Resources>
+        <!-- Rótulo de dato en la tarjeta: 10 px, negrita, #94a3b8, mayúsculas -->
+        <Style x:Key="Unidad.Rotulo" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Text3}" />
+            <Setter Property="Margin" Value="0,0,0,3" />
+        </Style>
+        <Style x:Key="Unidad.Dato" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.TextBody}" />
+            <Setter Property="LineHeight" Value="15" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid controls:ScrollAssist.IrArribaCon="{Binding Formulario}">
+        <!-- Formulario "Nueva unidad productiva" -->
+        <ContentControl Focusable="False" Content="{Binding Formulario}"
+                        Visibility="{Binding Formulario, Converter={StaticResource NullOrEmptyToVisibility}}">
+            <ContentControl.ContentTemplate>
+                <DataTemplate DataType="{x:Type vm:UnidadFormularioViewModel}">
+                    <views:UnidadFormularioView />
+                </DataTemplate>
+            </ContentControl.ContentTemplate>
+        </ContentControl>
+
+        <!-- Lista de unidades -->
+        <StackPanel Visibility="{Binding Formulario, Converter={StaticResource NullOrEmptyToVisibility}, ConverterParameter=Invert}">
+            <DockPanel Margin="0,0,0,20">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Boton.PrincipalGrande}" VerticalAlignment="Top" Margin="18,0,0,0"
+                        Command="{Binding NuevaUnidadCommand}" AutomationProperties.Name="Nueva unidad productiva"
+                        Visibility="{Binding PuedeCrear, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:Icon Data="{StaticResource Icon.Plus}" Size="15" Foreground="White" />
+                        <TextBlock Text="Nueva unidad productiva" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <StackPanel>
+                    <TextBlock Text="Territorio y Cultivos" Style="{StaticResource Pagina.Titulo}" Foreground="#14532D" />
+                    <TextBlock Style="{StaticResource Pagina.Subtitulo}" MaxWidth="740"
+                               Text="Organiza la finca por unidades productivas. Dentro de cada unidad se registran sus lotes, sublotes y cultivos." />
+                </StackPanel>
+            </DockPanel>
+
+            <ItemsControl ItemsSource="{Binding Unidades}" Margin="0,0,-18,0" Focusable="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid VerticalAlignment="Top"
+                                     Columns="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ColumnasAuto}, ConverterParameter=310:18}" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:UnidadTarjeta}">
+                        <ContentControl Style="{StaticResource Tarjeta}" Margin="0,0,18,18">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,10">
+                                    <controls:Insignia DockPanel.Dock="Right" VerticalAlignment="Top" Margin="12,0,0,0" FontSize="11" Padding="10,4"
+                                                       Texto="{Binding Estado.Texto}" Fondo="{Binding Estado.Fondo}" Tinta="{Binding Estado.Tinta}" />
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Nombre}" FontFamily="{StaticResource Font.Display}" FontWeight="Bold"
+                                                   FontSize="18" Foreground="#14532D" TextWrapping="Wrap" />
+                                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                            <controls:Icon Data="{StaticResource Icon.UserRound}" Size="12" Foreground="{StaticResource Brush.TextMuted}" />
+                                            <TextBlock Text="{Binding Responsable}" Margin="5,0,0,0" FontSize="11"
+                                                       Foreground="{StaticResource Brush.TextMuted}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DockPanel>
+                                <TextBlock Text="{Binding Descripcion}" MinHeight="42" Margin="0,0,0,16" TextWrapping="Wrap"
+                                           FontSize="12" LineHeight="18.6" Foreground="{StaticResource Brush.TextMuted}" />
+                                <Border Padding="0,13" BorderThickness="0,1" BorderBrush="{StaticResource Brush.Divider}">
+                                    <UniformGrid Columns="3">
+                                        <StackPanel Margin="0,0,8,0">
+                                            <TextBlock Text="LOTES" Style="{StaticResource Unidad.Rotulo}" />
+                                            <TextBlock Text="{Binding Lotes}" Style="{StaticResource Unidad.Dato}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,8,0">
+                                            <TextBlock Text="CULTIVOS" Style="{StaticResource Unidad.Rotulo}" />
+                                            <TextBlock Text="{Binding Cultivos}" Style="{StaticResource Unidad.Dato}" />
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock Text="ÁREA" Style="{StaticResource Unidad.Rotulo}" />
+                                            <TextBlock Text="{Binding Area}" Style="{StaticResource Unidad.Dato}" />
+                                        </StackPanel>
+                                    </UniformGrid>
+                                </Border>
+                                <Button Style="{StaticResource Boton.Enlace}" Content="Ver lotes y cultivos →" Margin="0,15,0,0"
+                                        Foreground="#15803D" AutomationProperties.Name="{Binding Nombre, StringFormat='Ver lotes y cultivos de {0}'}"
+                                        Command="{Binding DataContext.VerDetalleCommand, RelativeSource={RelativeSource AncestorType=views:UnidadesView}}"
+                                        CommandParameter="{Binding Id}" />
+                            </StackPanel>
+                        </ContentControl>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Sin unidades -->
+            <StackPanel Margin="0,48" HorizontalAlignment="Center"
+                        Visibility="{Binding NoHayUnidades, Converter={StaticResource BoolToVisibility}}">
+                <controls:Icon Data="{StaticResource Icon.Sprout}" Size="38" Foreground="#86EFAC" Margin="0,0,0,10" />
+                <TextBlock Text="No se encontraron unidades productivas" FontSize="13" FontWeight="SemiBold"
+                           Foreground="{StaticResource Brush.Text3}" HorizontalAlignment="Center" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</UserControl>

@@ -1,0 +1,204 @@
+<!-- Estructura principal tras iniciar sesión (Layout.tsx): menú lateral, barra superior, contenido y diálogo de salida. -->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Shell.Views.ShellView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:shell="clr-namespace:Agrosoft.Desktop.Modules.Shell.Views"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Shell.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:ShellViewModel}"
+             d:DesignWidth="1366" d:DesignHeight="820">
+
+    <UserControl.InputBindings>
+        <KeyBinding Key="Escape" Command="{Binding CancelarCierreSesionCommand}" />
+    </UserControl.InputBindings>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="256" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Contenido (columna 2) -->
+        <Grid Grid.Column="1" Background="{StaticResource Brush.AppBackground}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="60" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <shell:HeaderView DataContext="{Binding Header}" Panel.ZIndex="1" />
+
+            <!-- Contenedor de páginas: desplazamiento vertical; las tablas anchas se desplazan en horizontal por sí solas
+                 (overflow-x: auto del prototipo) para no romper el diseño adaptable de cada página. -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                          Focusable="False" controls:ScrollAssist.IrArribaCon="{Binding Navegacion.VistaActual}">
+                <StackPanel Margin="24">
+                    <!-- Barra del cultivo activo (Layout.tsx): borde #bbd8c5, fondo #f0fdf4, texto #166534 -->
+                    <Border Margin="0,0,0,18" Padding="14,10" CornerRadius="10" BorderThickness="1"
+                            BorderBrush="#BBD8C5" Background="#F0FDF4"
+                            Visibility="{Binding BarraCultivo.EsVisible, Converter={StaticResource BoolToVisibility}}"
+                            AutomationProperties.Name="Cultivo activo">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Cambiar cultivo" Margin="10,0,0,0" VerticalAlignment="Center"
+                                    Command="{Binding BarraCultivo.CambiarCultivoCommand}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource Button.Base}">
+                                        <Setter Property="Background" Value="White" />
+                                        <Setter Property="BorderBrush" Value="#86C79F" />
+                                        <Setter Property="BorderThickness" Value="1" />
+                                        <Setter Property="Foreground" Value="#15733E" />
+                                        <Setter Property="FontSize" Value="12" />
+                                        <Setter Property="FontWeight" Value="Bold" />
+                                        <Setter Property="Padding" Value="12,6" />
+                                        <Setter Property="controls:ButtonAssist.CornerRadius" Value="8" />
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <TextBlock Text="{Binding BarraCultivo.Texto}" VerticalAlignment="Center" TextWrapping="Wrap"
+                                       FontSize="12" LineHeight="18" FontWeight="SemiBold" Foreground="#166534" />
+                        </DockPanel>
+                    </Border>
+                    <!-- Integración con la API (no forma parte del prototipo; solo aparece cuando aplica):
+                         etiqueta de datos de demostración, barra de carga y aviso de error con «Reintentar». -->
+                    <Border Margin="0,0,0,14" Padding="12,8" CornerRadius="8" BorderThickness="1"
+                            BorderBrush="#FCD34D" Background="#FFFBEB"
+                            Visibility="{Binding DatosDemostracion, Converter={StaticResource BoolToVisibility}}"
+                            AutomationProperties.Name="Datos de demostración">
+                        <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="#92400E">
+                            <Run Text="Datos de demostración." FontWeight="Bold" />
+                            <Run Text="Este módulo aún no está conectado a la base de datos de Agrosoft: los cambios no se guardan." />
+                        </TextBlock>
+                    </Border>
+                    <ProgressBar Height="3" Margin="0,0,0,12" IsIndeterminate="True" BorderThickness="0"
+                                 Background="#DCFCE7" Foreground="#15733E" AutomationProperties.Name="Cargando datos"
+                                 Visibility="{Binding Navegacion.VistaActual.EstaCargando, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
+                    <Border Margin="0,0,0,14" Padding="14,10" CornerRadius="10" BorderThickness="1"
+                            BorderBrush="#FECACA" Background="#FEF2F2" AutomationProperties.Name="Error al cargar"
+                            Visibility="{Binding Navegacion.VistaActual.ErrorCarga, Converter={StaticResource NullOrEmptyToVisibility}, FallbackValue=Collapsed}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Reintentar" Margin="10,0,0,0" VerticalAlignment="Center"
+                                    Command="{Binding Navegacion.VistaActual.ReintentarCargaCommand}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource Button.Base}">
+                                        <Setter Property="Background" Value="White" />
+                                        <Setter Property="BorderBrush" Value="#FCA5A5" />
+                                        <Setter Property="BorderThickness" Value="1" />
+                                        <Setter Property="Foreground" Value="#B91C1C" />
+                                        <Setter Property="FontSize" Value="12" />
+                                        <Setter Property="FontWeight" Value="Bold" />
+                                        <Setter Property="Padding" Value="12,6" />
+                                        <Setter Property="controls:ButtonAssist.CornerRadius" Value="8" />
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <controls:Icon Data="{StaticResource Icon.CircleX}" Size="15" Foreground="#B91C1C" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Navegacion.VistaActual.ErrorCarga}" Margin="8,0,0,0" VerticalAlignment="Center"
+                                       TextWrapping="Wrap" FontSize="12" LineHeight="18" FontWeight="SemiBold" Foreground="#991B1B" />
+                        </DockPanel>
+                    </Border>
+                    <ContentControl Content="{Binding Navegacion.VistaActual}" Focusable="False" />
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- Menú lateral (columna 1, encima del contenido para proyectar su sombra) -->
+        <shell:SidebarView DataContext="{Binding Sidebar}" Panel.ZIndex="2" />
+
+        <!-- Asistente virtual flotante (ChatAssistant.tsx), encima del contenido y debajo del diálogo de salida -->
+        <shell:AsistenteView Grid.ColumnSpan="2" Panel.ZIndex="5" DataContext="{Binding Asistente}"
+                             HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,88" />
+
+        <!-- Ventana modal de la página actual (overlay rgba(0,0,0,.4) a pantalla completa, alto máximo 90 %) -->
+        <Grid x:Name="CapaModal" Grid.ColumnSpan="2" Panel.ZIndex="8" Background="#66000000">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="{Binding Dialogos.Actual, Converter={StaticResource NullOrEmptyToVisibility}}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Dialogos.Actual.PantallaCompleta}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Margin="14"
+                  Width="{Binding Dialogos.Actual.Ancho}"
+                  MaxWidth="{Binding ActualWidth, ElementName=CapaModal, Converter={StaticResource Multiplicar}, ConverterParameter=0.95}"
+                  MaxHeight="{Binding ActualHeight, ElementName=CapaModal, Converter={StaticResource Multiplicar}, ConverterParameter=0.9}">
+                <Border Background="White" CornerRadius="14">
+                    <Border.Effect>
+                        <DropShadowEffect Color="Black" Opacity="0.2" BlurRadius="60" ShadowDepth="20" Direction="270" />
+                    </Border.Effect>
+                </Border>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False"
+                              controls:ScrollAssist.IrArribaCon="{Binding Dialogos.Actual}">
+                    <ContentControl Content="{Binding Dialogos.Actual}" Focusable="False" />
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+
+        <!-- Diálogo a pantalla completa (reports-pdf-overlay): cubre toda la ventana -->
+        <ContentControl Grid.ColumnSpan="2" Panel.ZIndex="8" Focusable="False">
+            <ContentControl.Style>
+                <Style TargetType="ContentControl">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Dialogos.Actual.PantallaCompleta}" Value="True">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Setter Property="Content" Value="{Binding Dialogos.Actual}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ContentControl.Style>
+        </ContentControl>
+
+        <!-- Aviso de confirmación (toast): arriba a la derecha, verde #15803d, 3 segundos -->
+        <Border Grid.ColumnSpan="2" Panel.ZIndex="9" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,80,24,0"
+                Padding="18,12" CornerRadius="10" Background="#15803D" IsHitTestVisible="False"
+                Visibility="{Binding Notificador.Mensaje, Converter={StaticResource NullOrEmptyToVisibility}}"
+                AutomationProperties.LiveSetting="Polite">
+            <Border.Effect>
+                <DropShadowEffect Color="Black" Opacity="0.15" BlurRadius="24" ShadowDepth="8" Direction="270" />
+            </Border.Effect>
+            <StackPanel Orientation="Horizontal">
+                <controls:Icon Data="{StaticResource Icon.CircleCheck}" Size="15" Foreground="White" />
+                <TextBlock Text="{Binding Notificador.Mensaje}" Margin="8,0,0,0" FontSize="13" FontWeight="Medium"
+                           Foreground="White" VerticalAlignment="Center" />
+            </StackPanel>
+        </Border>
+
+        <!-- Diálogo "¿Cerrar sesión?" -->
+        <Grid Grid.ColumnSpan="2" Panel.ZIndex="10" Background="{StaticResource Brush.Overlay}"
+              Visibility="{Binding MostrarDialogoCierreSesion, Converter={StaticResource BoolToVisibility}}">
+            <Grid Width="380" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border Background="White" CornerRadius="{StaticResource Radius.Lg}" Effect="{StaticResource Shadow.Dialog}" />
+                <Border Padding="32" CornerRadius="{StaticResource Radius.Lg}" Background="White">
+                    <StackPanel>
+                        <Grid Width="56" Height="56" Margin="0,0,0,14" HorizontalAlignment="Center">
+                            <Ellipse Fill="{StaticResource Brush.DangerBg}" />
+                            <controls:Icon Data="{StaticResource Icon.LogOut}" Size="24" Foreground="{StaticResource Brush.Danger}" />
+                        </Grid>
+                        <TextBlock Text="¿Cerrar sesión?" HorizontalAlignment="Center" Margin="0,0,0,8"
+                                   FontFamily="{StaticResource Font.Display}" FontWeight="Bold" FontSize="18"
+                                   Foreground="{StaticResource Brush.TextStrong}" />
+                        <TextBlock TextAlignment="Center" TextWrapping="Wrap" FontSize="13" LineHeight="19.5"
+                                   Foreground="{StaticResource Brush.TextMuted}"
+                                   Text="¿Estás seguro de que deseas cerrar sesión? Tendrás que volver a iniciar sesión para acceder al sistema." />
+                        <Grid Margin="0,20,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button Style="{StaticResource Button.Secondary}" Content="Cancelar" IsCancel="True"
+                                    Command="{Binding CancelarCierreSesionCommand}" />
+                            <Button Grid.Column="2" Style="{StaticResource Button.Danger}" Content="Cerrar sesión"
+                                    Command="{Binding ConfirmarCierreSesionCommand}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

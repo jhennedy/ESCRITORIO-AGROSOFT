@@ -1,0 +1,228 @@
+<!--
+  Finanzas (Finanzas.tsx): pestañas, encabezado con "Registrar transacción", 4 indicadores, tabla de transacciones
+  (ancho mínimo 1180) con filtros ▾ en Fecha y hora, Tipo, Categoría, Origen y Usuario, pie y aviso informativo.
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Finance.Views.FinanzasView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Finance.ViewModels"
+             xmlns:views="clr-namespace:Agrosoft.Desktop.Modules.Finance.Views"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:FinanzasViewModel}"
+             d:DesignWidth="1200">
+
+    <UserControl.Resources>
+        <ResourceDictionary Source="/Agrosoft;component/Modules/Finance/Views/FinanzasEstilos.xaml" />
+    </UserControl.Resources>
+
+    <StackPanel MaxWidth="1440" Margin="0,0,0,24">
+        <views:PestanasFinanzas />
+
+        <DockPanel Margin="0,0,0,20">
+            <Button DockPanel.Dock="Right" Style="{StaticResource Fin.Primario}" VerticalAlignment="Top" Margin="22,0,0,0"
+                    Command="{Binding RegistrarTransaccionCommand}" Visibility="{Binding PuedeCrear, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel Orientation="Horizontal">
+                    <controls:Icon Data="{StaticResource Icon.Plus}" Size="15" Foreground="White" />
+                    <TextBlock Text="Registrar transacción" Margin="7,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <StackPanel>
+                <TextBlock Text="Finanzas" Style="{StaticResource Fin.Titulo}" />
+                <TextBlock Style="{StaticResource Fin.Subtitulo}"
+                           Text="Ingresos y egresos de la finca. Las ventas, las compras de insumos y los costos de las actividades se registran solos; lo demás se agrega a mano." />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Indicadores -->
+        <UniformGrid Columns="4" Margin="0,0,-13,16">
+            <UniformGrid.Resources>
+                <Style TargetType="Border" BasedOn="{StaticResource Fin.Tarjeta}">
+                    <Setter Property="Margin" Value="0,0,13,0" />
+                    <Setter Property="Padding" Value="18,16" />
+                </Style>
+            </UniformGrid.Resources>
+            <Border>
+                <StackPanel>
+                    <TextBlock Text="Ingresos" Style="{StaticResource Fin.KpiRotulo}" />
+                    <TextBlock Text="{Binding Ingresos}" Style="{StaticResource Fin.KpiValor}" Foreground="#15803D" />
+                </StackPanel>
+            </Border>
+            <Border>
+                <StackPanel>
+                    <TextBlock Text="Egresos" Style="{StaticResource Fin.KpiRotulo}" />
+                    <TextBlock Text="{Binding Egresos}" Style="{StaticResource Fin.KpiValor}" Foreground="#B92F2F" />
+                </StackPanel>
+            </Border>
+            <Border>
+                <StackPanel>
+                    <TextBlock Text="Balance" Style="{StaticResource Fin.KpiRotulo}" />
+                    <TextBlock Text="{Binding Balance}" Style="{StaticResource Fin.KpiValor}" />
+                </StackPanel>
+            </Border>
+            <Border>
+                <StackPanel>
+                    <TextBlock Text="Automáticas" Style="{StaticResource Fin.KpiRotulo}" />
+                    <TextBlock Text="{Binding Automaticas}" Style="{StaticResource Fin.KpiValor}" FontSize="18" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- Tabla -->
+        <Border Style="{StaticResource Fin.Tarjeta}" ClipToBounds="True">
+            <StackPanel>
+                <ScrollViewer Style="{StaticResource Desplazamiento.Horizontal}">
+                    <DataGrid Style="{StaticResource Tabla}" controls:TablaProporcional.Activa="True" MinWidth="1180" HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding Filas}"
+                              AutomationProperties.Name="Transacciones" ColumnHeaderStyle="{StaticResource Fin.Encabezado}" CellStyle="{StaticResource Fin.Celda}">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Width="Auto">
+                                <DataGridTemplateColumn.Header>
+                                    <Grid>
+                                        <ToggleButton x:Name="DisparadorFechas" Cursor="Hand" Focusable="False" AutomationProperties.Name="Filtrar por fecha y hora"
+                                                      Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=DataGridColumnHeader}}"
+                                                      IsChecked="{Binding DataContext.MenuFechasAbierto, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=views:FinanzasView}}"
+                                                      IsHitTestVisible="{Binding IsOpen, ElementName=MenuFechas, Converter={StaticResource InverseBool}}">
+                                            <ToggleButton.Template>
+                                                <ControlTemplate TargetType="ToggleButton">
+                                                    <Border x:Name="Bd" Background="Transparent" CornerRadius="6" Padding="6,5" Margin="-6,-5">
+                                                        <ContentPresenter />
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="Bd" Property="Background" Value="#EEF2F1" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </ToggleButton.Template>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock x:Name="TextoFecha" Text="FECHA Y HORA" />
+                                                <controls:Icon Data="{StaticResource Icon.ChevronDown}" Size="12" StrokeWidth="2.2" Margin="5,0,0,0"
+                                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />
+                                                <Ellipse Width="5" Height="5" Fill="#15733E" Margin="5,0,0,0"
+                                                         Visibility="{Binding DataContext.FiltroFechaActivo, RelativeSource={RelativeSource AncestorType=views:FinanzasView}, Converter={StaticResource BoolToVisibility}}" />
+                                            </StackPanel>
+                                        </ToggleButton>
+                                        <Popup x:Name="MenuFechas" PlacementTarget="{Binding ElementName=DisparadorFechas}" Placement="Bottom" VerticalOffset="7"
+                                               StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade"
+                                               IsOpen="{Binding DataContext.MenuFechasAbierto, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=views:FinanzasView}}">
+                                            <Grid Margin="0,0,14,18" Width="250">
+                                                <Border Background="White" CornerRadius="10" Effect="{StaticResource Shadow.Popup}" />
+                                                <Border Background="White" BorderBrush="#DCE5DF" BorderThickness="1" CornerRadius="10" Padding="12"
+                                                        DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=views:FinanzasView}}">
+                                                    <StackPanel>
+                                                        <TextBlock Text="Desde" FontSize="10.5" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,5" />
+                                                        <DatePicker Style="{StaticResource Form.Fecha}" Height="36" FontSize="11" SelectedDate="{Binding BorradorDesde}" Margin="0,0,0,10"
+                                                                    AutomationProperties.Name="Desde" />
+                                                        <TextBlock Text="Hasta" FontSize="10.5" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,5" />
+                                                        <DatePicker Style="{StaticResource Form.Fecha}" Height="36" FontSize="11" SelectedDate="{Binding BorradorHasta}" Margin="0,0,0,10"
+                                                                    AutomationProperties.Name="Hasta" />
+                                                        <Button Style="{StaticResource Boton.Primario}" Content="Aplicar" MinHeight="34" FontSize="11" Command="{Binding AplicarFechasCommand}" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+                                        </Popup>
+                                    </Grid>
+                                </DataGridTemplateColumn.Header>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type vm:FilaTransaccion}">
+                                        <TextBlock Text="{Binding FechaHora}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="Auto">
+                                <DataGridTemplateColumn.Header>
+                                    <controls:FiltroColumna Etiqueta="TIPO" AutomationProperties.Name="Filtrar por tipo"
+                                                            Opciones="{Binding DataContext.OpcionesTipo, RelativeSource={RelativeSource AncestorType=views:FinanzasView}}"
+                                                            Seleccion="{Binding DataContext.FiltroTipo, RelativeSource={RelativeSource AncestorType=views:FinanzasView}}" />
+                                </DataGridTemplateColumn.Header>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type vm:FilaTransaccion}">
+                                        <controls:Insignia Texto="{Binding Tipo.Texto}" Fondo="{Binding Tipo.Fondo}" Tinta="{Binding Tipo.Tinta}" FontSize="9.5" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="Auto">
+                                <DataGridTemplateColumn.Header>
+                                    <controls:FiltroColumna Etiqueta="CATEGORÍA" AutomationProperties.Name="Filtrar por categoría"
+                                                            Opciones="{Binding DataContext.OpcionesCategoria, RelativeSource={RelativeSource AncestorType=views:FinanzasView}}"
+                                                            Seleccion="{Binding DataContext.FiltroCategoria, RelativeSource={RelativeSource AncestorType=views:FinanzasView}}" />
+                                </DataGridTemplateColumn.Header>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type vm:FilaTransaccion}">
+                                        <TextBlock Text="{Binding Categoria}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="DESCRIPCIÓN" Width="*" MinWidth="250">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type vm:FilaTransaccion}">
+                                        <TextBlock Text="{Binding Descripcion}" FontWeight="SemiBold" Foreground="#334155" TextWrapping="Wrap" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="MONTO" Width="Auto">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type vm:FilaTransaccion}">
+                                        <TextBlock x:Name="Monto" Text="{Binding Monto}" FontWeight="ExtraBold" Foreground="#B92F2F" HorizontalAlignment="Right" />
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding EsIngreso}" Value="True">
+                                                <Setter TargetName="Monto" Property="Foreground" Value="#15803D" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="Auto">
+                                <DataGridTemplateColumn.Header>
+                                    <controls:FiltroColumna Etiqueta="ORIGEN" AutomationProperties.Name="Filtrar por origen"
+                                                            Opciones="{Binding DataContext.OpcionesOrigen, RelativeSource={RelativeSource AncestorType=views:FinanzasView}}"
+                                                            Seleccion="{Binding DataContext.FiltroOrigen, RelativeSource={RelativeSource AncestorType=views:FinanzasView}}" />
+                                </DataGridTemplateColumn.Header>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type vm:FilaTransaccion}">
+                                        <controls:Insignia Texto="{Binding Origen.Texto}" Fondo="{Binding Origen.Fondo}" Tinta="{Binding Origen.Tinta}" FontSize="9.5" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="Auto">
+                                <DataGridTemplateColumn.Header>
+                                    <controls:FiltroColumna Etiqueta="USUARIO" AutomationProperties.Name="Filtrar por usuario"
+                                                            Opciones="{Binding DataContext.OpcionesUsuario, RelativeSource={RelativeSource AncestorType=views:FinanzasView}}"
+                                                            Seleccion="{Binding DataContext.FiltroUsuario, RelativeSource={RelativeSource AncestorType=views:FinanzasView}}" />
+                                </DataGridTemplateColumn.Header>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type vm:FilaTransaccion}">
+                                        <TextBlock Text="{Binding Usuario}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="RELACIONADO" Binding="{Binding Relacionado}" Width="Auto" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </ScrollViewer>
+                <Border Padding="14,12" BorderThickness="0,1,0,0" BorderBrush="#E2E8F0">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <TextBlock Text="La venta anulada AGS-000124 no genera transacción." FontSize="10.5" Foreground="#64748B" />
+                            <Button Style="{StaticResource Boton.Enlace}" Margin="14,0,0,0" Foreground="#15733E" FontSize="10.5" FontWeight="Bold"
+                                    Command="{Binding LimpiarFiltrosCommand}" Visibility="{Binding HayFiltros, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Text="Limpiar filtros" TextDecorations="Underline" />
+                            </Button>
+                        </StackPanel>
+                        <TextBlock Text="{Binding Pie}" FontSize="10.5" Foreground="#64748B" />
+                    </DockPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Fin.Info}">
+            <DockPanel>
+                <controls:Icon Data="{StaticResource Icon.Info}" Size="15" Foreground="#3E6677" VerticalAlignment="Top" Margin="0,0,8,0" />
+                <TextBlock FontSize="10.5" LineHeight="15.75" Foreground="#3E6677" TextWrapping="Wrap"
+                           Text="Las transacciones automáticas no se editan aquí: se corrigen desde su venta, compra o actividad para que los saldos sigan cuadrando." />
+            </DockPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

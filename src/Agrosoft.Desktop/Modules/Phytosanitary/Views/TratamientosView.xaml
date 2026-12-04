@@ -1,0 +1,425 @@
+<!--
+  Tratamientos (Tratamientos.tsx): pestañas Contingencias / Tratamientos / Aprobaciones (ancho máximo 1440).
+  Tratamientos: "Registrar tratamiento" y tabla con filtros ▾ en Método, Estado y Aprobación.
+  Aprobaciones: tarjetas con observaciones y Aprobar / Rechazar (administrador) o el estado de los envíos (técnico).
+  Registrar / Corregir tratamiento: página completa de 920 px con rejilla de 2 columnas.
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Phytosanitary.Views.TratamientosView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Phytosanitary.ViewModels"
+             xmlns:views="clr-namespace:Agrosoft.Desktop.Modules.Phytosanitary.Views"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:TratamientosViewModel}"
+             d:DesignWidth="1200">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Agrosoft;component/Modules/Phytosanitary/Views/FitosanitarioEstilos.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="Encabezado" TargetType="DataGridColumnHeader" BasedOn="{StaticResource Tabla.Encabezado}">
+                <Setter Property="FontSize" Value="9" />
+                <Setter Property="Padding" Value="11,10" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            </Style>
+            <Style x:Key="Celda" TargetType="DataGridCell" BasedOn="{StaticResource Tabla.Celda}">
+                <Setter Property="Padding" Value="11" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="#475569" />
+            </Style>
+            <Style x:Key="Sub" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="9.5" />
+                <Setter Property="Foreground" Value="#475569" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid MaxWidth="1440">
+        <!-- ═══ Lista ═══ -->
+        <StackPanel Margin="0,0,0,24" Visibility="{Binding Registrando, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+            <Border Margin="0,0,0,22" BorderThickness="0,0,0,1" BorderBrush="#E2E8F0">
+                <StackPanel Orientation="Horizontal" AutomationProperties.Name="Secciones de control fitosanitario">
+                    <Button Style="{StaticResource Fito.Pestana}" Content="Contingencias" Command="{Binding IrAContingenciasCommand}" />
+                    <Button Content="Tratamientos" Command="{Binding ElegirSeccionCommand}" CommandParameter="{x:Static vm:SeccionTratamientos.Tratamientos}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource Fito.Pestana}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Seccion}" Value="{x:Static vm:SeccionTratamientos.Tratamientos}">
+                                        <Setter Property="Tag" Value="Activa" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Content="Aprobaciones" Command="{Binding ElegirSeccionCommand}" CommandParameter="{x:Static vm:SeccionTratamientos.Aprobaciones}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource Fito.Pestana}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Seccion}" Value="{x:Static vm:SeccionTratamientos.Aprobaciones}">
+                                        <Setter Property="Tag" Value="Activa" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <!-- ── Tratamientos ── -->
+            <StackPanel>
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Seccion}" Value="{x:Static vm:SeccionTratamientos.Aprobaciones}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+
+                <!-- Cultivo activo sin tratamientos -->
+                <Border Padding="40" CornerRadius="12" BorderThickness="1" BorderBrush="#E2E8F0" Background="White"
+                        Visibility="{Binding CultivoSinTratamientos, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="Este cultivo aún no tiene tratamientos" FontFamily="{StaticResource Font.Display}" FontWeight="Bold" FontSize="16" Foreground="#0F172A" HorizontalAlignment="Center" />
+                        <TextBlock Text="{Binding TextoCultivoSinTratamientos}" Margin="0,6,0,16" FontSize="13" Foreground="#64748B" HorizontalAlignment="Center" />
+                        <Button Style="{StaticResource Fito.Primario}" HorizontalAlignment="Center" Command="{Binding RegistrarCommand}"
+                                Visibility="{Binding PuedeCrear, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:Icon Data="{StaticResource Icon.Plus}" Size="14" Foreground="White" />
+                                <TextBlock Text="Registrar primer tratamiento" Margin="6,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Visibility="{Binding CultivoSinTratamientos, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                    <Button Style="{StaticResource Fito.Primario}" HorizontalAlignment="Right" Margin="0,0,0,16" Command="{Binding RegistrarCommand}"
+                            Visibility="{Binding PuedeCrear, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Data="{StaticResource Icon.Plus}" Size="14" Foreground="White" />
+                            <TextBlock Text="Registrar tratamiento" Margin="6,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <ContentControl Style="{StaticResource Tarjeta.SinRelleno}">
+                        <ScrollViewer Style="{StaticResource Desplazamiento.Horizontal}">
+                            <DataGrid Style="{StaticResource Tabla}" MinWidth="1180" HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding Filas}"
+                                      AutomationProperties.Name="Tratamientos" ColumnHeaderStyle="{StaticResource Encabezado}" CellStyle="{StaticResource Celda}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="FECHA DE APLICACIÓN" Binding="{Binding Fecha}" Width="Auto" />
+                                    <DataGridTemplateColumn Header="TRATAMIENTO" Width="*" MinWidth="150">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate DataType="{x:Type vm:FilaTratamiento}">
+                                                <TextBlock Text="{Binding Nombre}" FontWeight="Bold" Foreground="#0F172A" TextWrapping="Wrap" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="ORIGEN" Width="Auto" MinWidth="110">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate DataType="{x:Type vm:FilaTratamiento}">
+                                                <TextBlock Text="{Binding Origen}" TextWrapping="Wrap" MaxWidth="140" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="UBICACIÓN Y CULTIVO" Width="Auto">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate DataType="{x:Type vm:FilaTratamiento}">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Ubicacion}" />
+                                                    <TextBlock Text="{Binding CultivoSublote}" Style="{StaticResource Sub}" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="PRODUCTO Y DOSIS" Width="Auto">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate DataType="{x:Type vm:FilaTratamiento}">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Producto}" />
+                                                    <TextBlock Text="{Binding Dosis}" Style="{StaticResource Sub}" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Width="Auto">
+                                        <DataGridTemplateColumn.Header>
+                                            <controls:FiltroColumna Etiqueta="MÉTODO" AutomationProperties.Name="Filtrar por método"
+                                                                    Opciones="{Binding DataContext.OpcionesMetodo, RelativeSource={RelativeSource AncestorType=views:TratamientosView}}"
+                                                                    Seleccion="{Binding DataContext.FiltroMetodo, RelativeSource={RelativeSource AncestorType=views:TratamientosView}}" />
+                                        </DataGridTemplateColumn.Header>
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate DataType="{x:Type vm:FilaTratamiento}">
+                                                <TextBlock Text="{Binding Metodo}" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="RESPONSABLE" Binding="{Binding Responsable}" Width="Auto" />
+                                    <DataGridTemplateColumn Width="Auto">
+                                        <DataGridTemplateColumn.Header>
+                                            <controls:FiltroColumna Etiqueta="ESTADO" AutomationProperties.Name="Filtrar por estado"
+                                                                    Opciones="{Binding DataContext.OpcionesEstado, RelativeSource={RelativeSource AncestorType=views:TratamientosView}}"
+                                                                    Seleccion="{Binding DataContext.FiltroEstado, RelativeSource={RelativeSource AncestorType=views:TratamientosView}}" />
+                                        </DataGridTemplateColumn.Header>
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate DataType="{x:Type vm:FilaTratamiento}">
+                                                <controls:Insignia Texto="{Binding Estado.Texto}" Fondo="{Binding Estado.Fondo}" Tinta="{Binding Estado.Tinta}" Padding="8,2" FontSize="9.5" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Width="Auto">
+                                        <DataGridTemplateColumn.Header>
+                                            <controls:FiltroColumna Etiqueta="APROBACIÓN" AutomationProperties.Name="Filtrar por aprobación"
+                                                                    Opciones="{Binding DataContext.OpcionesAprobacion, RelativeSource={RelativeSource AncestorType=views:TratamientosView}}"
+                                                                    Seleccion="{Binding DataContext.FiltroAprobacion, RelativeSource={RelativeSource AncestorType=views:TratamientosView}}" />
+                                        </DataGridTemplateColumn.Header>
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate DataType="{x:Type vm:FilaTratamiento}">
+                                                <controls:Insignia Texto="{Binding Aprobacion.Texto}" Fondo="{Binding Aprobacion.Fondo}" Tinta="{Binding Aprobacion.Tinta}" Padding="8,2" FontSize="9.5" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="COSTO" Width="Auto">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate DataType="{x:Type vm:FilaTratamiento}">
+                                                <TextBlock Text="{Binding Costo}" FontWeight="Bold" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Width="Auto">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate DataType="{x:Type vm:FilaTratamiento}">
+                                                <Button Style="{StaticResource Boton.Icono}" Width="30" Height="30" ToolTip="Ver detalle"
+                                                        AutomationProperties.Name="{Binding Nombre, StringFormat='Ver detalle de {0}'}"
+                                                        Command="{Binding DataContext.VerDetalleCommand, RelativeSource={RelativeSource AncestorType=views:TratamientosView}}" CommandParameter="{Binding}">
+                                                    <controls:Icon Data="{StaticResource Icon.Eye}" Size="14" />
+                                                </Button>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </ScrollViewer>
+                    </ContentControl>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- ── Aprobaciones ── -->
+            <StackPanel>
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Seccion}" Value="{x:Static vm:SeccionTratamientos.Aprobaciones}">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <TextBlock Margin="0,0,0,18" FontSize="12" Foreground="#64748B" TextWrapping="Wrap"
+                           Visibility="{Binding EsTecnico, Converter={StaticResource BoolToVisibility}}">
+                    <Run Text="Aquí ves si el administrador aprobó cada tratamiento que registraste. Aplícalo solo cuando esté " /><Run Text="aprobado" FontWeight="Bold" /><Run Text="." />
+                </TextBlock>
+                <ItemsControl ItemsSource="{Binding Aprobaciones}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:FilaTratamiento}">
+                            <Border Margin="0,0,0,14" Padding="18" CornerRadius="12" BorderThickness="1" BorderBrush="#E2E8F0" Background="White">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <controls:Insignia DockPanel.Dock="Right" VerticalAlignment="Top" Texto="{Binding Aprobacion.Texto}" Fondo="{Binding Aprobacion.Fondo}"
+                                                           Tinta="{Binding Aprobacion.Tinta}" Padding="12,2" FontSize="10.5" />
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Nombre}" FontFamily="{StaticResource Font.Display}" FontWeight="Bold" FontSize="15" Foreground="#0F172A" />
+                                            <TextBlock Text="{Binding Lugar}" Margin="0,5,0,0" FontSize="11" Foreground="#64748B" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <UniformGrid Columns="4" Margin="0,15">
+                                        <UniformGrid.Resources>
+                                            <Style TargetType="TextBlock" x:Key="R">
+                                                <Setter Property="FontSize" Value="9" />
+                                                <Setter Property="Foreground" Value="#94A3B8" />
+                                            </Style>
+                                            <Style TargetType="TextBlock" x:Key="V">
+                                                <Setter Property="Margin" Value="0,3,12,0" />
+                                                <Setter Property="FontSize" Value="11" />
+                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                                <Setter Property="Foreground" Value="#475569" />
+                                                <Setter Property="TextWrapping" Value="Wrap" />
+                                            </Style>
+                                        </UniformGrid.Resources>
+                                        <StackPanel>
+                                            <TextBlock Text="Producto y dosis" Style="{StaticResource R}" />
+                                            <TextBlock Text="{Binding ProductoYDosis}" Style="{StaticResource V}" />
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock Text="Método" Style="{StaticResource R}" />
+                                            <TextBlock Text="{Binding Metodo}" Style="{StaticResource V}" />
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock Text="Responsable" Style="{StaticResource R}" />
+                                            <TextBlock Text="{Binding Responsable}" Style="{StaticResource V}" />
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock Text="Origen" Style="{StaticResource R}" />
+                                            <TextBlock Text="{Binding Origen}" Style="{StaticResource V}" />
+                                        </StackPanel>
+                                    </UniformGrid>
+                                    <!-- Administrador: observaciones -->
+                                    <StackPanel Visibility="{Binding DataContext.PuedeAprobar, RelativeSource={RelativeSource AncestorType=views:TratamientosView}, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Text="Observaciones del administrador" Margin="0,0,0,5" FontSize="11" FontWeight="Bold" Foreground="#475569" />
+                                        <TextBox Style="{StaticResource Form.AreaTexto}" Height="70" MinHeight="70" FontSize="12" Background="#F8FAFC"
+                                                 controls:FieldAssist.Placeholder="Escribe observaciones para aprobar o rechazar..."
+                                                 Text="{Binding Observaciones, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Observaciones del administrador" />
+                                    </StackPanel>
+                                    <!-- Técnico: estado del envío -->
+                                    <Border Padding="14,12" CornerRadius="8" Background="#F8FAFC"
+                                            Visibility="{Binding DataContext.EsTecnico, RelativeSource={RelativeSource AncestorType=views:TratamientosView}, Converter={StaticResource BoolToVisibility}}">
+                                        <StackPanel TextElement.FontSize="11.5" TextElement.Foreground="#475569">
+                                            <TextBlock Text="{Binding MensajeTecnico}" TextWrapping="Wrap" LineHeight="18.4" />
+                                            <TextBlock Margin="0,5,0,0" TextWrapping="Wrap" Visibility="{Binding Tratamiento.Observaciones, Converter={StaticResource NullOrEmptyToVisibility}}">
+                                                <Run Text="Observaciones del administrador: " FontWeight="Bold" /><Run Text="{Binding Tratamiento.Observaciones, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Border>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                                        <Button Style="{StaticResource Fito.Secundario}" Content="Ver detalle" Padding="13,0" FontSize="11"
+                                                Command="{Binding DataContext.VerDetalleCommand, RelativeSource={RelativeSource AncestorType=views:TratamientosView}}" CommandParameter="{Binding}" />
+                                        <StackPanel Orientation="Horizontal" Visibility="{Binding DataContext.PuedeAprobar, RelativeSource={RelativeSource AncestorType=views:TratamientosView}, Converter={StaticResource BoolToVisibility}}">
+                                            <Button Style="{StaticResource Fito.Secundario}" Content="Rechazar" Padding="13,0" FontSize="11" Margin="8,0,0,0"
+                                                    Background="#FFF5F5" Foreground="#B91C1C" BorderBrush="#FECACA"
+                                                    Command="{Binding DataContext.RechazarCommand, RelativeSource={RelativeSource AncestorType=views:TratamientosView}}" CommandParameter="{Binding}" />
+                                            <Button Style="{StaticResource Fito.Primario}" Content="Aprobar" Padding="13,0" FontSize="11" Margin="8,0,0,0"
+                                                    Command="{Binding DataContext.AprobarCommand, RelativeSource={RelativeSource AncestorType=views:TratamientosView}}" CommandParameter="{Binding}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border Padding="42" CornerRadius="12" BorderThickness="1" BorderBrush="#E2E8F0" Background="White"
+                        Visibility="{Binding SinAprobaciones, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel HorizontalAlignment="Center">
+                        <controls:Icon Data="{StaticResource Icon.CircleCheck}" Size="30" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                        <TextBlock Text="{Binding TextoSinAprobaciones}" Margin="0,8,0,0" FontSize="13" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- ═══ Registrar / Corregir tratamiento ═══ -->
+        <StackPanel MaxWidth="920" Margin="0,0,0,64" Visibility="{Binding Registrando, Converter={StaticResource BoolToVisibility}}">
+            <DockPanel Margin="0,0,0,18">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Fito.Secundario}" Content="Volver" VerticalAlignment="Top" Command="{Binding CerrarFormularioCommand}" />
+                <StackPanel>
+                    <TextBlock Text="{Binding TituloFormulario}" Style="{StaticResource Fito.TituloCreacion}" />
+                    <TextBlock Text="Completa los datos de aplicación y envía el tratamiento para aprobación." Style="{StaticResource Fito.SubtituloCreacion}" />
+                </StackPanel>
+            </DockPanel>
+            <Border Style="{StaticResource Fito.TarjetaCreacion}">
+                <StackPanel>
+                    <ContentPresenter Content="{Binding Formulario}">
+                        <ContentPresenter.ContentTemplate>
+                            <DataTemplate DataType="{x:Type vm:RegistroTratamiento}">
+                                <StackPanel>
+                                <!-- Mide media columna para que el WrapPanel forme la rejilla de 2 columnas (separación 13) -->
+                                <Grid Height="0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="13" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border x:Name="Medida" />
+                                </Grid>
+                                <WrapPanel Margin="0,0,-13,0">
+                                    <WrapPanel.Resources>
+                                        <Style TargetType="StackPanel">
+                                            <Setter Property="Width" Value="{Binding ActualWidth, ElementName=Medida}" />
+                                            <Setter Property="Margin" Value="0,0,13,13" />
+                                        </Style>
+                                    </WrapPanel.Resources>
+                                    <StackPanel>
+                                        <ContentControl Style="{StaticResource Fito.EtiquetaRequerida}" Content="Nombre" />
+                                        <TextBox Style="{StaticResource Fito.Campo}" controls:FieldAssist.Placeholder="Nombre del tratamiento" Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Nombre" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <ContentControl Style="{StaticResource Fito.EtiquetaRequerida}" Content="Tipo" />
+                                        <ComboBox Style="{StaticResource Fito.Selector}" ItemsSource="{Binding Tipos}" SelectedItem="{Binding Tipo}" AutomationProperties.Name="Tipo" />
+                                    </StackPanel>
+                                    <StackPanel Visibility="{Binding Bloqueado, Converter={StaticResource BoolToVisibility}}">
+                                        <ContentControl Style="{StaticResource Fito.EtiquetaRequerida}" Content="Unidad productiva" />
+                                        <TextBox Style="{StaticResource Fito.Bloqueado}" Text="{Binding Cultivo.UnidadNombre, Mode=OneWay}" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <ContentControl Style="{StaticResource Fito.EtiquetaRequerida}" Content="Cultivo" />
+                                        <Grid>
+                                            <ComboBox Style="{StaticResource Fito.Selector}" ItemsSource="{Binding Cultivos}" SelectedItem="{Binding CultivoNombre}" AutomationProperties.Name="Cultivo"
+                                                      Visibility="{Binding Bloqueado, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                                            <TextBox Style="{StaticResource Fito.Bloqueado}" Text="{Binding CultivoNombre, Mode=OneWay}" Visibility="{Binding Bloqueado, Converter={StaticResource BoolToVisibility}}" />
+                                        </Grid>
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <ContentControl Style="{StaticResource Fito.EtiquetaRequerida}" Content="Lote" />
+                                        <Grid>
+                                            <ComboBox Style="{StaticResource Fito.Selector}" ItemsSource="{Binding Lotes}" SelectedItem="{Binding Lote}" AutomationProperties.Name="Lote"
+                                                      Visibility="{Binding Bloqueado, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                                            <TextBox Style="{StaticResource Fito.Bloqueado}" Text="{Binding Lote, Mode=OneWay}" Visibility="{Binding Bloqueado, Converter={StaticResource BoolToVisibility}}" />
+                                        </Grid>
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="Sublote" Style="{StaticResource Fito.Etiqueta}" />
+                                        <Grid>
+                                            <ComboBox Style="{StaticResource Fito.Selector}" ItemsSource="{Binding Sublotes}" SelectedItem="{Binding Sublote}" AutomationProperties.Name="Sublote"
+                                                      Visibility="{Binding Bloqueado, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                                            <TextBox Style="{StaticResource Fito.Bloqueado}" Text="{Binding Sublote, Mode=OneWay}" Visibility="{Binding Bloqueado, Converter={StaticResource BoolToVisibility}}" />
+                                        </Grid>
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <ContentControl Style="{StaticResource Fito.EtiquetaRequerida}" Content="Fecha de aplicación" />
+                                        <DatePicker Style="{StaticResource Fito.Fecha}" SelectedDate="{Binding Fecha}" AutomationProperties.Name="Fecha de aplicación" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <ContentControl Style="{StaticResource Fito.EtiquetaRequerida}" Content="Responsable" />
+                                        <ComboBox Style="{StaticResource Fito.Selector}" ItemsSource="{Binding Responsables}" SelectedItem="{Binding Responsable}" AutomationProperties.Name="Responsable" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <ContentControl Style="{StaticResource Fito.EtiquetaRequerida}" Content="Producto" />
+                                        <TextBox Style="{StaticResource Fito.Campo}" controls:FieldAssist.Placeholder="Producto aplicado" Text="{Binding Producto, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Producto" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <ContentControl Style="{StaticResource Fito.EtiquetaRequerida}" Content="Dosis" />
+                                        <TextBox Style="{StaticResource Fito.Campo}" controls:FieldAssist.Placeholder="Ej.: 200 ml/100 L" Text="{Binding Dosis, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Dosis" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <ContentControl Style="{StaticResource Fito.EtiquetaRequerida}" Content="Método de aplicación" />
+                                        <ComboBox Style="{StaticResource Fito.Selector}" ItemsSource="{Binding Metodos}" SelectedItem="{Binding Metodo}" AutomationProperties.Name="Método de aplicación" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <ContentControl Style="{StaticResource Fito.EtiquetaRequerida}" Content="Contingencia que lo origina" />
+                                        <ComboBox Style="{StaticResource Fito.Selector}" ItemsSource="{Binding Origenes}" SelectedItem="{Binding Origen}" AutomationProperties.Name="Contingencia que lo origina" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <ContentControl Style="{StaticResource Fito.EtiquetaRequerida}" Content="Estado" />
+                                        <ComboBox Style="{StaticResource Fito.Selector}" ItemsSource="{Binding Estados}" DisplayMemberPath="Value" SelectedValuePath="Key"
+                                                  SelectedValue="{Binding Estado}" AutomationProperties.Name="Estado" />
+                                    </StackPanel>
+                                </WrapPanel>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ContentPresenter.ContentTemplate>
+                    </ContentPresenter>
+                    <TextBlock Text="{Binding Formulario.Error}" Style="{StaticResource Fito.Error}" />
+                    <Border Margin="0,24,0,0" Padding="0,18,0,0" BorderThickness="0,1,0,0" BorderBrush="#E2E8F0">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Style="{StaticResource Fito.Secundario}" Content="Cancelar" Margin="0,0,9,0" Command="{Binding CerrarFormularioCommand}" />
+                            <Button Style="{StaticResource Fito.Primario}" Content="{Binding TextoGuardar}" Command="{Binding GuardarCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Grid>
+</UserControl>

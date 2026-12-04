@@ -1,0 +1,103 @@
+<!--
+  Formulario de unidad productiva: "Nueva unidad productiva" (UnidadesProductivas.tsx, view === 'new')
+  y "Editar unidad" (UnitEditScreen de DetalleUnidad.tsx). Tarjeta de 760 px como máximo.
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Territory.Views.UnidadFormularioView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:core="clr-namespace:Agrosoft.Core.Territory;assembly=Agrosoft.Core"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Territory.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:UnidadFormularioViewModel}"
+             d:DesignWidth="1000">
+
+    <StackPanel>
+        <!-- Encabezado: h1 Outfit 800 26 #14532d -->
+        <TextBlock Text="{Binding Titulo}" Style="{StaticResource Pagina.Titulo}" Foreground="#14532D" />
+        <TextBlock Text="{Binding Subtitulo}" Margin="0,6,0,20">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource Pagina.Subtitulo}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding EsNueva}" Value="False">
+                            <Setter Property="FontSize" Value="11.5" />
+                            <Setter Property="Foreground" Value="{StaticResource Brush.Text3}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
+        <ContentControl Style="{StaticResource Tarjeta.SinRelleno}" MaxWidth="760" HorizontalAlignment="Left">
+            <StackPanel>
+                <Border Padding="22" BorderThickness="0,0,0,1" BorderBrush="{StaticResource Brush.Border}">
+                    <StackPanel>
+                        <TextBlock Text="Datos de la unidad" Margin="0,0,0,18" FontFamily="{StaticResource Font.Display}"
+                                   FontWeight="Bold" FontSize="17" Foreground="#15803D" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="16" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="16" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <controls:CampoFormulario Etiqueta="Nombre" EsRequerido="True" Error="{Binding ErrorNombre}">
+                                <TextBox Style="{StaticResource Form.Campo}" controls:FieldAssist.Placeholder="Ej. Pancoger"
+                                         Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Nombre" />
+                            </controls:CampoFormulario>
+
+                            <controls:CampoFormulario Grid.Column="2" Etiqueta="Responsable" EsRequerido="True"
+                                                      Ayuda="Usuario encargado de la unidad." Error="{Binding ErrorResponsable}">
+                                <ComboBox Style="{StaticResource Form.Selector}" controls:FieldAssist.Placeholder="Seleccionar usuario"
+                                          ItemsSource="{Binding Responsables}" DisplayMemberPath="NombreCompleto" SelectedValuePath="Id"
+                                          SelectedValue="{Binding ResponsableId}" AutomationProperties.Name="Responsable" />
+                            </controls:CampoFormulario>
+
+                            <controls:CampoFormulario Grid.Row="2" Grid.ColumnSpan="3" Etiqueta="Descripción (opcional)">
+                                <TextBox Style="{StaticResource Form.AreaTexto}"
+                                         controls:FieldAssist.Placeholder="Describe el propósito de esta unidad productiva"
+                                         Text="{Binding Descripcion, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Descripción" />
+                            </controls:CampoFormulario>
+
+                            <controls:CampoFormulario Grid.Row="4" Grid.ColumnSpan="3" Etiqueta="Estado" EsRequerido="True"
+                                                      Ayuda="Una unidad inactiva no se borra: conserva su historial.">
+                                <Border HorizontalAlignment="Left" Padding="4" CornerRadius="9" BorderThickness="1"
+                                        BorderBrush="{StaticResource Brush.Border}" Background="#F8FAFC">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton Style="{StaticResource Form.Segmento}" Content="Activo" Margin="0,0,4,0"
+                                                     IsChecked="{Binding Estado, Converter={StaticResource EnumBool}, ConverterParameter={x:Static core:EstadoUnidad.Activa}}" />
+                                        <RadioButton Style="{StaticResource Form.Segmento}" Content="Inactivo"
+                                                     IsChecked="{Binding Estado, Converter={StaticResource EnumBool}, ConverterParameter={x:Static core:EstadoUnidad.Inactiva}}" />
+                                    </StackPanel>
+                                </Border>
+                            </controls:CampoFormulario>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Aviso de campos obligatorios (solo en "Nueva unidad", como el prototipo) -->
+                <Border Margin="22,22,22,0" Padding="14,12" CornerRadius="10" BorderThickness="1" BorderBrush="#BAE6FD" Background="#E0F2FE"
+                        Visibility="{Binding EsNueva, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock TextWrapping="Wrap" FontSize="12" LineHeight="18" Foreground="#075985"
+                               Text="Los campos marcados con * son obligatorios. Si falta alguno, el formulario indica el campo y la causa del error." />
+                </Border>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="22">
+                    <Button Style="{StaticResource Boton.Secundario}" Content="Cancelar" MinHeight="39" Padding="16,0" Margin="0,0,10,0"
+                            Command="{Binding CancelarCommand}" />
+                    <Button Style="{StaticResource Boton.PrimarioClaro}" Content="{Binding TextoGuardar}" MinHeight="39" Padding="16,0"
+                            Command="{Binding GuardarCommand}" IsDefault="True" />
+                </StackPanel>
+            </StackPanel>
+        </ContentControl>
+    </StackPanel>
+</UserControl>

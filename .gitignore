@@ -1,0 +1,29 @@
+# Compilación
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+
+# IDEs
+.vs/
+.vscode/
+.idea/
+
+# Pruebas y cobertura
+TestResults/
+coverage*.xml
+*.coverage
+
+# Python (tools/)
+__pycache__/
+
+# Configuración local con secretos
+appsettings.*.local.json
+
+# Variables de entorno y credenciales (nunca en Git)
+.env
+.env.*
+*.pfx
+*.key

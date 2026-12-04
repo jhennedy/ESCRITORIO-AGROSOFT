@@ -1,0 +1,214 @@
+<!--
+  Mi Perfil (Perfil.tsx y reglas .profile-* de styles.css): ancho máximo 1040 centrado, columna de identidad de 320 px
+  y columna principal con "Datos personales" (rejilla 2 columnas, barra Descartar / Guardar cambios) y "Seguridad".
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.General.Views.PerfilView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.General.ViewModels"
+             xmlns:views="clr-namespace:Agrosoft.Desktop.Modules.General.Views"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:PerfilViewModel}"
+             d:DesignWidth="1100">
+
+    <UserControl.Resources>
+        <ResourceDictionary Source="/Agrosoft;component/Modules/General/Views/PerfilEstilos.xaml" />
+    </UserControl.Resources>
+
+    <Grid MaxWidth="1040" Margin="0,0,0,64">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="320" />
+            <ColumnDefinition Width="24" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ═══ Identidad ═══ -->
+        <Border Style="{StaticResource Perfil.Tarjeta}" Padding="24,28,24,22" VerticalAlignment="Top">
+            <StackPanel>
+                <Grid Width="96" Height="96" Margin="0,0,0,15">
+                    <Ellipse Fill="#E6F0E8" />
+                    <TextBlock Text="{Binding Iniciales}" FontSize="28" FontWeight="ExtraBold" Foreground="#2D6A3E" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Ellipse Visibility="{Binding TieneFoto, Converter={StaticResource BoolToVisibility}}">
+                        <Ellipse.Fill>
+                            <ImageBrush ImageSource="{Binding Foto, Converter={StaticResource Imagen}}" Stretch="UniformToFill" />
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <Button Width="31" Height="31" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,2" Cursor="Hand"
+                            Command="{Binding CambiarFotoCommand}" AutomationProperties.Name="Cambiar foto" FocusVisualStyle="{x:Null}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border CornerRadius="16" BorderThickness="3" BorderBrush="White" Background="#2D6A3E">
+                                    <controls:Icon Data="{StaticResource Icon.Camera}" Size="15" Foreground="White" />
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </Grid>
+                <TextBlock Text="{Binding NombreGuardado}" FontSize="17" FontWeight="SemiBold" Foreground="#0F172A" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+                <TextBlock Text="{Binding CorreoGuardado}" Margin="0,5,0,10" FontSize="11" Foreground="#6B7280" HorizontalAlignment="Center" />
+                <TextBlock Text="JPG o PNG, máximo 2 MB" Margin="0,7,0,0" FontSize="9.5" Foreground="#6B7280" HorizontalAlignment="Center" />
+                <Button Style="{StaticResource Perfil.BotonTexto}" HorizontalAlignment="Center" Margin="0,9,0,0" Command="{Binding QuitarFotoCommand}"
+                        Visibility="{Binding TieneFoto, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:Icon Data="{StaticResource Icon.Trash2}" Size="12" Foreground="#6B7280" />
+                        <TextBlock Text="Quitar foto" Margin="5,0,0,0" />
+                    </StackPanel>
+                </Button>
+
+                <Rectangle Height="1" Fill="#E3E6DE" Margin="0,22" />
+
+                <TextBlock Text="Datos de la cuenta" FontSize="13" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,2" />
+                <ContentControl Style="{StaticResource Perfil.SoloLectura}" Tag="Identificación" Content="{Binding Identificacion}" />
+                <ContentControl Style="{StaticResource Perfil.SoloLectura}" Tag="Rol" Content="{Binding RolVisible}" />
+                <TextBlock Text="Lo asigna el administrador." Margin="0,8,0,0" FontSize="9.5" Foreground="#6B7280" />
+
+                <Rectangle Height="1" Fill="#E3E6DE" Margin="0,22" />
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Border Style="{StaticResource Perfil.Chip}">
+                        <TextBlock Text="{Binding RolVisible}" />
+                    </Border>
+                    <Border Style="{StaticResource Perfil.Chip}" Margin="7,0,0,0">
+                        <TextBlock Text="Activo" />
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- ═══ Columna principal ═══ -->
+        <StackPanel Grid.Column="2">
+            <!-- Datos personales -->
+            <Border Style="{StaticResource Perfil.Tarjeta}" Margin="0,0,0,24">
+                <StackPanel>
+                    <StackPanel Margin="24,24,24,0">
+                        <DockPanel Margin="0,0,0,22">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Perfil.Secundario}" Content="Editar" VerticalAlignment="Top"
+                                    Command="{Binding EditarCommand}" Visibility="{Binding Editando, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                            <StackPanel>
+                                <TextBlock Text="Datos personales" Style="{StaticResource Perfil.TituloTarjeta}" />
+                                <TextBlock Text="Esta información se usa en tus reportes y notificaciones." Style="{StaticResource Perfil.SubtituloTarjeta}" />
+                            </StackPanel>
+                        </DockPanel>
+                        <Grid Margin="0,0,0,24">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="17" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <ContentControl Style="{StaticResource Perfil.Campo}" Tag="Nombre" DataContext="{Binding}">
+                                <StackPanel>
+                                    <Border Style="{StaticResource Perfil.Caja}" Tag="{Binding Errores.Nombre}">
+                                        <TextBox Style="{StaticResource Perfil.Texto}" Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}"
+                                                 IsEnabled="{Binding Editando}" AutomationProperties.Name="Nombre" />
+                                    </Border>
+                                    <TextBlock Style="{StaticResource Perfil.Error}" Text="{Binding Errores.Nombre}" />
+                                </StackPanel>
+                            </ContentControl>
+                            <ContentControl Grid.Column="2" Style="{StaticResource Perfil.Campo}" Tag="Apellido">
+                                <StackPanel>
+                                    <Border Style="{StaticResource Perfil.Caja}" Tag="{Binding Errores.Apellido}">
+                                        <TextBox Style="{StaticResource Perfil.Texto}" Text="{Binding Apellido, UpdateSourceTrigger=PropertyChanged}"
+                                                 IsEnabled="{Binding Editando}" AutomationProperties.Name="Apellido" />
+                                    </Border>
+                                    <TextBlock Style="{StaticResource Perfil.Error}" Text="{Binding Errores.Apellido}" />
+                                </StackPanel>
+                            </ContentControl>
+                            <ContentControl Grid.Row="2" Style="{StaticResource Perfil.Campo}" Tag="Correo electrónico">
+                                <StackPanel>
+                                    <Border Style="{StaticResource Perfil.Caja}" Tag="{Binding Errores.Correo}">
+                                        <TextBox Style="{StaticResource Perfil.Texto}" Text="{Binding Correo, UpdateSourceTrigger=PropertyChanged}"
+                                                 IsEnabled="{Binding Editando}" AutomationProperties.Name="Correo electrónico" />
+                                    </Border>
+                                    <TextBlock Style="{StaticResource Perfil.Error}" Text="{Binding Errores.Correo}" />
+                                </StackPanel>
+                            </ContentControl>
+                            <ContentControl Grid.Row="2" Grid.Column="2" Style="{StaticResource Perfil.Campo}" Tag="Teléfono">
+                                <StackPanel>
+                                    <Border Style="{StaticResource Perfil.Caja}" Tag="{Binding Errores.Telefono}">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Left" Padding="10,0" BorderThickness="0,0,1,0" BorderBrush="#D5D9CF" Background="#F5F6F2" CornerRadius="10,0,0,10">
+                                                <TextBlock Text="+57" FontSize="11" FontWeight="Bold" Foreground="#6B7280" VerticalAlignment="Center" />
+                                            </Border>
+                                            <TextBox Style="{StaticResource Perfil.Texto}" Text="{Binding Telefono, UpdateSourceTrigger=PropertyChanged}"
+                                                     IsEnabled="{Binding Editando}" AutomationProperties.Name="Teléfono" />
+                                        </DockPanel>
+                                    </Border>
+                                    <TextBlock Style="{StaticResource Perfil.Error}" Text="{Binding Errores.Telefono}" />
+                                </StackPanel>
+                            </ContentControl>
+                        </Grid>
+                    </StackPanel>
+                    <!-- profile-save-bar -->
+                    <Border Padding="24,14" BorderThickness="0,1,0,0" BorderBrush="#E3E6DE" Background="#FAFBF9" CornerRadius="0,0,15,15"
+                            Visibility="{Binding Editando, Converter={StaticResource BoolToVisibility}}">
+                        <DockPanel>
+                        <!-- Error del servidor que no corresponde a un campo (p. ej. sin conexión) -->
+                        <TextBlock DockPanel.Dock="Left" Text="{Binding ErrorGuardado}" FontSize="9.5" Foreground="#DC2626" TextWrapping="Wrap"
+                                   VerticalAlignment="Center" Margin="0,0,15,0" MaxWidth="360"
+                                   Visibility="{Binding ErrorGuardado, Converter={StaticResource NullOrEmptyToVisibility}}" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Style="{StaticResource Perfil.BotonTexto}" Content="Descartar" Margin="0,0,15,0" VerticalAlignment="Center" Command="{Binding DescartarCommand}" />
+                            <Button Style="{StaticResource Perfil.Primario}" Command="{Binding GuardarCommand}" IsEnabled="{Binding PuedeGuardar}">
+                                <Grid>
+                                    <TextBlock Text="Guardar cambios" Visibility="{Binding Guardando, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                                    <TextBlock Text="Guardando…" Visibility="{Binding Guardando, Converter={StaticResource BoolToVisibility}}" />
+                                </Grid>
+                            </Button>
+                        </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- Seguridad -->
+            <Border Style="{StaticResource Perfil.Tarjeta}" Padding="24">
+                <StackPanel>
+                    <StackPanel Margin="0,0,0,22">
+                        <TextBlock Text="Seguridad" Style="{StaticResource Perfil.TituloTarjeta}" />
+                        <TextBlock Text="Protege el acceso a tu cuenta de AgroSoft." Style="{StaticResource Perfil.SubtituloTarjeta}" />
+                    </StackPanel>
+                    <Border Padding="14" CornerRadius="11" BorderThickness="1" BorderBrush="#E3E6DE" Background="#F8F9F6">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="9" Background="#E6F0E8" Margin="0,0,11,0">
+                                <controls:Icon Data="{StaticResource Icon.Lock}" Size="19" Foreground="#2D6A3E" />
+                            </Border>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Perfil.Secundario}" Content="{Binding TextoBotonSeguridad}" Command="{Binding AlternarSeguridadCommand}" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Contraseña" FontSize="11.5" FontWeight="Bold" Foreground="#334155" />
+                                <TextBlock Text="Última modificación: hace 30 días" Margin="0,3,0,0" FontSize="9.5" Foreground="#6B7280" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Margin="0,14,0,0" Padding="17" CornerRadius="11" BorderThickness="1" BorderBrush="#D5D9CF"
+                            Visibility="{Binding SeguridadAbierta, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel>
+                            <views:CampoContrasenaPerfil Etiqueta="Contraseña actual" Contrasena="{Binding ContrasenaActual}" Error="{Binding ErrorContrasenaActual}" Margin="0,0,0,15" />
+                            <views:CampoContrasenaPerfil Etiqueta="Nueva contraseña" Contrasena="{Binding ContrasenaNueva}" Error="{Binding ErrorContrasenaNueva}" Margin="0,0,0,15" />
+                            <views:CampoContrasenaPerfil Etiqueta="Confirmar nueva contraseña" Contrasena="{Binding ContrasenaConfirmacion}"
+                                                         Error="{Binding ErrorConfirmacion}" Margin="0,0,0,15" />
+                            <TextBlock Text="{Binding ErrorContrasena}" FontSize="9.5" Foreground="#DC2626" TextWrapping="Wrap" Margin="0,0,0,12"
+                                       Visibility="{Binding ErrorContrasena, Converter={StaticResource NullOrEmptyToVisibility}}" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource Perfil.Secundario}" Content="Cancelar" Margin="0,0,9,0" Command="{Binding CancelarContrasenaCommand}" />
+                                <Button Style="{StaticResource Perfil.Primario}" Command="{Binding ActualizarContrasenaCommand}" IsEnabled="{Binding PuedeActualizarContrasena}">
+                                    <Grid>
+                                        <TextBlock Text="Actualizar contraseña" Visibility="{Binding ActualizandoContrasena, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                                        <TextBlock Text="Actualizando…" Visibility="{Binding ActualizandoContrasena, Converter={StaticResource BoolToVisibility}}" />
+                                    </Grid>
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Grid>
+</UserControl>

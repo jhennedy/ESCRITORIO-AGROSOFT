@@ -1,0 +1,48 @@
+<!--
+  Dashboard del ENCARGADO TÉCNICO (DashboardProductor de Dashboard.tsx del prototipo de Figma Make).
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Dashboard.Views.Tecnico.DashboardTecnicoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Dashboard.ViewModels.Tecnico"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:DashboardTecnicoViewModel}"
+             d:DesignWidth="1060" d:DesignHeight="600">
+
+    <UserControl.Resources>
+        <ResourceDictionary Source="/Agrosoft;component/Modules/Dashboard/Views/Shared/DashboardEstilos.xaml" />
+    </UserControl.Resources>
+
+    <StackPanel>
+        <ItemsControl ItemsSource="{Binding Kpis}" ItemTemplate="{StaticResource Dash.KpiPlantilla}"
+                      ItemsPanel="{StaticResource Dash.TresColumnas}" Margin="0,0,-14,24" Focusable="False" />
+
+        <ContentControl Style="{StaticResource Dash.Tarjeta}">
+            <StackPanel>
+                <TextBlock Text="Cosechas Recientes" Style="{StaticResource Dash.SeccionTitulo}" />
+                <ItemsControl ItemsSource="{Binding Cosechas}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:CosechaItem}">
+                            <Border Style="{StaticResource Dash.Fila}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Cultivo}" Style="{StaticResource Dash.FilaTitulo}" />
+                                        <TextBlock Text="{Binding Detalle}" Style="{StaticResource Dash.FilaDetalle}" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{Binding Cantidad}" VerticalAlignment="Center" Margin="12,0,0,0"
+                                               FontSize="13" FontWeight="Bold" Foreground="{StaticResource Dash.Green700}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ContentControl>
+    </StackPanel>
+</UserControl>

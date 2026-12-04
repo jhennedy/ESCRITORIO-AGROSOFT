@@ -1,0 +1,183 @@
+<!--
+  Detalle de sensor (SensorDetail): título con insignias de conexión y "Fuera de rango", acciones del administrador,
+  histórico con la franja del rango óptimo, lecturas recientes con filtro de fechas y el último valor con sus datos.
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Sensors.Views.DetalleSensorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:charts="clr-namespace:Agrosoft.Desktop.Shared.Controls.Charts"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Sensors.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:DetalleSensorViewModel}"
+             d:DesignWidth="1150">
+
+    <UserControl.Resources>
+        <ResourceDictionary Source="/Agrosoft;component/Modules/Sensors/Views/SensoresEstilos.xaml" />
+    </UserControl.Resources>
+
+    <StackPanel>
+        <DockPanel Margin="0,0,0,20">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="20,0,0,0"
+                        Visibility="{Binding PuedeGestionar, Converter={StaticResource BoolToVisibility}}">
+                <Button Style="{StaticResource Iot.Contorno}" Margin="0,0,8,0" Command="{Binding EditarCommand}" AutomationProperties.Name="Editar sensor">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:Icon Data="{StaticResource Icon.Pencil}" Size="12" />
+                        <TextBlock Text="Editar sensor" Margin="5,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource Iot.Contorno}" Margin="0,0,8,0" Command="{Binding AlternarConexionCommand}" AutomationProperties.Name="{Binding TextoConexion}">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:Icon Data="{StaticResource Icon.PlugZap}" Size="12" />
+                        <TextBlock Text="{Binding TextoConexion}" Margin="5,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource Iot.Peligro}" Command="{Binding EliminarCommand}" AutomationProperties.Name="Eliminar sensor">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:Icon Data="{StaticResource Icon.Trash2}" Size="12" Foreground="#B92F2F" />
+                        <TextBlock Text="Eliminar" Margin="5,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <StackPanel>
+                <WrapPanel>
+                    <TextBlock Text="{Binding Sensor.Nombre}" Style="{StaticResource Iot.Titulo}" Margin="0,0,8,0" />
+                    <controls:Insignia Texto="{Binding Conexion.Texto}" Fondo="{Binding Conexion.Fondo}" Tinta="{Binding Conexion.Tinta}" FontSize="9.5" Margin="0,0,8,0" />
+                    <controls:Insignia Texto="Fuera de rango" Fondo="#FEE7E7" Tinta="#B92F2F" FontSize="9.5"
+                                       Visibility="{Binding FueraDeRango, Converter={StaticResource BoolToVisibility}}" />
+                </WrapPanel>
+                <TextBlock Text="{Binding Meta}" Margin="0,8,0,0" FontSize="11" Foreground="#79827C" TextWrapping="Wrap" />
+            </StackPanel>
+        </DockPanel>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.55*" />
+                <ColumnDefinition Width="15" />
+                <ColumnDefinition Width="*" MinWidth="320" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <Border Style="{StaticResource Iot.Tarjeta}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,16">
+                            <Border DockPanel.Dock="Right" Padding="3" CornerRadius="8" BorderThickness="1" BorderBrush="#DCE2DC" Background="#FAFBF9" VerticalAlignment="Top">
+                                <ItemsControl ItemsSource="{Binding Periodos}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <RadioButton Style="{StaticResource Form.Segmento}" MinWidth="54" Height="29" FontSize="10" Content="{Binding}" GroupName="PeriodoSensor"
+                                                         Command="{Binding DataContext.ElegirPeriodoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" controls:SeleccionAssist.EjecutarAlMarcar="True">
+                                                <RadioButton.IsChecked>
+                                                    <MultiBinding Converter="{StaticResource IgualesMulti}" Mode="OneWay">
+                                                        <Binding />
+                                                        <Binding Path="DataContext.Periodo" RelativeSource="{RelativeSource AncestorType=ItemsControl}" />
+                                                    </MultiBinding>
+                                                </RadioButton.IsChecked>
+                                            </RadioButton>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                            <StackPanel>
+                                <TextBlock Text="Histórico de lecturas" Style="{StaticResource Iot.TituloTarjeta}" />
+                                <TextBlock Text="Últimas 24 horas. La franja verde es el rango óptimo para el cultivo." Style="{StaticResource Iot.AyudaTarjeta}" />
+                            </StackPanel>
+                        </DockPanel>
+                        <charts:GraficoLineaRango Height="285" Puntos="{Binding Historico}" Minimo="{Binding Sensor.Minimo}" Maximo="{Binding Sensor.Maximo}"
+                                                  Medida="{Binding Sensor.Medida}" AutomationProperties.Name="Histórico de lecturas" />
+                        <WrapPanel Margin="0,6,0,0" TextElement.FontSize="9.5" TextElement.Foreground="#778079">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,16,0">
+                                <Ellipse Width="8" Height="8" Fill="#2F6B3F" Margin="0,0,5,0" />
+                                <TextBlock Text="Lectura" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,16,0">
+                                <Ellipse Width="8" Height="8" Fill="#C73535" Margin="0,0,5,0" />
+                                <TextBlock Text="Fuera de rango" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="17" Height="8" CornerRadius="3" Background="#DFF1E3" Margin="0,0,5,0" />
+                                <TextBlock Text="Rango óptimo" />
+                            </StackPanel>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Iot.Tarjeta}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,16">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <DatePicker Style="{StaticResource Form.Fecha}" Width="128" Height="33" FontSize="9.5" Margin="0,0,7,0" SelectedDate="{Binding Desde}" AutomationProperties.Name="Fecha desde" />
+                                <DatePicker Style="{StaticResource Form.Fecha}" Width="128" Height="33" FontSize="9.5" SelectedDate="{Binding Hasta}" AutomationProperties.Name="Fecha hasta" />
+                            </StackPanel>
+                            <TextBlock Text="Lecturas recientes" Style="{StaticResource Iot.TituloTarjeta}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <Border CornerRadius="8" BorderThickness="1" BorderBrush="#E3E7E3" ClipToBounds="True">
+                            <StackPanel>
+                                <ScrollViewer Style="{StaticResource Desplazamiento.Horizontal}">
+                                    <DataGrid Style="{StaticResource Tabla}" MinWidth="560" HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding Lecturas}"
+                                              AutomationProperties.Name="Lecturas recientes" ColumnHeaderStyle="{StaticResource Iot.Encabezado}" CellStyle="{StaticResource Iot.Celda}">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="FECHA DE LA LECTURA" Binding="{Binding Fecha}" Width="*" />
+                                            <DataGridTemplateColumn Header="VALOR" Width="*">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate DataType="{x:Type vm:FilaLectura}">
+                                                        <TextBlock x:Name="Valor" Text="{Binding Valor}" FontWeight="SemiBold" Foreground="#445047" />
+                                                        <DataTemplate.Triggers>
+                                                            <DataTrigger Binding="{Binding Ultima}" Value="True">
+                                                                <Setter TargetName="Valor" Property="FontWeight" Value="ExtraBold" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding FueraDeRango}" Value="True">
+                                                                <Setter TargetName="Valor" Property="Foreground" Value="#B92F2F" />
+                                                            </DataTrigger>
+                                                        </DataTemplate.Triggers>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTextColumn Header="UNIDAD" Binding="{Binding Medida}" Width="*" />
+                                            <DataGridTemplateColumn Header="OBSERVACIONES" Width="*">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate DataType="{x:Type vm:FilaLectura}">
+                                                        <Grid>
+                                                            <TextBlock Text="—" Visibility="{Binding FueraDeRango, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                                                            <controls:Insignia Texto="Fuera de rango" Fondo="#FEE7E7" Tinta="#B92F2F" FontSize="9.5"
+                                                                               Visibility="{Binding FueraDeRango, Converter={StaticResource BoolToVisibility}}" />
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </ScrollViewer>
+                                <TextBlock Text="No hay lecturas en las fechas seleccionadas." Margin="20" FontSize="10.5" Foreground="#89918C" HorizontalAlignment="Center"
+                                           Visibility="{Binding SinLecturas, Converter={StaticResource BoolToVisibility}}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <Border Grid.Column="2" Style="{StaticResource Iot.Tarjeta}" VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock Text="Último valor" Style="{StaticResource Iot.TituloTarjeta}" />
+                    <TextBlock Margin="0,9,0,19">
+                        <Run Text="{Binding Sensor.ValorTexto, Mode=OneWay}" FontFamily="{StaticResource Font.Display}" FontWeight="ExtraBold" FontSize="38" Foreground="#C73535" />
+                        <Run Text="{Binding Sensor.Medida, Mode=OneWay}" FontSize="15" FontWeight="SemiBold" Foreground="#C73535" />
+                    </TextBlock>
+                    <ItemsControl ItemsSource="{Binding Datos}" ItemTemplate="{StaticResource Iot.Dato}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </StackPanel>
+</UserControl>

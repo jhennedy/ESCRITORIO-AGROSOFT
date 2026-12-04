@@ -1,0 +1,215 @@
+<!--
+  Plantillas de los formularios de Usuarios:
+  - Campos.Usuario / Campos.Programa: rejillas de 2 columnas reutilizadas por la página de creación y por el modal.
+  - Modales "Editar Usuario" y "Editar Programa" (540 px, relleno 28, título Outfit 17).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+                    xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Users.ViewModels">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Agrosoft;component/Modules/Users/Views/UsuariosEstilos.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- Campos del usuario (creationGridStyle: 2 columnas, separación 16) -->
+    <DataTemplate x:Key="Campos.UsuarioNuevo" DataType="{x:Type vm:UsuarioFormularioViewModel}">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="16" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="16" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="16" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="16" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <StackPanel>
+                <ContentControl Style="{StaticResource Usr.EtiquetaRequerida}" Content="Nombre" />
+                <TextBox Style="{StaticResource Usr.Campo}" controls:FieldAssist.Placeholder="Nombre del usuario" Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Nombre" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <ContentControl Style="{StaticResource Usr.EtiquetaRequerida}" Content="Apellido" />
+                <TextBox Style="{StaticResource Usr.Campo}" controls:FieldAssist.Placeholder="Apellido" Text="{Binding Apellido, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Apellido" />
+            </StackPanel>
+            <StackPanel Grid.Row="2">
+                <ContentControl Style="{StaticResource Usr.EtiquetaRequerida}" Content="Correo electrónico" />
+                <TextBox Style="{StaticResource Usr.Campo}" controls:FieldAssist.Placeholder="correo@agrosoft.co" Text="{Binding Correo, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Correo electrónico" />
+            </StackPanel>
+            <StackPanel Grid.Row="2" Grid.Column="2">
+                <ContentControl Style="{StaticResource Usr.EtiquetaRequerida}" Content="Identificación" />
+                <TextBox Style="{StaticResource Usr.Campo}" controls:FieldAssist.Placeholder="Cédula o documento" Text="{Binding Identificacion, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Identificación" />
+            </StackPanel>
+            <StackPanel Grid.Row="4">
+                <TextBlock Text="Teléfono" Style="{StaticResource Usr.Etiqueta}" />
+                <TextBox Style="{StaticResource Usr.Campo}" controls:FieldAssist.Placeholder="300 000 0000" Text="{Binding Telefono, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Teléfono" />
+            </StackPanel>
+            <StackPanel Grid.Row="4" Grid.Column="2">
+                <TextBlock Text="Contraseña temporal" Style="{StaticResource Usr.Etiqueta}" />
+                <PasswordBox Style="{StaticResource Input.PasswordBox}" Height="38" FontSize="13" Background="#FAFAFA"
+                             controls:FieldAssist.Placeholder="••••••••" controls:PasswordBoxAssist.Password="{Binding Contrasena, Mode=TwoWay}"
+                             AutomationProperties.Name="Contraseña temporal" />
+            </StackPanel>
+            <StackPanel Grid.Row="6">
+                <TextBlock Text="Rol" Style="{StaticResource Usr.Etiqueta}" />
+                <ComboBox Style="{StaticResource Usr.Selector}" ItemsSource="{Binding Roles}" DisplayMemberPath="Value" SelectedValuePath="Key"
+                          SelectedValue="{Binding Rol}" AutomationProperties.Name="Rol" />
+            </StackPanel>
+            <StackPanel Grid.Row="6" Grid.Column="2">
+                <TextBlock Text="Programa de formación" Style="{StaticResource Usr.Etiqueta}" />
+                <ComboBox Style="{StaticResource Usr.Selector}" ItemsSource="{Binding Programas}" DisplayMemberPath="Key" SelectedValuePath="Key"
+                          SelectedValue="{Binding Programa}" AutomationProperties.Name="Programa de formación" />
+            </StackPanel>
+            <StackPanel Grid.Row="8" Grid.ColumnSpan="3">
+                <TextBlock Text="ID de ficha" Style="{StaticResource Usr.Etiqueta}" />
+                <TextBox Style="{StaticResource Usr.Campo}" controls:FieldAssist.Placeholder="Número de ficha" Text="{Binding IdFicha, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="ID de ficha" />
+            </StackPanel>
+        </Grid>
+    </DataTemplate>
+
+    <!-- Campos del programa (las etiquetas llevan * en la página de creación) -->
+    <DataTemplate x:Key="Campos.Programa" DataType="{x:Type vm:ProgramaFormularioViewModel}">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="16" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="16" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="16" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <StackPanel>
+                <ContentControl Style="{StaticResource Usr.EtiquetaRequerida}" Content="Número de ficha" />
+                <TextBox Style="{StaticResource Usr.Campo}" Background="#F8FAFC" controls:FieldAssist.Placeholder="Ej. 2854791" Text="{Binding NumeroFicha, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Número de ficha" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <ContentControl Style="{StaticResource Usr.EtiquetaRequerida}" Content="Nombre del programa" />
+                <TextBox Style="{StaticResource Usr.Campo}" Background="#F8FAFC" Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Nombre del programa" />
+            </StackPanel>
+            <StackPanel Grid.Row="2">
+                <TextBlock Text="Tipo de formación" Style="{StaticResource Usr.Etiqueta}" />
+                <ComboBox Style="{StaticResource Usr.Selector}" Background="#F8FAFC" ItemsSource="{Binding Niveles}" SelectedItem="{Binding Nivel}" AutomationProperties.Name="Tipo de formación" />
+            </StackPanel>
+            <StackPanel Grid.Row="2" Grid.Column="2">
+                <TextBlock Text="Estado" Style="{StaticResource Usr.Etiqueta}" />
+                <ComboBox Style="{StaticResource Usr.Selector}" Background="#F8FAFC" ItemsSource="{Binding Estados}" DisplayMemberPath="Value" SelectedValuePath="Key"
+                          SelectedValue="{Binding EnEjecucion}" AutomationProperties.Name="Estado del programa" />
+            </StackPanel>
+            <StackPanel Grid.Row="4">
+                <ContentControl Style="{StaticResource Usr.EtiquetaRequerida}" Content="Fecha de inicio" />
+                <DatePicker Style="{StaticResource Usr.Fecha}" SelectedDate="{Binding FechaInicio}" AutomationProperties.Name="Fecha de inicio" />
+            </StackPanel>
+            <StackPanel Grid.Row="4" Grid.Column="2">
+                <ContentControl Style="{StaticResource Usr.EtiquetaRequerida}" Content="Fecha de fin" />
+                <DatePicker Style="{StaticResource Usr.Fecha}" SelectedDate="{Binding FechaFin}" AutomationProperties.Name="Fecha de fin" />
+            </StackPanel>
+            <StackPanel Grid.Row="6" Grid.ColumnSpan="3">
+                <ContentControl Style="{StaticResource Usr.EtiquetaRequerida}" Content="Cantidad de aprendices" />
+                <TextBox Style="{StaticResource Usr.Campo}" Background="#F8FAFC" controls:FieldAssist.Placeholder="0" Text="{Binding Aprendices, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Cantidad de aprendices" />
+            </StackPanel>
+        </Grid>
+    </DataTemplate>
+
+    <!-- Modal "Editar Usuario" -->
+    <DataTemplate DataType="{x:Type vm:UsuarioFormularioViewModel}">
+        <StackPanel Margin="28">
+            <DockPanel Margin="0,0,0,18">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Boton.CerrarModal}" IsCancel="True" Command="{Binding CerrarCommand}" AutomationProperties.Name="Cerrar">
+                    <controls:Icon Data="{StaticResource Icon.X}" Size="14" />
+                </Button>
+                <TextBlock Text="Editar Usuario" VerticalAlignment="Center" FontFamily="{StaticResource Font.Display}" FontWeight="Bold" FontSize="17" Foreground="#1D5500" />
+            </DockPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="14" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="14" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="14" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Nombre" Style="{StaticResource Usr.Etiqueta}" />
+                    <TextBox Style="{StaticResource Usr.Campo}" Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Nombre" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Apellido" Style="{StaticResource Usr.Etiqueta}" />
+                    <TextBox Style="{StaticResource Usr.Campo}" Text="{Binding Apellido, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Apellido" />
+                </StackPanel>
+                <StackPanel Grid.Row="2">
+                    <TextBlock Text="Correo electrónico" Style="{StaticResource Usr.Etiqueta}" />
+                    <TextBox Style="{StaticResource Usr.Campo}" Text="{Binding Correo, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Correo electrónico" />
+                </StackPanel>
+                <StackPanel Grid.Row="2" Grid.Column="2">
+                    <TextBlock Text="Identificación" Style="{StaticResource Usr.Etiqueta}" />
+                    <TextBox Style="{StaticResource Usr.Campo}" Text="{Binding Identificacion, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Identificación" />
+                </StackPanel>
+                <StackPanel Grid.Row="4">
+                    <TextBlock Text="Teléfono" Style="{StaticResource Usr.Etiqueta}" />
+                    <TextBox Style="{StaticResource Usr.Campo}" Text="{Binding Telefono, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Teléfono" />
+                </StackPanel>
+                <StackPanel Grid.Row="4" Grid.Column="2">
+                    <TextBlock Text="Rol" Style="{StaticResource Usr.Etiqueta}" />
+                    <ComboBox Style="{StaticResource Usr.Selector}" ItemsSource="{Binding Roles}" DisplayMemberPath="Value" SelectedValuePath="Key"
+                              SelectedValue="{Binding Rol}" AutomationProperties.Name="Rol" />
+                </StackPanel>
+                <StackPanel Grid.Row="6">
+                    <TextBlock Text="Estado" Style="{StaticResource Usr.Etiqueta}" />
+                    <ComboBox Style="{StaticResource Usr.Selector}" ItemsSource="{Binding Estados}" DisplayMemberPath="Value" SelectedValuePath="Key"
+                              SelectedValue="{Binding Estado}" AutomationProperties.Name="Estado" />
+                </StackPanel>
+            </Grid>
+            <Grid Margin="0,18,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Button Style="{StaticResource Usr.Secundario}" Content="Cancelar" Command="{Binding CerrarCommand}" />
+                <Button Grid.Column="2" Style="{StaticResource Boton.PrimarioClaro}" Background="#39A900" Content="Guardar cambios" MinHeight="40" Command="{Binding GuardarCommand}" />
+            </Grid>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- Modal "Editar Programa" -->
+    <DataTemplate DataType="{x:Type vm:ProgramaFormularioViewModel}">
+        <StackPanel Margin="28">
+            <DockPanel Margin="0,0,0,20">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Boton.CerrarModal}" IsCancel="True" Command="{Binding CerrarCommand}" AutomationProperties.Name="Cerrar">
+                    <controls:Icon Data="{StaticResource Icon.X}" Size="14" />
+                </Button>
+                <TextBlock Text="{Binding TituloModal}" VerticalAlignment="Center" FontFamily="{StaticResource Font.Display}" FontWeight="Bold" FontSize="17" Foreground="#15803D" />
+            </DockPanel>
+            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource Campos.Programa}" />
+            <TextBlock Text="{Binding Error}" Style="{StaticResource Usr.Error}" />
+            <Grid Margin="0,20,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Button Style="{StaticResource Usr.Secundario}" Content="Cancelar" Command="{Binding CerrarCommand}" />
+                <Button Grid.Column="2" Style="{StaticResource Boton.Primario}" Content="{Binding TextoGuardar}" MinHeight="40" Command="{Binding GuardarCommand}" />
+            </Grid>
+        </StackPanel>
+    </DataTemplate>
+</ResourceDictionary>

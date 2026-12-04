@@ -1,0 +1,222 @@
+<!--
+  Metas de producción (MetasProduccion.tsx): 4 indicadores con nota, barra de avance de 12 px con la marca de lo
+  esperado, mensaje de estado y dos columnas (1.65fr / .7fr): detalle mensual con filtros compactos y "Definir meta anual".
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Finance.Views.MetasView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Finance.ViewModels"
+             xmlns:views="clr-namespace:Agrosoft.Desktop.Modules.Finance.Views"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:MetasViewModel}"
+             d:DesignWidth="1200">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Agrosoft;component/Modules/Finance/Views/FinanzasEstilos.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="Kpi" TargetType="Border" BasedOn="{StaticResource Fin.Tarjeta}">
+                <Setter Property="Margin" Value="0,0,13,0" />
+                <Setter Property="Padding" Value="18,16" />
+            </Style>
+            <Style x:Key="Nota" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,6,0,0" />
+                <Setter Property="FontSize" Value="9.5" />
+                <Setter Property="Foreground" Value="#94A3B8" />
+            </Style>
+            <Style x:Key="Compacto" TargetType="ComboBox" BasedOn="{StaticResource Form.Selector}">
+                <Setter Property="MinHeight" Value="32" />
+                <Setter Property="Height" Value="32" />
+                <Setter Property="FontSize" Value="10.5" />
+                <Setter Property="BorderBrush" Value="#DCE5DF" />
+            </Style>
+            <Style x:Key="Etiqueta" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,0,0,6" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="Foreground" Value="#475569" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel MaxWidth="1440" Margin="0,0,0,24">
+        <views:PestanasFinanzas EsMetas="True" />
+        <StackPanel Margin="0,0,0,20">
+            <TextBlock Text="Metas de producción" Style="{StaticResource Fin.Titulo}" />
+            <TextBlock Style="{StaticResource Fin.Subtitulo}"
+                       Text="Seguimiento de la meta anual en pesos de cada unidad productiva, con las ventas del mes y el acumulado. Reemplaza el control en Excel." />
+        </StackPanel>
+
+        <UniformGrid Columns="4" Margin="0,0,-13,16">
+            <Border Style="{StaticResource Kpi}">
+                <StackPanel>
+                    <TextBlock Text="{Binding TituloMeta}" Style="{StaticResource Fin.KpiRotulo}" />
+                    <TextBlock Text="{Binding MetaAnual}" Style="{StaticResource Fin.KpiValor}" FontSize="24" />
+                    <TextBlock Text="{Binding NotaUnidad}" Style="{StaticResource Nota}" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Kpi}">
+                <StackPanel>
+                    <TextBlock Text="Ventas acumuladas" Style="{StaticResource Fin.KpiRotulo}" />
+                    <TextBlock Text="{Binding Acumulado}" Style="{StaticResource Fin.KpiValor}" FontSize="24" Foreground="#15803D" />
+                    <TextBlock Text="Enero al 9 de noviembre" Style="{StaticResource Nota}" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Kpi}">
+                <StackPanel>
+                    <TextBlock Text="Avance" Style="{StaticResource Fin.KpiRotulo}" />
+                    <TextBlock Text="{Binding Avance}" Style="{StaticResource Fin.KpiValor}" FontSize="24" />
+                    <TextBlock Text="{Binding Esperado, StringFormat='Esperado: {0}'}" Style="{StaticResource Nota}" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Kpi}">
+                <StackPanel>
+                    <TextBlock Text="Falta por vender" Style="{StaticResource Fin.KpiRotulo}" />
+                    <TextBlock Text="{Binding Falta}" Style="{StaticResource Fin.KpiValor}" FontSize="24" />
+                    <TextBlock Text="Hasta el 31 de diciembre" Style="{StaticResource Nota}" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- Avance -->
+        <Border Style="{StaticResource Fin.Tarjeta}" Padding="18" Margin="0,0,0,16">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,9">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Esperado, StringFormat='Esperado a la fecha: {0}'}" FontSize="11" Foreground="#475569" />
+                    <TextBlock Text="{Binding Avance, StringFormat='{}{0} de la meta anual'}" FontSize="11" FontWeight="Bold" Foreground="#475569" />
+                </DockPanel>
+                <Grid x:Name="Pista" Height="22">
+                    <Border Height="12" CornerRadius="6" Background="#E2E8F0" VerticalAlignment="Center" />
+                    <Border Height="12" CornerRadius="6" Background="#16A34A" VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <Border.Width>
+                            <MultiBinding Converter="{StaticResource ProductoMulti}">
+                                <Binding Path="ActualWidth" ElementName="Pista" />
+                                <Binding Path="FraccionAvance" />
+                            </MultiBinding>
+                        </Border.Width>
+                    </Border>
+                    <Canvas>
+                        <Rectangle Width="2" Height="22" Fill="#14532D">
+                            <Canvas.Left>
+                                <MultiBinding Converter="{StaticResource ProductoMulti}">
+                                    <Binding Path="ActualWidth" ElementName="Pista" />
+                                    <Binding Path="FraccionEsperado" />
+                                </MultiBinding>
+                            </Canvas.Left>
+                        </Rectangle>
+                    </Canvas>
+                </Grid>
+                <Border Margin="0,13,0,0" Padding="11,9" CornerRadius="8">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="#FEE7E7" />
+                            <Setter Property="TextElement.Foreground" Value="#B92F2F" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding VaBien}" Value="True">
+                                    <Setter Property="Background" Value="#F0FDF4" />
+                                    <Setter Property="TextElement.Foreground" Value="#166534" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <TextBlock Text="{Binding MensajeEstado}" FontSize="10.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.65*" />
+                <ColumnDefinition Width="15" />
+                <ColumnDefinition Width="0.7*" MinWidth="280" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Detalle mensual -->
+            <Border ClipToBounds="True" VerticalAlignment="Top">
+                <Border.Style>
+                    <Style TargetType="Border" BasedOn="{StaticResource Fin.Tarjeta}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding PuedeDefinir}" Value="False">
+                                <Setter Property="Grid.ColumnSpan" Value="3" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel>
+                    <Border Padding="17,15" BorderThickness="0,0,0,1" BorderBrush="#E2E8F0">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom" Margin="18,0,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="Unidad productiva" FontSize="9.5" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,4" />
+                                    <ComboBox Style="{StaticResource Compacto}" MinWidth="165" ItemsSource="{Binding Unidades}" SelectedItem="{Binding Unidad}" AutomationProperties.Name="Unidad productiva" />
+                                </StackPanel>
+                                <StackPanel Margin="9,0,0,0">
+                                    <TextBlock Text="Año" FontSize="9.5" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,4" />
+                                    <ComboBox Style="{StaticResource Compacto}" MinWidth="92" ItemsSource="{Binding Anios}" SelectedItem="{Binding Anio}" AutomationProperties.Name="Año" />
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="Detalle mensual" Style="{StaticResource Fin.Seccion}" />
+                                <TextBlock Text="De esta meta depende la evaluación del instructor de la unidad." Margin="0,5,0,0" FontSize="10.5" Foreground="#64748B" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <ScrollViewer Style="{StaticResource Desplazamiento.Horizontal}">
+                        <DataGrid Style="{StaticResource Tabla}" MinWidth="700" HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding Filas}"
+                                  AutomationProperties.Name="Detalle mensual" ColumnHeaderStyle="{StaticResource Fin.Encabezado}" CellStyle="{StaticResource Fin.Celda}">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="MES" Width="*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type vm:FilaMetaMensual}">
+                                            <TextBlock Text="{Binding Mes}" FontWeight="Bold" Foreground="#334155" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="VENTAS DEL MES" Binding="{Binding Ventas}" Width="*" />
+                                <DataGridTemplateColumn Header="VENTAS ACUMULADAS" Width="*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type vm:FilaMetaMensual}">
+                                            <TextBlock Text="{Binding Acumulado}" FontWeight="Bold" Foreground="#15803D" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="META ANUAL" Binding="{Binding Meta}" Width="*" />
+                                <DataGridTextColumn Header="% DE AVANCE" Binding="{Binding Avance}" Width="*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+
+            <!-- Definir meta anual (solo administrador) -->
+            <Border Grid.Column="2" Style="{StaticResource Fin.Tarjeta}" Padding="18" VerticalAlignment="Top"
+                    Visibility="{Binding PuedeDefinir, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <TextBlock Text="Definir meta anual" Style="{StaticResource Fin.Seccion}" Margin="0,0,0,15" />
+                    <TextBlock Text="Unidad productiva *" Style="{StaticResource Etiqueta}" />
+                    <ComboBox Style="{StaticResource Fin.Selector}" ItemsSource="{Binding Unidades}" SelectedItem="{Binding MetaUnidad}" Margin="0,0,0,13" AutomationProperties.Name="Unidad de la meta" />
+                    <TextBlock Text="Año *" Style="{StaticResource Etiqueta}" />
+                    <TextBox Style="{StaticResource Fin.Campo}" Text="{Binding MetaAnio, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Año de la meta" />
+                    <TextBlock Text="Número de 4 dígitos." Margin="0,5,0,13" FontSize="9.5" Foreground="#94A3B8" />
+                    <TextBlock Text="Meta en pesos *" Style="{StaticResource Etiqueta}" />
+                    <TextBox Style="{StaticResource Fin.Campo}" controls:FieldAssist.Placeholder="Ej.: 14.500.000"
+                             Text="{Binding MetaMonto, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Meta en pesos" />
+                    <TextBlock Text="{Binding ErrorMeta}" Margin="0,5,0,0" FontSize="9.5" Foreground="#DC2626"
+                               Visibility="{Binding ErrorMeta, Converter={StaticResource NullOrEmptyToVisibility}}" />
+                    <Border Style="{StaticResource Fin.Info}">
+                        <DockPanel>
+                            <controls:Icon Data="{StaticResource Icon.Info}" Size="15" Foreground="#3E6677" VerticalAlignment="Top" Margin="0,0,8,0" />
+                            <TextBlock FontSize="10.5" LineHeight="15.75" Foreground="#3E6677" TextWrapping="Wrap"
+                                       Text="Solo el administrador define las metas. Es una tabla nueva en la base de datos (metas_produccion)." />
+                        </DockPanel>
+                    </Border>
+                    <Button Style="{StaticResource Fin.Primario}" Content="Guardar meta" Margin="0,14,0,0" Command="{Binding GuardarMetaCommand}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </StackPanel>
+</UserControl>

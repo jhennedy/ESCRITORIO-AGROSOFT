@@ -1,0 +1,91 @@
+<!--
+  "Nueva Tarea" / "Editar Tarea" (Calendario.tsx): 520 px, relleno 28, título Outfit 700 17 #15803d,
+  cuadrícula de 2 columnas (separación 14) y botones Cancelar / Crear tarea del mismo ancho.
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Territory.Views.TareaFormularioView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Territory.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:TareaFormularioViewModel}">
+
+    <StackPanel Margin="28">
+        <DockPanel Margin="0,0,0,18">
+            <Button DockPanel.Dock="Right" Style="{StaticResource Boton.CerrarModal}" IsCancel="True"
+                    Command="{Binding CerrarCommand}" AutomationProperties.Name="Cerrar">
+                <controls:Icon Data="{StaticResource Icon.X}" Size="14" />
+            </Button>
+            <TextBlock Text="{Binding TituloModal}" VerticalAlignment="Center"
+                       FontFamily="{StaticResource Font.Display}" FontWeight="Bold" FontSize="17" Foreground="#15803D" />
+        </DockPanel>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="14" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="14" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="14" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="14" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <controls:CampoFormulario Grid.ColumnSpan="3" Etiqueta="Título" EsRequerido="True" Error="{Binding ErrorTitulo}">
+                <TextBox Style="{StaticResource Form.Campo}" controls:FieldAssist.Placeholder="Nombre de la tarea"
+                         Text="{Binding Titulo, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Título" />
+            </controls:CampoFormulario>
+
+            <controls:CampoFormulario Grid.Row="2" Etiqueta="Unidad Productiva">
+                <ComboBox Style="{StaticResource Form.Selector}" ItemsSource="{Binding Unidades}" SelectedItem="{Binding Unidad}"
+                          AutomationProperties.Name="Unidad Productiva" />
+            </controls:CampoFormulario>
+            <controls:CampoFormulario Grid.Row="2" Grid.Column="2" Etiqueta="Responsable">
+                <ComboBox Style="{StaticResource Form.Selector}" ItemsSource="{Binding Responsables}" SelectedItem="{Binding Responsable}"
+                          AutomationProperties.Name="Responsable" />
+            </controls:CampoFormulario>
+
+            <controls:CampoFormulario Grid.Row="4" Etiqueta="Fecha" EsRequerido="True" Error="{Binding ErrorFecha}">
+                <DatePicker Style="{StaticResource Form.Fecha}" SelectedDate="{Binding Fecha}" AutomationProperties.Name="Fecha" />
+            </controls:CampoFormulario>
+            <controls:CampoFormulario Grid.Row="4" Grid.Column="2" Etiqueta="Hora" EsRequerido="True" Error="{Binding ErrorHora}">
+                <TextBox Style="{StaticResource Form.Campo}" controls:FieldAssist.Placeholder="HH:mm" MaxLength="5"
+                         Text="{Binding Hora, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Hora" />
+            </controls:CampoFormulario>
+
+            <controls:CampoFormulario Grid.Row="6" Etiqueta="Prioridad">
+                <ComboBox Style="{StaticResource Form.Selector}" ItemsSource="{Binding Prioridades}" DisplayMemberPath="Value"
+                          SelectedValuePath="Key" SelectedValue="{Binding Prioridad}" AutomationProperties.Name="Prioridad" />
+            </controls:CampoFormulario>
+            <controls:CampoFormulario Grid.Row="6" Grid.Column="2" Etiqueta="Estado">
+                <ComboBox Style="{StaticResource Form.Selector}" ItemsSource="{Binding Estados}" DisplayMemberPath="Value"
+                          SelectedValuePath="Key" SelectedValue="{Binding Estado}" AutomationProperties.Name="Estado" />
+            </controls:CampoFormulario>
+
+            <controls:CampoFormulario Grid.Row="8" Grid.ColumnSpan="3" Etiqueta="Descripción">
+                <TextBox Style="{StaticResource Form.AreaTexto}" Height="70" MinHeight="70" controls:FieldAssist.Placeholder="Descripción de la tarea..."
+                         Text="{Binding Descripcion, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Descripción" />
+            </controls:CampoFormulario>
+        </Grid>
+
+        <Grid Margin="0,18,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Button Style="{StaticResource Boton.Secundario}" Content="Cancelar" MinHeight="40" Command="{Binding CerrarCommand}" />
+            <Button Grid.Column="2" Style="{StaticResource Boton.PrimarioClaro}" Content="{Binding TextoGuardar}" MinHeight="40" IsDefault="True"
+                    Command="{Binding GuardarCommand}" />
+        </Grid>
+    </StackPanel>
+</UserControl>

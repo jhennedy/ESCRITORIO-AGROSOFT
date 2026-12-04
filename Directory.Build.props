@@ -1,0 +1,17 @@
+<Project>
+  <!-- Configuración común para todos los proyectos de la solución Agrosoft. -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Company>Agrosoft</Company>
+    <Product>Agrosoft Escritorio</Product>
+    <Version>0.1.0</Version>
+    <NeutralLanguage>es-CO</NeutralLanguage>
+    <SatelliteResourceLanguages>es</SatelliteResourceLanguages>
+
+    <!-- Versión de las bibliotecas Microsoft.Extensions alineada con .NET 10 (LTS). -->
+    <MicrosoftExtensionsVersion>10.0.15</MicrosoftExtensionsVersion>
+  </PropertyGroup>
+</Project>

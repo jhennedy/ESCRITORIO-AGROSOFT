@@ -1,0 +1,376 @@
+<!--
+  Wiki EPA (WikiAgronomica.tsx).
+  Lista: título Outfit 700 20 #15803d, búsqueda de 42 px con "Nuevo artículo", tarjeta de 3 filtros y la tabla
+  Artículo / Autor / Fecha / Visualizaciones / Acciones (Ver detalle, Editar, Eliminar), o la vista de iconos
+  (tarjetas de 3 por fila con la foto grande), elegida con los botones Lista / Iconos.
+  Lectura: "Volver a la wiki", cabecera con degradado del color de la categoría, contenido con títulos, listas y tablas,
+  y los botones "Editar artículo" / "Eliminar".
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Wiki.Views.WikiView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Wiki.ViewModels"
+             xmlns:views="clr-namespace:Agrosoft.Desktop.Modules.Wiki.Views"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:WikiViewModel}"
+             d:DesignWidth="1100" d:DesignHeight="800">
+
+    <UserControl.Resources>
+        <!-- wikiActionButton: alto 30, relleno 0×9, radio 7, 10.5 px -->
+        <Style x:Key="Accion" TargetType="Button" BasedOn="{StaticResource Boton.Secundario}">
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="Padding" Value="9,0" />
+            <Setter Property="FontSize" Value="10.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="controls:ButtonAssist.CornerRadius" Value="7" />
+        </Style>
+        <!-- Selector Lista / Iconos: el activo se ve verde (Tag = true) -->
+        <Style x:Key="Vista" TargetType="Button" BasedOn="{StaticResource Boton.Secundario}">
+            <Setter Property="MinHeight" Value="42" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="controls:ButtonAssist.CornerRadius" Value="10" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                    <Setter Property="Background" Value="#DCFCE7" />
+                    <Setter Property="BorderBrush" Value="#86EFAC" />
+                    <Setter Property="Foreground" Value="#15803D" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Filtro" TargetType="ComboBox" BasedOn="{StaticResource Form.Selector}">
+            <Setter Property="DisplayMemberPath" Value="Value" />
+            <Setter Property="SelectedValuePath" Value="Key" />
+        </Style>
+        <Style x:Key="Encabezado" TargetType="DataGridColumnHeader" BasedOn="{StaticResource Tabla.Encabezado}">
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Padding" Value="14,11" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style x:Key="Celda" TargetType="DataGridCell" BasedOn="{StaticResource Tabla.Celda}">
+            <Setter Property="Padding" Value="14,12" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="#475569" />
+        </Style>
+
+        <!-- Bloques del contenido del artículo -->
+        <DataTemplate x:Key="Bloque" DataType="{x:Type vm:BloqueWiki}">
+            <TextBlock x:Name="Linea" Text="{Binding Texto}" FontSize="13" LineHeight="22.75" Foreground="#475569" TextWrapping="Wrap" Margin="0,4" />
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Tipo}" Value="{x:Static vm:TipoBloqueWiki.Titulo}">
+                    <Setter TargetName="Linea" Property="FontFamily" Value="{StaticResource Font.Display}" />
+                    <Setter TargetName="Linea" Property="FontSize" Value="18" />
+                    <Setter TargetName="Linea" Property="FontWeight" Value="Bold" />
+                    <Setter TargetName="Linea" Property="Foreground" Value="#15803D" />
+                    <Setter TargetName="Linea" Property="Margin" Value="0,24,0,10" />
+                    <Setter TargetName="Linea" Property="LineHeight" Value="NaN" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tipo}" Value="{x:Static vm:TipoBloqueWiki.Subtitulo}">
+                    <Setter TargetName="Linea" Property="FontFamily" Value="{StaticResource Font.Display}" />
+                    <Setter TargetName="Linea" Property="FontSize" Value="15" />
+                    <Setter TargetName="Linea" Property="FontWeight" Value="Bold" />
+                    <Setter TargetName="Linea" Property="Foreground" Value="#1E293B" />
+                    <Setter TargetName="Linea" Property="Margin" Value="0,18,0,8" />
+                    <Setter TargetName="Linea" Property="LineHeight" Value="NaN" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tipo}" Value="{x:Static vm:TipoBloqueWiki.Negrita}">
+                    <Setter TargetName="Linea" Property="FontWeight" Value="Bold" />
+                    <Setter TargetName="Linea" Property="Foreground" Value="#1E293B" />
+                    <Setter TargetName="Linea" Property="Margin" Value="0,8,0,4" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tipo}" Value="{x:Static vm:TipoBloqueWiki.Lista}">
+                    <Setter TargetName="Linea" Property="Text" Value="{Binding Texto, StringFormat='•  {0}'}" />
+                    <Setter TargetName="Linea" Property="Margin" Value="16,0,0,0" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tipo}" Value="{x:Static vm:TipoBloqueWiki.Tabla}">
+                    <Setter TargetName="Linea" Property="FontFamily" Value="Consolas" />
+                    <Setter TargetName="Linea" Property="FontSize" Value="12" />
+                    <Setter TargetName="Linea" Property="Foreground" Value="#334155" />
+                    <Setter TargetName="Linea" Property="Margin" Value="0,3" />
+                    <Setter TargetName="Linea" Property="LineHeight" Value="NaN" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tipo}" Value="{x:Static vm:TipoBloqueWiki.Espacio}">
+                    <Setter TargetName="Linea" Property="Height" Value="8" />
+                    <Setter TargetName="Linea" Property="Margin" Value="0" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <!-- ═══ Lista ═══ -->
+        <StackPanel Visibility="{Binding EnLectura, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+            <StackPanel Margin="0,0,0,20">
+                <TextBlock Text="Wiki EPA" FontFamily="{StaticResource Font.Display}" FontWeight="Bold" FontSize="20" Foreground="#15803D" />
+                <TextBlock Text="{Binding Subtitulo}" Margin="0,4,0,0" FontSize="13" Foreground="#94A3B8" />
+            </StackPanel>
+
+            <DockPanel Margin="0,0,0,20">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Boton.PrimarioClaro}" Margin="10,0,0,0" Padding="18,0" MinHeight="42"
+                        controls:ButtonAssist.CornerRadius="10" Command="{Binding NuevoCommand}"
+                        Visibility="{Binding PuedeCrear, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:Icon Data="{StaticResource Icon.Plus}" Size="14" Foreground="White" />
+                        <TextBlock Text="Nuevo artículo" Margin="6,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="10,0,0,0">
+                    <Button Style="{StaticResource Vista}" Tag="{Binding VistaLista}" Command="{Binding VerComoListaCommand}"
+                            AutomationProperties.Name="Ver como lista" ToolTip="Ver como lista">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Data="{StaticResource Icon.List}" Size="14" />
+                            <TextBlock Text="Lista" Margin="6,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource Vista}" Margin="6,0,0,0" Tag="{Binding VistaIconos}" Command="{Binding VerComoIconosCommand}"
+                            AutomationProperties.Name="Ver como iconos" ToolTip="Ver como iconos">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Data="{StaticResource Icon.LayoutGrid}" Size="14" />
+                            <TextBlock Text="Iconos" Margin="6,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <Border Height="42" CornerRadius="10" BorderThickness="1" BorderBrush="#E2E8F0" Background="White">
+                    <DockPanel Margin="12,0">
+                        <controls:Icon Data="{StaticResource Icon.Search}" Size="15" Foreground="#94A3B8" />
+                        <TextBox Style="{StaticResource Form.Campo}" BorderThickness="0" Background="Transparent" MinHeight="0" Height="38" Padding="10,0"
+                                 controls:FieldAssist.Placeholder="Buscar en la wiki..." AutomationProperties.Name="Buscar en la wiki"
+                                 Text="{Binding Busqueda, UpdateSourceTrigger=PropertyChanged}" />
+                    </DockPanel>
+                </Border>
+            </DockPanel>
+
+            <Border Padding="14" Margin="0,0,0,20" CornerRadius="12" BorderThickness="1" BorderBrush="#E2E8F0" Background="White">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <controls:CampoFormulario Etiqueta="Categorías">
+                        <ComboBox Style="{StaticResource Filtro}" ItemsSource="{Binding OpcionesCategoria}" SelectedValue="{Binding FiltroCategoria}" AutomationProperties.Name="Categorías" />
+                    </controls:CampoFormulario>
+                    <controls:CampoFormulario Grid.Column="2" Etiqueta="Cultivos">
+                        <ComboBox Style="{StaticResource Filtro}" ItemsSource="{Binding OpcionesCultivo}" SelectedValue="{Binding FiltroCultivo}" AutomationProperties.Name="Cultivos" />
+                    </controls:CampoFormulario>
+                    <controls:CampoFormulario Grid.Column="4" Etiqueta="Estados">
+                        <ComboBox Style="{StaticResource Filtro}" ItemsSource="{Binding OpcionesEstado}" SelectedValue="{Binding FiltroEstado}" AutomationProperties.Name="Estados" />
+                    </controls:CampoFormulario>
+                </Grid>
+            </Border>
+
+            <ContentControl Style="{StaticResource Tarjeta.SinRelleno}">
+                <StackPanel>
+                    <ScrollViewer Style="{StaticResource Desplazamiento.Horizontal}" Visibility="{Binding VistaLista, Converter={StaticResource BoolToVisibility}}">
+                        <DataGrid Style="{StaticResource Tabla}" MinWidth="820" HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding Filas}"
+                                  AutomationProperties.Name="Artículos de la wiki" ColumnHeaderStyle="{StaticResource Encabezado}" CellStyle="{StaticResource Celda}">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="ARTÍCULO" Width="*" MinWidth="300">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type vm:FilaArticulo}">
+                                            <Button Style="{StaticResource Boton.Enlace}" HorizontalAlignment="Left" HorizontalContentAlignment="Left"
+                                                    Command="{Binding DataContext.LeerCommand, RelativeSource={RelativeSource AncestorType=views:WikiView}}"
+                                                    CommandParameter="{Binding}" AutomationProperties.Name="{Binding Titulo, StringFormat='Leer {0}'}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Grid>
+                                                        <Border Width="32" Height="32" CornerRadius="8" Background="#F8FAFC">
+                                                            <controls:Icon Data="{Binding Icono, Converter={StaticResource IconKeyToGeometry}}" Size="16" Foreground="#111827" />
+                                                        </Border>
+                                                        <Border Width="32" Height="32" CornerRadius="8" Visibility="{Binding TieneFoto, Converter={StaticResource BoolToVisibility}}">
+                                                            <Border.Background>
+                                                                <ImageBrush ImageSource="{Binding Foto, Converter={StaticResource ImagenWeb}, ConverterParameter=96}" Stretch="UniformToFill" />
+                                                            </Border.Background>
+                                                        </Border>
+                                                    </Grid>
+                                                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Titulo}" FontSize="12" FontWeight="Bold" Foreground="#1E293B" TextWrapping="Wrap" />
+                                                        <TextBlock Text="{Binding Subtitulo}" Margin="0,2,0,0" FontSize="10" FontWeight="Normal" Foreground="#94A3B8" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="AUTOR" Binding="{Binding Autor}" Width="Auto" />
+                                <DataGridTemplateColumn Header="FECHA" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type vm:FilaArticulo}">
+                                            <TextBlock Text="{Binding Fecha}" Foreground="#64748B" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="VISUALIZACIONES" Binding="{Binding Lecturas}" Width="Auto" />
+                                <DataGridTemplateColumn Width="Auto">
+                                    <DataGridTemplateColumn.Header>
+                                        <TextBlock Text="ACCIONES" HorizontalAlignment="Right" />
+                                    </DataGridTemplateColumn.Header>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type vm:FilaArticulo}">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <Button Style="{StaticResource Accion}"
+                                                        AutomationProperties.Name="{Binding Titulo, StringFormat='Ver detalle de {0}'}"
+                                                        Command="{Binding DataContext.LeerCommand, RelativeSource={RelativeSource AncestorType=views:WikiView}}"
+                                                        CommandParameter="{Binding}">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <controls:Icon Data="{StaticResource Icon.Eye}" Size="12" />
+                                                        <TextBlock Text="Ver detalle" Margin="5,0,0,0" />
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button Style="{StaticResource Accion}" Margin="6,0,0,0"
+                                                        AutomationProperties.Name="{Binding Titulo, StringFormat='Editar {0}'}"
+                                                        Command="{Binding DataContext.EditarCommand, RelativeSource={RelativeSource AncestorType=views:WikiView}}"
+                                                        CommandParameter="{Binding}"
+                                                        Visibility="{Binding MostrarEditar, Converter={StaticResource BoolToVisibility}}">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <controls:Icon Data="{StaticResource Icon.Pencil}" Size="12" />
+                                                        <TextBlock Text="Editar" Margin="5,0,0,0" />
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button Style="{StaticResource Accion}" Margin="6,0,0,0" Foreground="#DC2626" BorderBrush="#FECACA"
+                                                        AutomationProperties.Name="{Binding Titulo, StringFormat='Eliminar {0}'}"
+                                                        Command="{Binding DataContext.EliminarCommand, RelativeSource={RelativeSource AncestorType=views:WikiView}}"
+                                                        CommandParameter="{Binding}"
+                                                        Visibility="{Binding MostrarEliminar, Converter={StaticResource BoolToVisibility}}">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <controls:Icon Data="{StaticResource Icon.Trash2}" Size="12" />
+                                                        <TextBlock Text="Eliminar" Margin="5,0,0,0" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </ScrollViewer>
+
+                    <!-- Vista de iconos: 3 tarjetas por fila con la foto grande -->
+                    <ItemsControl Margin="16" ItemsSource="{Binding Filas}" Focusable="False" AutomationProperties.Name="Tarjetas de la wiki"
+                                  Visibility="{Binding VistaIconos, Converter={StaticResource BoolToVisibility}}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="3" VerticalAlignment="Top" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:FilaArticulo}">
+                                <Border Margin="8" CornerRadius="12" BorderThickness="1" BorderBrush="#E2E8F0" Background="White" ClipToBounds="True">
+                                    <DockPanel>
+                                        <!-- Foto (o icono de la categoría si no tiene) -->
+                                        <Grid DockPanel.Dock="Top" Height="200">
+                                            <Border CornerRadius="12,12,0,0" Background="{Binding Estilo.Fondo, Converter={StaticResource HexToBrush}}">
+                                                <controls:Icon Data="{Binding Icono, Converter={StaticResource IconKeyToGeometry}}" Size="48"
+                                                               Foreground="{Binding Estilo.Color, Converter={StaticResource HexToBrush}}" />
+                                            </Border>
+                                            <Border CornerRadius="12,12,0,0" Visibility="{Binding TieneFoto, Converter={StaticResource BoolToVisibility}}">
+                                                <Border.Background>
+                                                    <ImageBrush ImageSource="{Binding Foto, Converter={StaticResource ImagenWeb}, ConverterParameter=600}" Stretch="UniformToFill" />
+                                                </Border.Background>
+                                            </Border>
+                                        </Grid>
+                                        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="14,0,14,14">
+                                            <Button Style="{StaticResource Accion}"
+                                                    AutomationProperties.Name="{Binding Titulo, StringFormat='Ver detalle de {0}'}"
+                                                    Command="{Binding DataContext.LeerCommand, RelativeSource={RelativeSource AncestorType=views:WikiView}}"
+                                                    CommandParameter="{Binding}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <controls:Icon Data="{StaticResource Icon.Eye}" Size="12" />
+                                                    <TextBlock Text="Ver detalle" Margin="5,0,0,0" />
+                                                </StackPanel>
+                                            </Button>
+                                        </StackPanel>
+                                        <TextBlock Margin="14,12,14,10" Text="{Binding Titulo}" FontSize="14" FontWeight="Bold" Foreground="#1E293B" TextWrapping="Wrap" />
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Margin="0,44" Visibility="{Binding SinArticulos, Converter={StaticResource BoolToVisibility}}">
+                        <controls:Icon Data="{StaticResource Icon.BookOpen}" Size="38" Foreground="#CBD5E1" HorizontalAlignment="Center" />
+                        <TextBlock Text="No se encontraron artículos" Margin="0,10,0,0" FontSize="13" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </StackPanel>
+            </ContentControl>
+        </StackPanel>
+
+        <!-- ═══ Lectura del artículo ═══ -->
+        <StackPanel Visibility="{Binding EnLectura, Converter={StaticResource BoolToVisibility}}">
+            <Button Style="{StaticResource Boton.Enlace}" HorizontalAlignment="Left" Margin="0,0,0,16" Foreground="#16A34A" FontSize="13" FontWeight="SemiBold"
+                    Command="{Binding VolverAListaCommand}">
+                <StackPanel Orientation="Horizontal">
+                    <controls:Icon Data="{StaticResource Icon.ArrowLeft}" Size="15" Foreground="#16A34A" />
+                    <TextBlock Text="Volver a la wiki" Margin="6,0,0,0" />
+                </StackPanel>
+            </Button>
+            <Border CornerRadius="14" BorderThickness="1" BorderBrush="#E2E8F0" Background="White" ClipToBounds="True">
+                <StackPanel>
+                    <Border Padding="36,32" BorderThickness="0,0,0,1" BorderBrush="#E2E8F0" CornerRadius="14,14,0,0">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1" Opacity="1">
+                                <GradientStop Offset="0" Color="{Binding EstiloSeleccionado.ColorTenue}" />
+                                <GradientStop Offset="1" Color="{Binding EstiloSeleccionado.Fondo}" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Border Width="40" Height="40" CornerRadius="10" Background="{Binding EstiloSeleccionado.Fondo, Converter={StaticResource HexToBrush}}">
+                                    <controls:Icon Data="{Binding EstiloSeleccionado.Icono, Converter={StaticResource IconKeyToGeometry}}" Size="20"
+                                                   Foreground="{Binding EstiloSeleccionado.Color, Converter={StaticResource HexToBrush}}" />
+                                </Border>
+                                <controls:Insignia Margin="10,0,0,0" VerticalAlignment="Center" FontSize="12" Padding="10,3"
+                                                   Texto="{Binding Seleccionado.Categoria}" Fondo="{Binding EstiloSeleccionado.Fondo}" Tinta="{Binding EstiloSeleccionado.Color}" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding Seleccionado.Titulo}" FontFamily="{StaticResource Font.Display}" FontWeight="ExtraBold" FontSize="24"
+                                       Foreground="#1E293B" TextWrapping="Wrap" Margin="0,0,0,8" />
+                            <TextBlock Text="{Binding Seleccionado.Resumen}" FontSize="14" LineHeight="22.4" Foreground="#475569" TextWrapping="Wrap" Margin="0,0,0,16" />
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel.Resources>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="FontSize" Value="12" />
+                                        <Setter Property="Foreground" Value="#94A3B8" />
+                                        <Setter Property="Margin" Value="5,0,20,0" />
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                    </Style>
+                                </StackPanel.Resources>
+                                <controls:Icon Data="{StaticResource Icon.User}" Size="12" Foreground="#94A3B8" />
+                                <TextBlock Text="{Binding Seleccionado.Autor}" />
+                                <controls:Icon Data="{StaticResource Icon.Calendar}" Size="12" Foreground="#94A3B8" />
+                                <TextBlock Text="{Binding FechaSeleccionado}" />
+                                <controls:Icon Data="{StaticResource Icon.Eye}" Size="12" Foreground="#94A3B8" />
+                                <TextBlock Text="{Binding Seleccionado.Lecturas, StringFormat='{}{0} lecturas'}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Margin="36,32,36,0" CornerRadius="12" BorderThickness="1" BorderBrush="#E2E8F0" Background="#F8FAFC" ClipToBounds="True"
+                            HorizontalAlignment="Left" MaxWidth="720"
+                            Visibility="{Binding TieneFotoSeleccionado, Converter={StaticResource BoolToVisibility}}">
+                        <Image Source="{Binding FotoSeleccionado, Converter={StaticResource ImagenWeb}}" Stretch="Uniform" MaxHeight="420"
+                               AutomationProperties.Name="{Binding Seleccionado.Titulo, StringFormat='Foto: {0}'}" />
+                    </Border>
+                    <ItemsControl Margin="36,32" ItemsSource="{Binding Bloques}" ItemTemplate="{StaticResource Bloque}" Focusable="False" />
+                </StackPanel>
+            </Border>
+            <StackPanel Orientation="Horizontal" Margin="0,16,0,0" Visibility="{Binding PuedeEditarOEliminarSeleccionado, Converter={StaticResource BoolToVisibility}}">
+                <Button Style="{StaticResource Boton.Secundario}" Padding="16,8" Margin="0,0,10,0" Command="{Binding EditarSeleccionadoCommand}"
+                        Visibility="{Binding PuedeEditarSeleccionado, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:Icon Data="{StaticResource Icon.Pencil}" Size="13" />
+                        <TextBlock Text="Editar artículo" Margin="6,0,0,0" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource Boton.Secundario}" Padding="16,8" Foreground="#DC2626" BorderBrush="#FECACA" Command="{Binding EliminarSeleccionadoCommand}"
+                        Visibility="{Binding PuedeEliminarSeleccionado, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:Icon Data="{StaticResource Icon.Trash2}" Size="13" />
+                        <TextBlock Text="Eliminar" Margin="6,0,0,0" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</UserControl>

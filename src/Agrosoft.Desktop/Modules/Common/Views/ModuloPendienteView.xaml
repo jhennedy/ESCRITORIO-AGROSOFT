@@ -1,0 +1,40 @@
+<!--
+  Página común de los módulos que el prototipo define pero que todavía NO están implementados en el escritorio.
+  Usa el mismo estilo que NoAccess (RolesPermisos.tsx) y una etiqueta ámbar de estado como las del prototipo,
+  para dejar claro que la pantalla está pendiente y no es la interfaz final del módulo.
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Common.Views.ModuloPendienteView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Common.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:ModuloPendienteViewModel}"
+             d:DesignWidth="1060" d:DesignHeight="600">
+
+    <Grid MinHeight="420">
+        <Grid MaxWidth="520" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+            <Border Background="White" CornerRadius="14">
+                <Border.Effect>
+                    <DropShadowEffect Color="#0F172A" Opacity="0.06" BlurRadius="18" ShadowDepth="4" Direction="270" />
+                </Border.Effect>
+            </Border>
+            <Border Background="White" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1"
+                    CornerRadius="14" Padding="36">
+                <StackPanel>
+                    <Border HorizontalAlignment="Center" Padding="10,3" CornerRadius="20" Background="{StaticResource Brush.WarnBg}">
+                        <TextBlock Text="PENDIENTE" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Brush.WarnTexto}" />
+                    </Border>
+                    <TextBlock Text="{Binding Titulo}" Margin="0,12,0,0" HorizontalAlignment="Center" TextAlignment="Center"
+                               TextWrapping="Wrap" FontFamily="{StaticResource Font.Display}" FontWeight="ExtraBold" FontSize="27"
+                               Foreground="{StaticResource Brush.TextStrong}" />
+                    <TextBlock Text="{Binding Descripcion}" Margin="0,10,0,0" TextAlignment="Center" TextWrapping="Wrap"
+                               FontSize="13" Foreground="{StaticResource Brush.TextMuted}" />
+                    <TextBlock Text="Esta pantalla del prototipo se implementará en una próxima fase." Margin="0,4,0,0"
+                               TextAlignment="Center" TextWrapping="Wrap" FontSize="13" Foreground="{StaticResource Brush.TextMuted}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,53 @@
+<!--
+  "Nuevo artículo" / "Editar artículo" (WikiAgronomica.tsx): 640 px, relleno 28, título Outfit 700 17 #15803d,
+  campos en una columna (separación 14), contenido en fuente monoespaciada y botones Cancelar / Publicar.
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Wiki.Views.ArticuloFormularioView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Wiki.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:ArticuloFormularioViewModel}">
+
+    <StackPanel Margin="28">
+        <DockPanel Margin="0,0,0,20">
+            <Button DockPanel.Dock="Right" Style="{StaticResource Boton.CerrarModal}" IsCancel="True"
+                    Command="{Binding CerrarCommand}" AutomationProperties.Name="Cerrar">
+                <controls:Icon Data="{StaticResource Icon.X}" Size="14" />
+            </Button>
+            <TextBlock Text="{Binding TituloModal}" VerticalAlignment="Center"
+                       FontFamily="{StaticResource Font.Display}" FontWeight="Bold" FontSize="17" Foreground="#15803D" />
+        </DockPanel>
+
+        <controls:CampoFormulario Etiqueta="Título" Error="{Binding ErrorTitulo}" Margin="0,0,0,14">
+            <TextBox Style="{StaticResource Form.Campo}" Text="{Binding Titulo, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Título" />
+        </controls:CampoFormulario>
+        <controls:CampoFormulario Etiqueta="Categoría" Margin="0,0,0,14">
+            <ComboBox Style="{StaticResource Form.Selector}" ItemsSource="{Binding Categorias}" SelectedItem="{Binding Categoria}" AutomationProperties.Name="Categoría" />
+        </controls:CampoFormulario>
+        <controls:CampoFormulario Etiqueta="Resumen" Error="{Binding ErrorResumen}" Margin="0,0,0,14">
+            <TextBox Style="{StaticResource Form.AreaTexto}" MinHeight="56" Height="56" Text="{Binding Resumen, UpdateSourceTrigger=PropertyChanged}"
+                     AutomationProperties.Name="Resumen" />
+        </controls:CampoFormulario>
+        <controls:CampoFormulario Etiqueta="Contenido (soporta ## Encabezados, - listas)" Error="{Binding ErrorContenido}" Margin="0,0,0,14">
+            <TextBox Style="{StaticResource Form.AreaTexto}" MinHeight="230" Height="230" FontFamily="Consolas" FontSize="12"
+                     Text="{Binding Contenido, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Contenido" />
+        </controls:CampoFormulario>
+        <CheckBox Style="{StaticResource Input.CheckBox}" IsChecked="{Binding Publicado}"
+                  Content="Publicar artículo (visible para todos los usuarios con acceso)" />
+
+        <Grid Margin="0,20,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Button Style="{StaticResource Boton.Secundario}" Content="Cancelar" MinHeight="40" Command="{Binding CerrarCommand}" />
+            <Button Grid.Column="2" Style="{StaticResource Boton.PrimarioClaro}" Content="{Binding TextoGuardar}" MinHeight="40"
+                    Command="{Binding GuardarCommand}" />
+        </Grid>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,524 @@
+<!--
+  Modales de Actividades: Registrar actividad (680), Nueva reserva de insumo o herramienta (500), Registrar uso real (430),
+  Agregar servicio o maquinaria (460), Editar actividad (460) y Cambiar estado (430). Relleno 28, radio 14.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+                    xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Activities.ViewModels">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Agrosoft;component/Modules/Activities/Views/ActividadesEstilos.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- Encabezado de modal con título, ayuda opcional y botón cerrar -->
+    <Style x:Key="Act.Cerrar" TargetType="Button" BasedOn="{StaticResource Boton.CerrarModal}">
+        <Setter Property="IsCancel" Value="True" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="AutomationProperties.Name" Value="Cerrar" />
+    </Style>
+
+    <!-- Botonera Cancelar / acción (btnSecStyle flex 1) -->
+    <Style x:Key="Act.Cancelar" TargetType="Button" BasedOn="{StaticResource Boton.Secundario}">
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="Content" Value="Cancelar" />
+    </Style>
+
+    <!-- ═══ Registrar actividad ═══ -->
+    <DataTemplate DataType="{x:Type vm:ActividadFormularioViewModel}">
+        <StackPanel Margin="28">
+            <DockPanel Margin="0,0,0,20">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Act.Cerrar}" Command="{Binding CerrarCommand}">
+                    <controls:Icon Data="{StaticResource Icon.X}" Size="14" />
+                </Button>
+                <TextBlock Text="Registrar actividad" FontFamily="{StaticResource Font.Display}" FontWeight="Bold" FontSize="17" Foreground="#0F172A" VerticalAlignment="Center" />
+            </DockPanel>
+
+            <!-- Datos generales -->
+            <TextBlock Text="Datos generales" Style="{StaticResource Act.SeccionFormulario}" Margin="0,0,0,14" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" /><RowDefinition Height="14" />
+                    <RowDefinition Height="Auto" /><RowDefinition Height="14" />
+                    <RowDefinition Height="Auto" /><RowDefinition Height="14" />
+                    <RowDefinition Height="Auto" /><RowDefinition Height="14" />
+                    <RowDefinition Height="Auto" /><RowDefinition Height="14" />
+                    <RowDefinition Height="Auto" /><RowDefinition Height="14" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <StackPanel Grid.ColumnSpan="3">
+                    <ContentControl Style="{StaticResource Act.Requerida}" Content="Nombre" />
+                    <TextBox Style="{StaticResource Act.Campo}" controls:FieldAssist.Placeholder="Nombre de la actividad" Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Nombre" />
+                </StackPanel>
+                <StackPanel Grid.Row="2">
+                    <ContentControl Style="{StaticResource Act.Requerida}" Content="Tipo" />
+                    <ComboBox Style="{StaticResource Act.Selector}" ItemsSource="{Binding Tipos}" SelectedItem="{Binding Tipo}" AutomationProperties.Name="Tipo" />
+                </StackPanel>
+                <StackPanel Grid.Row="2" Grid.Column="2">
+                    <TextBlock Text="Subtipo" Style="{StaticResource Act.Etiqueta}" />
+                    <TextBox Style="{StaticResource Act.Campo}" controls:FieldAssist.Placeholder="Ej. poda, riego o trasplante" Text="{Binding Subtipo, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Subtipo" />
+                </StackPanel>
+                <StackPanel Grid.Row="4">
+                    <ContentControl Style="{StaticResource Act.Requerida}" Content="Estado" />
+                    <ComboBox Style="{StaticResource Act.Selector}" ItemsSource="{Binding Estados}" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding Estado}" AutomationProperties.Name="Estado" />
+                </StackPanel>
+                <StackPanel Grid.Row="4" Grid.Column="2">
+                    <ContentControl Style="{StaticResource Act.Requerida}" Content="Lote" />
+                    <Grid>
+                        <ComboBox Style="{StaticResource Act.Selector}" ItemsSource="{Binding Lotes}" SelectedItem="{Binding Lote}" AutomationProperties.Name="Lote"
+                                  Visibility="{Binding Bloqueado, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                        <TextBox Style="{StaticResource Act.Bloqueado}" Text="{Binding Lote, Mode=OneWay}" AutomationProperties.Name="Lote"
+                                 Visibility="{Binding Bloqueado, Converter={StaticResource BoolToVisibility}}" />
+                    </Grid>
+                </StackPanel>
+                <StackPanel Grid.Row="6">
+                    <TextBlock Text="Sublote" Style="{StaticResource Act.Etiqueta}" />
+                    <Grid>
+                        <ComboBox Style="{StaticResource Act.Selector}" ItemsSource="{Binding Sublotes}" SelectedItem="{Binding Sublote}" AutomationProperties.Name="Sublote"
+                                  Visibility="{Binding Bloqueado, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                        <TextBox Style="{StaticResource Act.Bloqueado}" Text="{Binding Sublote, Mode=OneWay}" AutomationProperties.Name="Sublote"
+                                 Visibility="{Binding Bloqueado, Converter={StaticResource BoolToVisibility}}" />
+                    </Grid>
+                </StackPanel>
+                <StackPanel Grid.Row="6" Grid.Column="2">
+                    <ContentControl Style="{StaticResource Act.Requerida}" Content="Cultivo" />
+                    <Grid>
+                        <ComboBox Style="{StaticResource Act.Selector}" ItemsSource="{Binding Cultivos}" SelectedItem="{Binding CultivoNombre}" AutomationProperties.Name="Cultivo"
+                                  Visibility="{Binding Bloqueado, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                        <TextBox Style="{StaticResource Act.Bloqueado}" Text="{Binding CultivoNombre, Mode=OneWay}" AutomationProperties.Name="Cultivo"
+                                 Visibility="{Binding Bloqueado, Converter={StaticResource BoolToVisibility}}" />
+                    </Grid>
+                </StackPanel>
+                <StackPanel Grid.Row="8">
+                    <ContentControl Style="{StaticResource Act.Requerida}" Content="Fecha y hora" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="80" />
+                        </Grid.ColumnDefinitions>
+                        <DatePicker Style="{StaticResource Form.Fecha}" Height="38" SelectedDate="{Binding Fecha}" AutomationProperties.Name="Fecha" />
+                        <TextBox Grid.Column="2" Style="{StaticResource Act.Campo}" controls:FieldAssist.Placeholder="07:00" Text="{Binding Hora, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Hora" />
+                    </Grid>
+                </StackPanel>
+                <StackPanel Grid.Row="8" Grid.Column="2">
+                    <TextBlock Text="Horas de la actividad" Style="{StaticResource Act.Etiqueta}" />
+                    <TextBox Style="{StaticResource Act.Campo}" controls:FieldAssist.Placeholder="0" Text="{Binding Horas, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Horas de la actividad" />
+                </StackPanel>
+                <StackPanel Grid.Row="10">
+                    <TextBlock Text="Precio por hora" Style="{StaticResource Act.Etiqueta}" />
+                    <TextBox Style="{StaticResource Act.Campo}" controls:FieldAssist.Placeholder="$ 0,00" Text="{Binding PrecioHora, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Precio por hora" />
+                </StackPanel>
+                <StackPanel Grid.Row="10" Grid.Column="2">
+                    <TextBlock Text="Costo de mano de obra" Style="{StaticResource Act.Etiqueta}" />
+                    <Border Style="{StaticResource Act.SoloLectura}">
+                        <TextBlock Text="{Binding CostoManoObra}" FontWeight="Bold" VerticalAlignment="Center" />
+                    </Border>
+                </StackPanel>
+                <StackPanel Grid.Row="12">
+                    <TextBlock Text="Cantidad de plantas" Style="{StaticResource Act.Etiqueta}" />
+                    <TextBox Style="{StaticResource Act.Campo}" controls:FieldAssist.Placeholder="0" Text="{Binding Plantas, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Cantidad de plantas" />
+                </StackPanel>
+            </Grid>
+            <TextBlock Text="Descripción" Style="{StaticResource Act.Etiqueta}" Margin="0,14,0,5" />
+            <TextBox Style="{StaticResource Form.AreaTexto}" Height="80" MinHeight="80" controls:FieldAssist.Placeholder="Descripción detallada de la actividad..."
+                     Text="{Binding Descripcion, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Descripción" />
+
+            <!-- Insumos a reservar -->
+            <Border Style="{StaticResource Act.Separador}">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Act.Agregar}" Margin="14,0,0,0" Command="{Binding AgregarInsumoCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:Icon Data="{StaticResource Icon.Plus}" Size="14" Foreground="#15733E" />
+                                <TextBlock Text="Agregar insumo" Margin="6,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <StackPanel>
+                            <TextBlock Text="Insumos a reservar" Style="{StaticResource Act.SeccionFormulario}" Margin="0,0,0,4" />
+                            <TextBlock Text="Se separan del disponible al programar la actividad. El stock total no cambia hasta registrar el uso real." FontSize="11" LineHeight="16.5" Foreground="#64748B" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding FilasInsumos}" Margin="0,14,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:FilaReservaInsumo}">
+                                <Border Margin="0,0,0,10" Padding="11" CornerRadius="10" BorderThickness="1" BorderBrush="#E2E8F0" Background="#F8FAFC">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1.5*" MinWidth="150" />
+                                            <ColumnDefinition Width="9" />
+                                            <ColumnDefinition Width="0.6*" MinWidth="80" />
+                                            <ColumnDefinition Width="9" />
+                                            <ColumnDefinition Width="0.5*" MinWidth="70" />
+                                            <ColumnDefinition Width="9" />
+                                            <ColumnDefinition Width="0.8*" MinWidth="110" />
+                                            <ColumnDefinition Width="9" />
+                                            <ColumnDefinition Width="38" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="Insumo" Style="{StaticResource Act.Etiqueta}" />
+                                            <ComboBox Style="{StaticResource Act.Selector}" ItemsSource="{Binding Opciones}" DisplayMemberPath="Nombre" SelectedValuePath="ItemId"
+                                                      SelectedValue="{Binding ItemId}" AutomationProperties.Name="Insumo" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Cantidad" Style="{StaticResource Act.Etiqueta}" />
+                                            <TextBox x:Name="Cantidad" Style="{StaticResource Act.Campo}" Text="{Binding Cantidad, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Cantidad" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="Unidad" Style="{StaticResource Act.Etiqueta}" />
+                                            <Border Style="{StaticResource Act.SoloLectura}">
+                                                <TextBlock Text="{Binding Unidad}" VerticalAlignment="Center" />
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="6">
+                                            <TextBlock Text="Disponible" Style="{StaticResource Act.Etiqueta}" />
+                                            <Border Style="{StaticResource Act.SoloLectura}">
+                                                <TextBlock x:Name="Disponible" Text="{Binding DisponibleTexto}" FontWeight="Bold" Foreground="#15803D" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            </Border>
+                                        </StackPanel>
+                                        <Button Grid.Column="8" Style="{StaticResource Act.Quitar}" AutomationProperties.Name="Eliminar insumo"
+                                                Command="{Binding DataContext.QuitarInsumoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                                            <controls:Icon Data="{StaticResource Icon.X}" Size="14" />
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Invalida}" Value="True">
+                                        <Setter TargetName="Cantidad" Property="BorderBrush" Value="#DC2626" />
+                                        <Setter TargetName="Disponible" Property="Foreground" Value="#DC2626" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Herramientas y maquinaria -->
+            <Border Style="{StaticResource Act.Separador}">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Act.Agregar}" Margin="14,0,0,0" Command="{Binding AgregarHerramientaCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:Icon Data="{StaticResource Icon.Plus}" Size="14" Foreground="#15733E" />
+                                <TextBlock Text="Agregar herramienta" Margin="6,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <StackPanel>
+                            <TextBlock Text="Herramientas y maquinaria" Style="{StaticResource Act.SeccionFormulario}" Margin="0,0,0,4" />
+                            <TextBlock Text="Las unidades seleccionadas quedan ocupadas durante la actividad y luego vuelven a estar disponibles." FontSize="11" LineHeight="16.5" Foreground="#64748B" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding FilasHerramientas}" Margin="0,14,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:FilaReservaHerramienta}">
+                                <Border Margin="0,0,0,10" Padding="11" CornerRadius="10" BorderThickness="1" BorderBrush="#E2E8F0" Background="#F8FAFC">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1.5*" MinWidth="150" />
+                                            <ColumnDefinition Width="9" />
+                                            <ColumnDefinition Width="0.6*" MinWidth="70" />
+                                            <ColumnDefinition Width="9" />
+                                            <ColumnDefinition Width="0.6*" MinWidth="80" />
+                                            <ColumnDefinition Width="9" />
+                                            <ColumnDefinition Width="0.8*" MinWidth="110" />
+                                            <ColumnDefinition Width="9" />
+                                            <ColumnDefinition Width="38" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="Herramienta o maquinaria" Style="{StaticResource Act.Etiqueta}" TextTrimming="CharacterEllipsis" />
+                                            <ComboBox Style="{StaticResource Act.Selector}" ItemsSource="{Binding Opciones}" SelectedValuePath="ItemId" SelectedValue="{Binding ItemId}"
+                                                      AutomationProperties.Name="Herramienta o maquinaria">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock><Run Text="{Binding Nombre, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Tipo, Mode=OneWay}" /></TextBlock>
+                                                    </DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Unidades" Style="{StaticResource Act.Etiqueta}" />
+                                            <TextBox x:Name="Unidades" Style="{StaticResource Act.Campo}" Text="{Binding Unidades, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Unidades" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="Horas estimadas" Style="{StaticResource Act.Etiqueta}" TextTrimming="CharacterEllipsis" />
+                                            <TextBox Style="{StaticResource Act.Campo}" Text="{Binding Horas, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Horas estimadas" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="6">
+                                            <TextBlock Text="Disponibles" Style="{StaticResource Act.Etiqueta}" />
+                                            <Border Style="{StaticResource Act.SoloLectura}">
+                                                <TextBlock x:Name="Disponible" Text="{Binding DisponibleTexto}" FontWeight="Bold" Foreground="#15803D" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            </Border>
+                                        </StackPanel>
+                                        <Button Grid.Column="8" Style="{StaticResource Act.Quitar}" AutomationProperties.Name="Eliminar herramienta"
+                                                Command="{Binding DataContext.QuitarHerramientaCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                                            <controls:Icon Data="{StaticResource Icon.X}" Size="14" />
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Invalida}" Value="True">
+                                        <Setter TargetName="Unidades" Property="BorderBrush" Value="#DC2626" />
+                                        <Setter TargetName="Disponible" Property="Foreground" Value="#DC2626" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Responsables -->
+            <Border Style="{StaticResource Act.Separador}">
+                <StackPanel>
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" FontSize="12" FontWeight="Bold" Foreground="#15733E" VerticalAlignment="Center"><Run Text="Total mano de obra: " /><Run Text="{Binding TotalManoObra, Mode=OneWay}" /></TextBlock>
+                        <TextBlock Text="Responsables" Style="{StaticResource Act.SeccionFormulario}" />
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding Responsables}" Margin="0,14,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:FilaResponsable}">
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.5*" MinWidth="140" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="0.6*" MinWidth="60" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" MinWidth="100" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" MinWidth="115" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="38" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <ContentControl Style="{StaticResource Act.Requerida}" Content="Personal" />
+                                        <ComboBox Style="{StaticResource Act.Selector}" SelectedItem="{Binding Persona}" AutomationProperties.Name="Personal"
+                                                  ItemsSource="{Binding DataContext.Personal, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Horas" Style="{StaticResource Act.Etiqueta}" />
+                                        <TextBox Style="{StaticResource Act.Campo}" controls:FieldAssist.Placeholder="0" Text="{Binding Horas, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Horas" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="Precio por hora" Style="{StaticResource Act.Etiqueta}" />
+                                        <TextBox Style="{StaticResource Act.Campo}" controls:FieldAssist.Placeholder="$ 0" Text="{Binding PrecioHora, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Precio por hora del responsable" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="6">
+                                        <TextBlock Text="Costo" Style="{StaticResource Act.Etiqueta}" />
+                                        <Border Style="{StaticResource Act.SoloLectura}">
+                                            <TextBlock Text="{Binding CostoTexto}" FontWeight="Bold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        </Border>
+                                    </StackPanel>
+                                    <Button Grid.Column="8" Style="{StaticResource Act.Quitar}" AutomationProperties.Name="Eliminar responsable"
+                                            Command="{Binding DataContext.QuitarResponsableCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                                        <controls:Icon Data="{StaticResource Icon.X}" Size="14" />
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Style="{StaticResource Act.Agregar}" Margin="0,2,0,0" Command="{Binding AgregarResponsableCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Data="{StaticResource Icon.Plus}" Size="14" Foreground="#15733E" />
+                            <TextBlock Text="Agregar responsable" Margin="6,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <!-- Datos de cosecha (solo tipo Cosecha) -->
+            <Border Style="{StaticResource Act.Separador}" Visibility="{Binding EsCosecha, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <TextBlock Text="Datos de cosecha" Style="{StaticResource Act.SeccionFormulario}" Margin="0,0,0,14" />
+                    <UniformGrid Columns="3">
+                        <StackPanel Margin="0,0,14,0">
+                            <ContentControl Style="{StaticResource Act.Requerida}" Content="Producto cosechado" />
+                            <TextBox Style="{StaticResource Act.Campo}" controls:FieldAssist.Placeholder="Ej. Fríjol" Text="{Binding ProductoCosechado, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Producto cosechado" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,14,0">
+                            <ContentControl Style="{StaticResource Act.Requerida}" Content="Kilogramos recolectados" />
+                            <TextBox Style="{StaticResource Act.Campo}" controls:FieldAssist.Placeholder="0" Text="{Binding KilosCosechados, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Kilogramos recolectados" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Cantidad de plantas" Style="{StaticResource Act.Etiqueta}" />
+                            <TextBox Style="{StaticResource Act.Campo}" controls:FieldAssist.Placeholder="0" Text="{Binding PlantasCosechadas, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Plantas cosechadas" />
+                        </StackPanel>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <Border Margin="0,18,0,0" Padding="13,11" CornerRadius="8" BorderThickness="1" BorderBrush="#FECACA" Background="#FEF2F2"
+                    Visibility="{Binding Error, Converter={StaticResource NullOrEmptyToVisibility}}">
+                <TextBlock Text="{Binding Error}" FontSize="12" FontWeight="SemiBold" Foreground="#B91C1C" TextWrapping="Wrap" />
+            </Border>
+            <UniformGrid Columns="2" Margin="0,20,0,0">
+                <Button Style="{StaticResource Act.Cancelar}" Margin="0,0,5,0" Command="{Binding CerrarCommand}" />
+                <Button Style="{StaticResource Boton.Primario}" Background="#15733E" MinHeight="40" Margin="5,0,0,0" Content="Registrar y reservar" Command="{Binding GuardarCommand}" />
+            </UniformGrid>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ═══ Nueva reserva (insumo o herramienta) ═══ -->
+    <DataTemplate DataType="{x:Type vm:NuevaReservaViewModel}">
+        <StackPanel Margin="28">
+            <DockPanel Margin="0,0,0,18">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Act.Cerrar}" Command="{Binding CerrarCommand}">
+                    <controls:Icon Data="{StaticResource Icon.X}" Size="14" />
+                </Button>
+                <TextBlock Text="Nueva reserva" Style="{StaticResource Act.TituloModal}" />
+            </DockPanel>
+            <StackPanel>
+                <ContentControl Style="{StaticResource Act.Requerida}" Content="{Binding EtiquetaItem}" />
+                <ComboBox Style="{StaticResource Act.Selector}" ItemsSource="{Binding Opciones}" DisplayMemberPath="Texto" SelectedValuePath="ItemId" SelectedValue="{Binding ItemId}"
+                          AutomationProperties.Name="{Binding EtiquetaItem}" />
+                <ContentControl Style="{StaticResource Act.Requerida}" Content="Cantidad" Margin="0,13,0,0" />
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Unidad}" Margin="9,0,0,0" FontSize="12" Foreground="#64748B" VerticalAlignment="Center" />
+                    <TextBox Style="{StaticResource Act.Campo}" Text="{Binding Cantidad, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Cantidad" />
+                </DockPanel>
+                <ContentControl Style="{StaticResource Act.Requerida}" Content="Fecha de reserva" Margin="0,13,0,0" />
+                <DatePicker Style="{StaticResource Form.Fecha}" Height="38" SelectedDate="{Binding Fecha}" AutomationProperties.Name="Fecha de reserva" />
+                <TextBlock Text="Actividad" Style="{StaticResource Act.Etiqueta}" Margin="0,13,0,5" />
+                <ComboBox Style="{StaticResource Act.Selector}" ItemsSource="{Binding ActividadesOpciones}" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding ActividadId}"
+                          AutomationProperties.Name="Actividad" />
+                <TextBlock Text="Motivo" Style="{StaticResource Act.Etiqueta}" Margin="0,13,0,5" />
+                <TextBox Style="{StaticResource Form.AreaTexto}" Height="76" MinHeight="76" controls:FieldAssist.Placeholder="Observaciones de la reserva"
+                         Text="{Binding Motivo, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Motivo" />
+                <ContentControl Style="{StaticResource Act.Requerida}" Content="Estado" Margin="0,13,0,0" />
+                <ComboBox Style="{StaticResource Act.Selector}" ItemsSource="{Binding Estados}" SelectedItem="{Binding Estado}" AutomationProperties.Name="Estado" />
+            </StackPanel>
+            <TextBlock Text="El stock reservado se descuenta del disponible, no del stock total." Margin="0,14,0,0" FontSize="11" Foreground="#92400E" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Error}" Margin="0,8,0,0" FontSize="11.5" Foreground="#DC2626" TextWrapping="Wrap"
+                       Visibility="{Binding Error, Converter={StaticResource NullOrEmptyToVisibility}}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                <Button Style="{StaticResource Act.BotonContorno}" Content="Cancelar" Margin="0,0,8,0" Command="{Binding CerrarCommand}" />
+                <Button Style="{StaticResource Act.BotonVerde}" Content="Guardar reserva" Command="{Binding GuardarCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ═══ Registrar uso real ═══ -->
+    <DataTemplate DataType="{x:Type vm:UsoRealViewModel}">
+        <StackPanel Margin="28">
+            <DockPanel Margin="0,0,0,18">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Act.Cerrar}" Command="{Binding CerrarCommand}">
+                    <controls:Icon Data="{StaticResource Icon.X}" Size="14" />
+                </Button>
+                <StackPanel>
+                    <TextBlock Text="Registrar uso real" Style="{StaticResource Act.TituloModal}" />
+                    <TextBlock Text="Indica la cantidad consumida y su costo unitario." Style="{StaticResource Act.AyudaModal}" />
+                </StackPanel>
+            </DockPanel>
+            <ContentControl Style="{StaticResource Act.Requerida}" Content="Insumo reservado" />
+            <ComboBox Style="{StaticResource Act.Selector}" ItemsSource="{Binding Insumos}" SelectedItem="{Binding Insumo}" AutomationProperties.Name="Insumo reservado" />
+            <UniformGrid Columns="2" Margin="0,13,0,0">
+                <StackPanel Margin="0,0,7,0">
+                    <ContentControl Style="{StaticResource Act.Requerida}" Content="Uso real" />
+                    <TextBox Style="{StaticResource Act.Campo}" Text="{Binding Usado, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Uso real" />
+                </StackPanel>
+                <StackPanel Margin="6,0,0,0">
+                    <ContentControl Style="{StaticResource Act.Requerida}" Content="Costo unitario" />
+                    <TextBox Style="{StaticResource Act.Campo}" Text="{Binding CostoUnitario, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Costo unitario" />
+                </StackPanel>
+            </UniformGrid>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                <Button Style="{StaticResource Act.BotonContorno}" Content="Cancelar" Margin="0,0,8,0" Command="{Binding CerrarCommand}" />
+                <Button Style="{StaticResource Act.BotonVerde}" Content="Agregar uso real" Command="{Binding GuardarCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ═══ Agregar servicio o maquinaria ═══ -->
+    <DataTemplate DataType="{x:Type vm:ServicioActividadViewModel}">
+        <StackPanel Margin="28">
+            <DockPanel Margin="0,0,0,18">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Act.Cerrar}" Command="{Binding CerrarCommand}">
+                    <controls:Icon Data="{StaticResource Icon.X}" Size="14" />
+                </Button>
+                <StackPanel>
+                    <TextBlock Text="Agregar servicio o maquinaria" Style="{StaticResource Act.TituloModal}" />
+                    <TextBlock Text="Vincula un servicio contratado con el costo de la actividad." Style="{StaticResource Act.AyudaModal}" />
+                </StackPanel>
+            </DockPanel>
+            <ContentControl Style="{StaticResource Act.Requerida}" Content="Servicio o maquinaria" />
+            <TextBox Style="{StaticResource Act.Campo}" controls:FieldAssist.Placeholder="Nombre del servicio" Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Servicio o maquinaria" />
+            <TextBlock Text="Proveedor" Style="{StaticResource Act.Etiqueta}" Margin="0,13,0,5" />
+            <TextBox Style="{StaticResource Act.Campo}" controls:FieldAssist.Placeholder="Proveedor" Text="{Binding Proveedor, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Proveedor" />
+            <UniformGrid Columns="2" Margin="0,13,0,0">
+                <StackPanel Margin="0,0,7,0">
+                    <ContentControl Style="{StaticResource Act.Requerida}" Content="Horas" />
+                    <TextBox Style="{StaticResource Act.Campo}" Text="{Binding Horas, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Horas" />
+                </StackPanel>
+                <StackPanel Margin="6,0,0,0">
+                    <ContentControl Style="{StaticResource Act.Requerida}" Content="Precio por hora" />
+                    <TextBox Style="{StaticResource Act.Campo}" Text="{Binding PrecioHora, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Precio por hora" />
+                </StackPanel>
+            </UniformGrid>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                <Button Style="{StaticResource Act.BotonContorno}" Content="Cancelar" Margin="0,0,8,0" Command="{Binding CerrarCommand}" />
+                <Button Style="{StaticResource Act.BotonVerde}" Content="Agregar servicio" Command="{Binding GuardarCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ═══ Editar actividad ═══ -->
+    <DataTemplate DataType="{x:Type vm:EditarActividadViewModel}">
+        <StackPanel Margin="28">
+            <DockPanel Margin="0,0,0,18">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Act.Cerrar}" Command="{Binding CerrarCommand}">
+                    <controls:Icon Data="{StaticResource Icon.X}" Size="14" />
+                </Button>
+                <StackPanel>
+                    <TextBlock Text="Editar actividad" Style="{StaticResource Act.TituloModal}" />
+                    <TextBlock Text="{Binding Subtitulo}" Style="{StaticResource Act.AyudaModal}" />
+                </StackPanel>
+            </DockPanel>
+            <UniformGrid Columns="2">
+                <StackPanel Margin="0,0,7,0">
+                    <TextBlock Text="Horas de actividad" Style="{StaticResource Act.Etiqueta}" />
+                    <TextBox Style="{StaticResource Act.Campo}" Text="{Binding Horas, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Horas de actividad" />
+                </StackPanel>
+                <StackPanel Margin="6,0,0,0">
+                    <TextBlock Text="Precio por hora" Style="{StaticResource Act.Etiqueta}" />
+                    <TextBox Style="{StaticResource Act.Campo}" Text="{Binding PrecioHora, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Precio por hora" />
+                </StackPanel>
+            </UniformGrid>
+            <TextBlock Text="Descripción" Style="{StaticResource Act.Etiqueta}" Margin="0,13,0,5" />
+            <TextBox Style="{StaticResource Form.AreaTexto}" Height="80" MinHeight="80" Text="{Binding Descripcion, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Descripción" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                <Button Style="{StaticResource Act.BotonContorno}" Content="Cancelar" Margin="0,0,8,0" Command="{Binding CerrarCommand}" />
+                <Button Style="{StaticResource Act.BotonVerde}" Content="Guardar cambios" Command="{Binding GuardarCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ═══ Cambiar estado ═══ -->
+    <DataTemplate DataType="{x:Type vm:CambiarEstadoActividadViewModel}">
+        <StackPanel Margin="28">
+            <DockPanel Margin="0,0,0,18">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Act.Cerrar}" Command="{Binding CerrarCommand}">
+                    <controls:Icon Data="{StaticResource Icon.X}" Size="14" />
+                </Button>
+                <StackPanel>
+                    <TextBlock Text="Cambiar estado" Style="{StaticResource Act.TituloModal}" />
+                    <TextBlock Text="Registra el motivo para conservar la trazabilidad." Style="{StaticResource Act.AyudaModal}" />
+                </StackPanel>
+            </DockPanel>
+            <ContentControl Style="{StaticResource Act.Requerida}" Content="Nuevo estado" />
+            <ComboBox Style="{StaticResource Act.Selector}" ItemsSource="{Binding Estados}" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding Estado}"
+                      AutomationProperties.Name="Nuevo estado" />
+            <ContentControl Style="{StaticResource Act.Requerida}" Content="Motivo del cambio" Margin="0,13,0,0" />
+            <TextBox Style="{StaticResource Form.AreaTexto}" Height="80" MinHeight="80" controls:FieldAssist.Placeholder="Describe por qué cambia el estado"
+                     Text="{Binding Motivo, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Motivo del cambio" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                <Button Style="{StaticResource Act.BotonContorno}" Content="Cancelar" Margin="0,0,8,0" Command="{Binding CerrarCommand}" />
+                <Button Style="{StaticResource Act.BotonVerde}" Content="Guardar estado" Command="{Binding GuardarCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </DataTemplate>
+</ResourceDictionary>

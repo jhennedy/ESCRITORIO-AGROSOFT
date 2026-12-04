@@ -1,0 +1,169 @@
+<!--
+  Nueva venta (NewSale de Ventas.tsx): "Datos de la venta" (cliente con validación y enlace para registrar cliente, fecha y
+  hora, ubicación bloqueada con cultivo activo, estado), "Productos" con líneas (cosecha, cantidad, precio, total de línea,
+  quitar), "Agregar producto", total y las acciones Cancelar / Guardar y registrar pago / Guardar y generar factura.
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Sales.Views.NuevaVentaView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Sales.ViewModels"
+             xmlns:views="clr-namespace:Agrosoft.Desktop.Modules.Sales.Views"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:NuevaVentaViewModel}"
+             d:DesignWidth="1150">
+
+    <UserControl.Resources>
+        <ResourceDictionary Source="/Agrosoft;component/Modules/Sales/Views/VentasEstilos.xaml" />
+    </UserControl.Resources>
+
+    <StackPanel Margin="0,0,0,110">
+        <StackPanel Margin="0,0,0,16">
+            <TextBlock Text="Nueva venta" Style="{StaticResource Ven.Titulo}" />
+            <TextBlock Text="Selecciona las cosechas disponibles, las cantidades y el precio de venta por kg." Style="{StaticResource Ven.Subtitulo}" />
+        </StackPanel>
+
+        <!-- Datos de la venta -->
+        <Border Style="{StaticResource Ven.Seccionada}">
+            <StackPanel>
+                <TextBlock Text="Datos de la venta" Style="{StaticResource Ven.Seccion}" Margin="0,0,0,15" />
+                <WrapPanel Margin="0,0,-14,0">
+                    <WrapPanel.Resources>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Width" Value="250" />
+                            <Setter Property="Margin" Value="0,0,14,14" />
+                        </Style>
+                    </WrapPanel.Resources>
+                    <StackPanel>
+                        <ContentControl Style="{StaticResource Ven.EtiquetaRequerida}" Content="Cliente" />
+                        <ComboBox Style="{StaticResource Ven.Selector}" ItemsSource="{Binding Clientes}" DisplayMemberPath="Value" SelectedValuePath="Key"
+                                  SelectedValue="{Binding ClienteId}" controls:FieldAssist.Placeholder="Seleccionar cliente" AutomationProperties.Name="Cliente" />
+                        <TextBlock Text="{Binding ErrorCliente}" Style="{StaticResource Ven.Error}" />
+                        <Button Style="{StaticResource Boton.Enlace}" HorizontalAlignment="Left" Margin="0,6,0,0" Foreground="#15733E" FontSize="10" FontWeight="ExtraBold"
+                                Command="{Binding RegistrarClienteCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:Icon Data="{StaticResource Icon.UserPlus}" Size="12" Foreground="#15733E" />
+                                <TextBlock Text="¿No está? Registrar cliente" Margin="4,0,0,0" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <StackPanel>
+                        <ContentControl Style="{StaticResource Ven.EtiquetaRequerida}" Content="Fecha y hora" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="70" />
+                            </Grid.ColumnDefinitions>
+                            <DatePicker Style="{StaticResource Form.Fecha}" Height="40" FontSize="12" SelectedDate="{Binding Fecha}" AutomationProperties.Name="Fecha" />
+                            <TextBox Grid.Column="2" Style="{StaticResource Ven.Campo}" Text="{Binding Hora, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Hora" />
+                        </Grid>
+                    </StackPanel>
+                    <StackPanel Visibility="{Binding Cultivo, Converter={StaticResource NullOrEmptyToVisibility}}">
+                        <TextBlock Text="Unidad productiva" Style="{StaticResource Ven.Etiqueta}" />
+                        <TextBox Style="{StaticResource Ven.Bloqueado}" Text="{Binding Cultivo.UnidadNombre, Mode=OneWay}" />
+                    </StackPanel>
+                    <StackPanel Visibility="{Binding Cultivo, Converter={StaticResource NullOrEmptyToVisibility}}">
+                        <TextBlock Text="Lote" Style="{StaticResource Ven.Etiqueta}" />
+                        <TextBox Style="{StaticResource Ven.Bloqueado}" Text="{Binding Cultivo.LoteNombre, Mode=OneWay}" />
+                    </StackPanel>
+                    <StackPanel Visibility="{Binding Cultivo, Converter={StaticResource NullOrEmptyToVisibility}}">
+                        <TextBlock Text="Sublote" Style="{StaticResource Ven.Etiqueta}" />
+                        <TextBox Style="{StaticResource Ven.Bloqueado}" Text="{Binding SubloteCultivo, Mode=OneWay}" />
+                    </StackPanel>
+                    <StackPanel Visibility="{Binding Cultivo, Converter={StaticResource NullOrEmptyToVisibility}}">
+                        <TextBlock Text="Cultivo" Style="{StaticResource Ven.Etiqueta}" />
+                        <TextBox Style="{StaticResource Ven.Bloqueado}" Text="{Binding Cultivo.CultivoNombre, Mode=OneWay}" />
+                    </StackPanel>
+                    <StackPanel>
+                        <ContentControl Style="{StaticResource Ven.EtiquetaRequerida}" Content="Estado" />
+                        <ComboBox Style="{StaticResource Ven.Selector}" IsEnabled="False" SelectedIndex="0" AutomationProperties.Name="Estado">
+                            <ComboBoxItem Content="Pendiente de pago" />
+                        </ComboBox>
+                        <TextBlock Text="Pasa a Pagada cuando los pagos cubren el total." Style="{StaticResource Ven.Ayuda}" />
+                    </StackPanel>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Productos -->
+        <Border Style="{StaticResource Ven.Seccionada}">
+            <StackPanel>
+                <TextBlock Text="Productos" Style="{StaticResource Ven.Seccion}" />
+                <TextBlock Text="Cada línea descuenta directamente los kg disponibles de la cosecha seleccionada." Style="{StaticResource Ven.Subtitulo}" FontSize="11" Margin="0,4,0,15" />
+                <ScrollViewer Style="{StaticResource Desplazamiento.Horizontal}">
+                    <ItemsControl ItemsSource="{Binding Lineas}" MinWidth="820" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:LineaBorrador}">
+                                <Border Margin="0,0,0,10" Padding="13" CornerRadius="10" BorderThickness="1" BorderBrush="#E2E8F0" Background="#F8FAFC">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1.7*" MinWidth="300" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="0.65*" MinWidth="145" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="0.65*" MinWidth="145" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="0.65*" MinWidth="140" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="34" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <ContentControl Style="{StaticResource Ven.EtiquetaRequerida}" Content="Producto y lote de producción (stock disponible)" />
+                                            <ComboBox Style="{StaticResource Ven.Selector}" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding CosechaId}"
+                                                      ItemsSource="{Binding DataContext.CosechasDisponibles, RelativeSource={RelativeSource AncestorType=views:NuevaVentaView}}"
+                                                      controls:FieldAssist.Placeholder="Selecciona una cosecha" AutomationProperties.Name="Cosecha" />
+                                            <TextBlock Text="{Binding ErrorCosecha}" Style="{StaticResource Ven.Error}" />
+                                            <TextBlock Text="{Binding AyudaCosecha}" Style="{StaticResource Ven.Ayuda}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <ContentControl Style="{StaticResource Ven.EtiquetaRequerida}" Content="Cantidad (kg)" />
+                                            <TextBox Style="{StaticResource Ven.Campo}" Text="{Binding Cantidad, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Cantidad en kg" />
+                                            <TextBlock Text="{Binding ErrorCantidad}" Style="{StaticResource Ven.Error}" />
+                                            <TextBlock Text="{Binding AyudaCantidad}" Style="{StaticResource Ven.Ayuda}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <ContentControl Style="{StaticResource Ven.EtiquetaRequerida}" Content="Precio por kg" />
+                                            <TextBox Style="{StaticResource Ven.Campo}" controls:FieldAssist.Placeholder="Ej.: 4.200" Text="{Binding PrecioKg, UpdateSourceTrigger=PropertyChanged}"
+                                                     AutomationProperties.Name="Precio por kg" />
+                                            <TextBlock Text="{Binding ErrorPrecio}" Style="{StaticResource Ven.Error}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="6">
+                                            <TextBlock Text="Total de línea" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
+                                            <TextBlock Text="{Binding TotalTexto}" Margin="0,10,0,0" FontSize="13" FontWeight="ExtraBold" Foreground="#0F172A" />
+                                        </StackPanel>
+                                        <Button Grid.Column="8" Style="{StaticResource Boton.Icono}" Width="32" Height="32" VerticalAlignment="Top" Margin="0,22,0,0"
+                                                Foreground="#DC2626" BorderBrush="#FECACA" AutomationProperties.Name="Eliminar línea"
+                                                Command="{Binding DataContext.QuitarLineaCommand, RelativeSource={RelativeSource AncestorType=views:NuevaVentaView}}" CommandParameter="{Binding}">
+                                            <controls:Icon Data="{StaticResource Icon.Trash2}" Size="14" />
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <Button Style="{StaticResource Boton.Punteado}" Margin="0,2,0,0" MinHeight="40" Foreground="#15733E" FontSize="11" Command="{Binding AgregarLineaCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:Icon Data="{StaticResource Icon.Plus}" Size="14" Foreground="#15733E" />
+                        <TextBlock Text="Agregar producto" Margin="6,0,0,0" FontWeight="Bold" />
+                    </StackPanel>
+                </Button>
+                <Border Width="380" HorizontalAlignment="Right" Margin="0,18,0,0" Padding="15" CornerRadius="10" BorderThickness="1" BorderBrush="#E2E8F0" Background="#F8FAFC">
+                    <DockPanel TextElement.FontSize="17" TextElement.FontWeight="ExtraBold" TextElement.Foreground="#15733E">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Total}" />
+                        <TextBlock Text="Total" />
+                    </DockPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Style="{StaticResource Ven.Secundario}" Content="Cancelar" Margin="0,0,9,0" Command="{Binding CancelarCommand}" />
+            <Button Style="{StaticResource Ven.Secundario}" Content="Guardar y registrar pago" Margin="0,0,9,0" Command="{Binding GuardarPagoCommand}" />
+            <Button Style="{StaticResource Ven.Primario}" Content="Guardar y generar factura" Command="{Binding GuardarFacturaCommand}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

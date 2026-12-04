@@ -1,0 +1,177 @@
+<!--
+  Cosechas (Cosechas.tsx): 4 indicadores (valor Outfit 800 22) y la tabla (ancho mínimo 1050) con cultivo, unidad,
+  cantidad, vendido, disponible, fecha, responsable, calidad y acciones. Sin registros: mensaje simple o, con un cultivo
+  activo, el acceso para finalizar el cultivo y registrar la primera cosecha.
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Production.Views.CosechasView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Production.ViewModels"
+             xmlns:views="clr-namespace:Agrosoft.Desktop.Modules.Production.Views"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:CosechasViewModel}"
+             d:DesignWidth="1100">
+
+    <UserControl.Resources>
+        <Style x:Key="Kpi" TargetType="Border">
+            <Setter Property="Margin" Value="0,0,12,0" />
+            <Setter Property="Padding" Value="16,14" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="#E2E8F0" />
+            <Setter Property="Background" Value="White" />
+        </Style>
+        <Style x:Key="KpiValor" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+            <Setter Property="FontWeight" Value="ExtraBold" />
+            <Setter Property="FontSize" Value="22" />
+        </Style>
+        <Style x:Key="KpiRotulo" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="#94A3B8" />
+        </Style>
+        <Style x:Key="Encabezado" TargetType="DataGridColumnHeader" BasedOn="{StaticResource Tabla.Encabezado}">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="#94A3B8" />
+            <Setter Property="Padding" Value="14,10" />
+        </Style>
+        <Style x:Key="Celda" TargetType="DataGridCell" BasedOn="{StaticResource Tabla.Celda}">
+            <Setter Property="Padding" Value="14,12" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style x:Key="Accion" TargetType="Button" BasedOn="{StaticResource Boton.Icono}">
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Margin" Value="2,0" />
+            <Setter Property="controls:ButtonAssist.CornerRadius" Value="6" />
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel Margin="0,0,0,24">
+        <UniformGrid Columns="4" Margin="0,0,-12,20">
+            <Border Style="{StaticResource Kpi}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Total}" Style="{StaticResource KpiValor}" Foreground="#1E293B" />
+                    <TextBlock Text="Total cosechas" Style="{StaticResource KpiRotulo}" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Kpi}">
+                <StackPanel>
+                    <TextBlock Text="{Binding ProduccionKg}" Style="{StaticResource KpiValor}" Foreground="#15803D" />
+                    <TextBlock Text="Producción total (kg)" Style="{StaticResource KpiRotulo}" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Kpi}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Excelentes}" Style="{StaticResource KpiValor}" Foreground="#15803D" />
+                    <TextBlock Text="Calidad excelente" Style="{StaticResource KpiRotulo}" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Kpi}">
+                <StackPanel>
+                    <TextBlock Text="{Binding EsteMes}" Style="{StaticResource KpiValor}" Foreground="#475569" />
+                    <TextBlock Text="Este mes" Style="{StaticResource KpiRotulo}" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <ContentControl Style="{StaticResource Tarjeta.SinRelleno}">
+            <StackPanel>
+                <ScrollViewer Style="{StaticResource Desplazamiento.Horizontal}">
+                    <DataGrid Style="{StaticResource Tabla}" controls:TablaProporcional.Activa="True" MinWidth="1050" HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding Filas}"
+                              AutomationProperties.Name="Cosechas" ColumnHeaderStyle="{StaticResource Encabezado}" CellStyle="{StaticResource Celda}">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="CULTIVO / PRODUCTO" Width="*" MinWidth="150">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type vm:FilaCosecha}">
+                                        <TextBlock Text="{Binding Cultivo}" FontWeight="SemiBold" Foreground="#1E293B" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="UNIDAD PRODUCTIVA" Width="Auto">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type vm:FilaCosecha}">
+                                        <TextBlock Text="{Binding Unidad}" FontSize="12" Foreground="#475569" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="CANTIDAD" Width="Auto">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type vm:FilaCosecha}">
+                                        <TextBlock Text="{Binding Cantidad}" FontFamily="{StaticResource Font.Display}" FontWeight="Bold" Foreground="#15803D" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="VENDIDO" Width="Auto">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type vm:FilaCosecha}">
+                                        <TextBlock Text="{Binding VendidoTexto}" FontSize="12" Foreground="#475569" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="DISPONIBLE" Width="Auto">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type vm:FilaCosecha}">
+                                        <TextBlock Text="{Binding DisponibleTexto}" FontSize="12" FontWeight="ExtraBold" Foreground="#15803D" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="FECHA" Width="Auto">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type vm:FilaCosecha}">
+                                        <TextBlock Text="{Binding Fecha}" FontSize="12" Foreground="#94A3B8" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="RESPONSABLE" Binding="{Binding Responsable}" Width="Auto" />
+                            <DataGridTemplateColumn Header="CALIDAD" Width="Auto">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type vm:FilaCosecha}">
+                                        <controls:Insignia Texto="{Binding Calidad.Texto}" Fondo="{Binding Calidad.Fondo}" Tinta="{Binding Calidad.Tinta}" Padding="10,3" FontSize="11" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="110">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type vm:FilaCosecha}">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <Button Style="{StaticResource Accion}" ToolTip="Ver observaciones" Background="#F0FDF4" BorderBrush="#BBF7D0" Foreground="#15803D"
+                                                    AutomationProperties.Name="{Binding Cultivo, StringFormat='Ver observaciones de {0}'}"
+                                                    Command="{Binding DataContext.VerObservacionesCommand, RelativeSource={RelativeSource AncestorType=views:CosechasView}}" CommandParameter="{Binding}">
+                                                <controls:Icon Data="{StaticResource Icon.FileText}" Size="13" />
+                                            </Button>
+                                            <Button Style="{StaticResource Accion}" ToolTip="Editar" Background="#F8FAFC"
+                                                    AutomationProperties.Name="{Binding Cultivo, StringFormat='Editar {0}'}"
+                                                    Command="{Binding DataContext.EditarCommand, RelativeSource={RelativeSource AncestorType=views:CosechasView}}" CommandParameter="{Binding}"
+                                                    Visibility="{Binding DataContext.PuedeEditar, RelativeSource={RelativeSource AncestorType=views:CosechasView}, Converter={StaticResource BoolToVisibility}}">
+                                                <controls:Icon Data="{StaticResource Icon.Pencil}" Size="13" />
+                                            </Button>
+                                            <Button Style="{StaticResource Accion}" ToolTip="Eliminar" Background="#FFF5F5" BorderBrush="#FECACA" Foreground="#DC2626"
+                                                    AutomationProperties.Name="{Binding Cultivo, StringFormat='Eliminar {0}'}"
+                                                    Command="{Binding DataContext.EliminarCommand, RelativeSource={RelativeSource AncestorType=views:CosechasView}}" CommandParameter="{Binding}"
+                                                    Visibility="{Binding DataContext.PuedeEliminar, RelativeSource={RelativeSource AncestorType=views:CosechasView}, Converter={StaticResource BoolToVisibility}}">
+                                                <controls:Icon Data="{StaticResource Icon.Trash2}" Size="13" />
+                                            </Button>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </ScrollViewer>
+                <TextBlock Text="No se encontraron cosechas" Margin="40" FontSize="13" Foreground="#94A3B8" HorizontalAlignment="Center"
+                           Visibility="{Binding SinCosechas, Converter={StaticResource BoolToVisibility}}" />
+                <StackPanel Margin="40" HorizontalAlignment="Center" Visibility="{Binding CultivoSinCosechas, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="Este cultivo aún no tiene cosechas" FontFamily="{StaticResource Font.Display}" FontWeight="Bold" FontSize="16" Foreground="#0F172A" HorizontalAlignment="Center" />
+                    <TextBlock Text="{Binding TextoCultivoSinCosechas}" Margin="0,6,0,16" FontSize="13" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                    <Button Style="{StaticResource Boton.Primario}" MinHeight="0" Padding="18,9" FontSize="12" HorizontalAlignment="Center"
+                            Content="Finalizar cultivo y registrar la primera cosecha" Command="{Binding IrAFinalizarCultivoCommand}"
+                            Visibility="{Binding PuedeEditar, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+            </StackPanel>
+        </ContentControl>
+    </StackPanel>
+</UserControl>

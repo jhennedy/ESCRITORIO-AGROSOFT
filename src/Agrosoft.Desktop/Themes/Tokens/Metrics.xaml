@@ -1,0 +1,29 @@
+<!-- Radios, tamaños y sombras del prototipo (variables radius de styles.css y estilos en línea). -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <CornerRadius x:Key="Radius.Sm">6</CornerRadius>
+    <CornerRadius x:Key="Radius.Nav">7</CornerRadius>
+    <CornerRadius x:Key="Radius.Control">8</CornerRadius>
+    <CornerRadius x:Key="Radius.Input">9</CornerRadius>
+    <CornerRadius x:Key="Radius.Md">10</CornerRadius>
+    <CornerRadius x:Key="Radius.Lg">14</CornerRadius>
+    <CornerRadius x:Key="Radius.Xl">20</CornerRadius>
+
+    <sys:Double x:Key="Size.Sidebar">256</sys:Double>
+    <sys:Double x:Key="Size.Header">60</sys:Double>
+    <sys:Double x:Key="Size.Input">42</sys:Double>
+
+    <!-- box-shadow: 0 4px 14px rgba(22,163,74,0.3) del botón principal -->
+    <DropShadowEffect x:Key="Shadow.Primary" Color="#16A34A" Opacity="0.3" BlurRadius="14" ShadowDepth="4" Direction="270" />
+    <!-- box-shadow: 0 8px 24px rgba(0,0,0,0.12) de menús emergentes -->
+    <DropShadowEffect x:Key="Shadow.Popup" Color="#000000" Opacity="0.12" BlurRadius="24" ShadowDepth="8" Direction="270" />
+    <!-- box-shadow: 0 20px 60px rgba(0,0,0,0.2) de diálogos -->
+    <DropShadowEffect x:Key="Shadow.Dialog" Color="#000000" Opacity="0.2" BlurRadius="60" ShadowDepth="20" Direction="270" />
+    <!-- box-shadow: 4px 0 24px rgba(5,46,22,0.2) del menú lateral -->
+    <DropShadowEffect x:Key="Shadow.Sidebar" Color="#052E16" Opacity="0.2" BlurRadius="24" ShadowDepth="4" Direction="0" />
+    <!-- Sombras suaves de tarjetas y cabecera -->
+    <DropShadowEffect x:Key="Shadow.Card" Color="#0F172A" Opacity="0.05" BlurRadius="3" ShadowDepth="1" Direction="270" />
+    <DropShadowEffect x:Key="Shadow.Logo" Color="#000000" Opacity="0.2" BlurRadius="14" ShadowDepth="4" Direction="270" />
+</ResourceDictionary>

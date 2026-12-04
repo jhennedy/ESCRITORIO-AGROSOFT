@@ -1,0 +1,271 @@
+<!--
+  Registrar / Editar sensor (RegisterSensorScreen): "Datos del sensor" y "Ubicación y rango óptimo" (1.65fr) junto a
+  "Probar conexión" (.75fr), botones Cancelar / Guardar y la tabla "Sensores registrados".
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Sensors.Views.RegistroSensorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Sensors.ViewModels"
+             xmlns:views="clr-namespace:Agrosoft.Desktop.Modules.Sensors.Views"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:RegistroSensorViewModel}"
+             d:DesignWidth="1150">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Agrosoft;component/Modules/Sensors/Views/SensoresEstilos.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="Campo" TargetType="StackPanel">
+                <Setter Property="Margin" Value="0,0,13,13" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.65*" />
+                <ColumnDefinition Width="15" />
+                <ColumnDefinition Width="0.75*" MinWidth="280" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <Border Style="{StaticResource Iot.Tarjeta}">
+                    <StackPanel>
+                        <TextBlock Text="Datos del sensor" Style="{StaticResource Iot.TituloTarjeta}" Margin="0,0,0,16" />
+                        <Grid Margin="0,0,-13,-13">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Style="{StaticResource Campo}">
+                                <ContentControl Style="{StaticResource Iot.Rotulo}" Content="Nombre del sensor" Tag="*" />
+                                <TextBox Style="{StaticResource Iot.Campo}" controls:FieldAssist.Placeholder="Ej.: Temperatura invernadero" Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Nombre del sensor" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Style="{StaticResource Campo}">
+                                <ContentControl Style="{StaticResource Iot.Rotulo}" Content="Código" Tag="*" />
+                                <TextBox Style="{StaticResource Iot.Campo}" controls:FieldAssist.Placeholder="Ej.: TMP-INV-001" Text="{Binding Codigo, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Código" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Style="{StaticResource Campo}">
+                                <ContentControl Style="{StaticResource Iot.Rotulo}" Content="Tipo de sensor" Tag="*" />
+                                <ComboBox Style="{StaticResource Iot.Selector}" ItemsSource="{Binding Tipos}" SelectedItem="{Binding Tipo}" AutomationProperties.Name="Tipo de sensor" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="1" Style="{StaticResource Campo}">
+                                <ContentControl Style="{StaticResource Iot.Rotulo}" Content="Protocolo" Tag="*" />
+                                <ComboBox Style="{StaticResource Iot.Selector}" ItemsSource="{Binding Protocolos}" SelectedItem="{Binding Protocolo}" AutomationProperties.Name="Protocolo" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Style="{StaticResource Campo}">
+                                <ContentControl Style="{StaticResource Iot.Rotulo}" Content="Tópico MQTT" Tag="*" />
+                                <TextBox Style="{StaticResource Iot.Campo}" Text="{Binding Topico, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Tópico MQTT" />
+                                <TextBlock Text="Obligatorio si el protocolo es MQTT." Style="{StaticResource Iot.Ayuda}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Style="{StaticResource Campo}">
+                                <ContentControl Style="{StaticResource Iot.Rotulo}" Content="Dirección (URL)" Tag="o" />
+                                <TextBox Style="{StaticResource Iot.Campo}" controls:FieldAssist.Placeholder="http://192.168.1.50/lectura" Text="{Binding Url, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Dirección URL" />
+                                <TextBlock Text="Para sensores que envían por HTTP." Style="{StaticResource Iot.Ayuda}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="4" Style="{StaticResource Campo}">
+                                <ContentControl Style="{StaticResource Iot.Rotulo}" Content="Configuración global" Tag="o" />
+                                <ComboBox Style="{StaticResource Iot.Selector}" ItemsSource="{Binding Configuraciones}" SelectedItem="{Binding Configuracion}" AutomationProperties.Name="Configuración global" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="4" Grid.Column="1" Style="{StaticResource Campo}">
+                                <ContentControl Style="{StaticResource Iot.Rotulo}" Content="Activo" Tag="*" />
+                                <StackPanel Orientation="Horizontal" MinHeight="38">
+                                    <CheckBox Style="{StaticResource Form.Interruptor}" IsChecked="{Binding Activo}" VerticalAlignment="Center" AutomationProperties.Name="Cambiar estado activo" />
+                                    <TextBlock Text="{Binding TextoActivo}" Margin="9,0,0,0" FontSize="11" FontWeight="Bold" Foreground="#465249" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Iot.Tarjeta}">
+                    <StackPanel>
+                        <TextBlock Text="Ubicación y rango óptimo" Style="{StaticResource Iot.TituloTarjeta}" />
+                        <TextBlock Text="El rango depende del cultivo; fuera de él se genera una alerta." Style="{StaticResource Iot.AyudaTarjeta}" Margin="0,5,0,16" />
+                        <Grid Margin="0,0,-13,-13">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Style="{StaticResource Campo}">
+                                <ContentControl Style="{StaticResource Iot.Rotulo}" Content="Unidad productiva" Tag="*" />
+                                <Grid>
+                                    <ComboBox Style="{StaticResource Iot.Selector}" ItemsSource="{Binding Unidades}" SelectedItem="{Binding UnidadProductiva}" AutomationProperties.Name="Unidad productiva"
+                                              Visibility="{Binding Bloqueado, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                                    <TextBox Style="{StaticResource Iot.Bloqueado}" Text="{Binding UnidadProductiva, Mode=OneWay}" AutomationProperties.Name="Unidad productiva"
+                                             Visibility="{Binding Bloqueado, Converter={StaticResource BoolToVisibility}}" />
+                                </Grid>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Style="{StaticResource Campo}">
+                                <ContentControl Style="{StaticResource Iot.Rotulo}" Content="Lote" Tag="o" />
+                                <Grid>
+                                    <ComboBox Style="{StaticResource Iot.Selector}" ItemsSource="{Binding Lotes}" SelectedItem="{Binding Lote}" AutomationProperties.Name="Lote"
+                                              Visibility="{Binding Bloqueado, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                                    <TextBox Style="{StaticResource Iot.Bloqueado}" Text="{Binding Lote, Mode=OneWay}" AutomationProperties.Name="Lote"
+                                             Visibility="{Binding Bloqueado, Converter={StaticResource BoolToVisibility}}" />
+                                </Grid>
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Style="{StaticResource Campo}">
+                                <ContentControl Style="{StaticResource Iot.Rotulo}" Content="Sublote" Tag="o" />
+                                <Grid>
+                                    <ComboBox Style="{StaticResource Iot.Selector}" ItemsSource="{Binding Sublotes}" SelectedItem="{Binding Sublote}" AutomationProperties.Name="Sublote"
+                                              Visibility="{Binding Bloqueado, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                                    <TextBox Style="{StaticResource Iot.Bloqueado}" Text="{Binding Sublote, Mode=OneWay}" AutomationProperties.Name="Sublote"
+                                             Visibility="{Binding Bloqueado, Converter={StaticResource BoolToVisibility}}" />
+                                </Grid>
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource Campo}">
+                                <ContentControl Style="{StaticResource Iot.Rotulo}" Content="Cultivo" Tag="o" />
+                                <Grid>
+                                    <ComboBox Style="{StaticResource Iot.Selector}" ItemsSource="{Binding Cultivos}" SelectedItem="{Binding CultivoNombre}" AutomationProperties.Name="Cultivo"
+                                              Visibility="{Binding Bloqueado, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                                    <TextBox Style="{StaticResource Iot.Bloqueado}" Text="{Binding CultivoNombre, Mode=OneWay}" AutomationProperties.Name="Cultivo"
+                                             Visibility="{Binding Bloqueado, Converter={StaticResource BoolToVisibility}}" />
+                                </Grid>
+                            </StackPanel>
+                            <StackPanel Grid.Row="3" Style="{StaticResource Campo}">
+                                <ContentControl Style="{StaticResource Iot.Rotulo}" Content="Valor mínimo del rango" Tag="*" />
+                                <Grid>
+                                    <TextBox Style="{StaticResource Iot.Campo}" Padding="10,0,42,0" Text="{Binding Minimo, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Valor mínimo del rango" />
+                                    <TextBlock Text="{Binding Medida}" Margin="0,0,11,0" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="11" FontWeight="Bold" Foreground="#667068" IsHitTestVisible="False" />
+                                </Grid>
+                            </StackPanel>
+                            <StackPanel Grid.Row="3" Grid.Column="1" Style="{StaticResource Campo}">
+                                <ContentControl Style="{StaticResource Iot.Rotulo}" Content="Valor máximo del rango" Tag="*" />
+                                <Grid>
+                                    <TextBox Style="{StaticResource Iot.Campo}" Padding="10,0,42,0" Text="{Binding Maximo, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Valor máximo del rango" />
+                                    <TextBlock Text="{Binding Medida}" Margin="0,0,11,0" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="11" FontWeight="Bold" Foreground="#667068" IsHitTestVisible="False" />
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Barra del rango óptimo -->
+                        <StackPanel Margin="12,17,12,4">
+                            <Grid Height="18">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="28*" />
+                                    <ColumnDefinition Width="44*" />
+                                    <ColumnDefinition Width="28*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.ColumnSpan="3" Height="8" CornerRadius="4" Background="#E5E9E5" />
+                                <Border Grid.Column="1" Height="8" CornerRadius="4" Background="#BCDCC4" />
+                                <Border Grid.Column="1" Width="7" HorizontalAlignment="Left" Margin="-3.5,0,0,0" CornerRadius="3" Background="White" Padding="2,0">
+                                    <Border CornerRadius="2" Background="#2F6B3F" />
+                                </Border>
+                                <Border Grid.Column="1" Width="7" HorizontalAlignment="Right" Margin="0,0,-3.5,0" CornerRadius="3" Background="White" Padding="2,0">
+                                    <Border CornerRadius="2" Background="#2F6B3F" />
+                                </Border>
+                            </Grid>
+                            <UniformGrid Columns="3" Margin="0,11,0,0" TextElement.FontSize="9" TextElement.Foreground="#88918B">
+                                <TextBlock Text="{Binding TextoDeficit}" />
+                                <TextBlock Text="{Binding TextoOptimo}" FontWeight="Bold" Foreground="#2F6B3F" TextAlignment="Center" />
+                                <TextBlock Text="{Binding TextoExceso}" TextAlignment="Right" />
+                            </UniformGrid>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <Border Grid.Column="2" Style="{StaticResource Iot.Tarjeta}" VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock Text="Probar conexión" Style="{StaticResource Iot.TituloTarjeta}" />
+                    <TextBlock Text="Escuchar el tópico durante 30 segundos." Style="{StaticResource Iot.AyudaTarjeta}" Margin="0,5,0,0" />
+                    <Button Style="{StaticResource Iot.Contorno}" HorizontalAlignment="Stretch" Margin="0,14" Command="{Binding EscucharCommand}" AutomationProperties.Name="Escuchar tópico">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Data="{StaticResource Icon.Radio}" Size="13" />
+                            <TextBlock Text="{Binding TextoEscuchar}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Border Padding="14" CornerRadius="9" Background="#18231C" TextElement.FontFamily="Consolas" TextElement.FontSize="10" TextElement.Foreground="#F5F7F5">
+                        <StackPanel>
+                            <TextBlock Text="{Binding TopicoConsola}" Foreground="#A9D8B5" TextWrapping="Wrap" LineHeight="17" />
+                            <TextBlock Text="{Binding MensajeConsola}" TextWrapping="Wrap" LineHeight="17" />
+                            <TextBlock Text="{Binding TextoRecibido}" TextWrapping="Wrap" LineHeight="17" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Iot.Info}">
+                        <DockPanel>
+                            <controls:Icon DockPanel.Dock="Left" Data="{StaticResource Icon.Info}" Size="14" Foreground="#42697A" Margin="0,0,8,0" VerticalAlignment="Top" />
+                            <TextBlock Text="{Binding AvisoEscucha}" TextWrapping="Wrap" LineHeight="13.8" />
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Iot.Info}">
+                        <DockPanel>
+                            <controls:Icon DockPanel.Dock="Left" Data="{StaticResource Icon.Info}" Size="14" Foreground="#42697A" Margin="0,0,8,0" VerticalAlignment="Top" />
+                            <TextBlock Text="Las credenciales del broker no se muestran ni se envían al cliente." TextWrapping="Wrap" LineHeight="13.8" />
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,0">
+            <Button Style="{StaticResource Iot.Contorno}" Content="Cancelar" Margin="0,0,8,0" Command="{Binding CancelarCommand}" />
+            <Button Style="{StaticResource Iot.Primario}" Content="{Binding TextoGuardar}" Command="{Binding GuardarCommand}" AutomationProperties.Name="{Binding TextoGuardar}" />
+        </StackPanel>
+
+        <Border Style="{StaticResource Iot.Tarjeta}" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Text="Sensores registrados" Style="{StaticResource Iot.TituloTarjeta}" Margin="0,0,0,15" />
+                <Border CornerRadius="8" BorderThickness="1" BorderBrush="#E3E7E3" ClipToBounds="True">
+                    <ScrollViewer Style="{StaticResource Desplazamiento.Horizontal}">
+                        <DataGrid Style="{StaticResource Tabla}" MinWidth="760" HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding Registrados}"
+                                  AutomationProperties.Name="Sensores registrados" ColumnHeaderStyle="{StaticResource Iot.Encabezado}" CellStyle="{StaticResource Iot.Celda}">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="SENSOR" Width="*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type vm:FilaSensorRegistrado}">
+                                            <Button Style="{StaticResource Boton.Enlace}" Content="{Binding Nombre}" FontSize="10.5" FontWeight="Bold" Foreground="#2F6B3F" HorizontalAlignment="Left"
+                                                    Command="{Binding DataContext.EditarRegistradoCommand, RelativeSource={RelativeSource AncestorType=views:RegistroSensorView}}" CommandParameter="{Binding}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="TIPO" Binding="{Binding Tipo}" Width="Auto" />
+                                <DataGridTextColumn Header="UBICACIÓN" Binding="{Binding Ubicacion}" Width="Auto" />
+                                <DataGridTextColumn Header="PROTOCOLO" Binding="{Binding Protocolo}" Width="Auto" />
+                                <DataGridTextColumn Header="RANGO" Binding="{Binding Rango}" Width="Auto" />
+                                <DataGridTemplateColumn Header="ESTADO" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type vm:FilaSensorRegistrado}">
+                                            <Grid>
+                                                <controls:Insignia Texto="{Binding Estado}" Fondo="#E3F3E7" Tinta="#2F6B3F" FontSize="9.5"
+                                                                   Visibility="{Binding Activo, Converter={StaticResource BoolToVisibility}}" />
+                                                <controls:Insignia Texto="{Binding Estado}" Fondo="#EEF0EE" Tinta="#737C76" FontSize="9.5"
+                                                                   Visibility="{Binding Activo, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="ACCIÓN" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type vm:FilaSensorRegistrado}">
+                                            <Button Style="{StaticResource Iot.Contorno}" Content="Editar" AutomationProperties.Name="{Binding Nombre, StringFormat='Editar registro de {0}'}"
+                                                    Command="{Binding DataContext.EditarRegistradoCommand, RelativeSource={RelativeSource AncestorType=views:RegistroSensorView}}" CommandParameter="{Binding}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </ScrollViewer>
+                </Border>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

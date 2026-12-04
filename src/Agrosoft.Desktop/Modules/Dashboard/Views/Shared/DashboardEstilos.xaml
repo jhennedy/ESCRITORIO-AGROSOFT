@@ -1,0 +1,145 @@
+<!--
+  Estilos compartidos por los Dashboards de los tres roles (Dashboard.tsx y SensorDashboard.tsx del prototipo).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+                    xmlns:views="clr-namespace:Agrosoft.Desktop.Modules.Dashboard.Views"
+                    xmlns:shared="clr-namespace:Agrosoft.Desktop.Modules.Dashboard.ViewModels.Shared">
+
+    <!-- Paleta Tailwind usada por SensorDashboard.tsx -->
+    <SolidColorBrush x:Key="Dash.Gray200" Color="#E5E7EB" />
+    <SolidColorBrush x:Key="Dash.Gray900" Color="#111827" />
+    <SolidColorBrush x:Key="Dash.Slate600" Color="#475569" />
+    <SolidColorBrush x:Key="Dash.Slate700" Color="#334155" />
+    <SolidColorBrush x:Key="Dash.Green700" Color="#15803D" />
+    <SolidColorBrush x:Key="Dash.FilaBorde" Color="#F1F5F9" />
+
+    <!-- box-shadow: 0 1px 4px rgba(0,0,0,0.06) -->
+    <DropShadowEffect x:Key="Dash.Sombra" Color="Black" Opacity="0.06" BlurRadius="4" ShadowDepth="1" Direction="270" />
+    <!-- box-shadow al pasar el puntero: 0 4px 16px rgba(0,0,0,0.1) -->
+    <DropShadowEffect x:Key="Dash.SombraHover" Color="Black" Opacity="0.1" BlurRadius="16" ShadowDepth="4" Direction="270" />
+
+    <!-- Panel del administrador: rounded-xl border border-gray-200 bg-white p-6 -->
+    <Style x:Key="Dash.Panel" TargetType="Border">
+        <Setter Property="Background" Value="White" />
+        <Setter Property="BorderBrush" Value="{StaticResource Dash.Gray200}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="24" />
+    </Style>
+
+    <!-- h2 del panel de sensores: text-base font-semibold text-green-700 -->
+    <Style x:Key="Dash.PanelTitulo" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource Dash.Green700}" />
+    </Style>
+
+    <!-- SectionTitle: Outfit 14 bold #15803d, margen inferior 14 -->
+    <Style x:Key="Dash.SeccionTitulo" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{StaticResource Dash.Green700}" />
+        <Setter Property="Margin" Value="0,0,0,14" />
+    </Style>
+
+    <!-- Nota de datos de demostración -->
+    <Style x:Key="Dash.Nota" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{StaticResource Dash.Slate600}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Margin" Value="0,12,0,0" />
+    </Style>
+
+    <!-- cardStyle de Dashboard.tsx: fondo blanco, radio 12, padding 18/20, borde #e2e8f0 y sombra suave -->
+    <Style x:Key="Dash.Tarjeta" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid>
+                        <Border Background="White" CornerRadius="12" Effect="{StaticResource Dash.Sombra}" />
+                        <Border Background="White" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1"
+                                CornerRadius="12" Padding="20,18">
+                            <ContentPresenter />
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- KpiCard "plain": tarjeta clicable con ícono, valor y etiqueta -->
+    <Style x:Key="Dash.Kpi" TargetType="Button" BasedOn="{StaticResource Button.Base}">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <!-- En el prototipo la tarjeta es un div: solo cambia la sombra al pasar el puntero -->
+        <Setter Property="controls:ButtonAssist.EsPlano" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Border x:Name="Sombra" Background="White" CornerRadius="12" Effect="{StaticResource Dash.Sombra}" />
+                        <Border Background="White" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1"
+                                CornerRadius="12" Padding="20,18">
+                            <ContentPresenter />
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Sombra" Property="Effect" Value="{StaticResource Dash.SombraHover}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Fila de lista: padding 8px 0, borde inferior #f1f5f9 -->
+    <Style x:Key="Dash.Fila" TargetType="Border">
+        <Setter Property="Padding" Value="0,8" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="BorderBrush" Value="{StaticResource Dash.FilaBorde}" />
+    </Style>
+
+    <Style x:Key="Dash.FilaTitulo" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
+    <Style x:Key="Dash.FilaDetalle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text3}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
+    <!-- Indicador clicable; la acción la ejecuta DashboardViewModel.AbrirModuloCommand -->
+    <DataTemplate x:Key="Dash.KpiPlantilla" DataType="{x:Type shared:KpiItem}">
+        <Button Style="{StaticResource Dash.Kpi}" Margin="0,0,14,0"
+                Command="{Binding DataContext.AbrirModuloCommand, RelativeSource={RelativeSource AncestorType={x:Type views:DashboardView}}}"
+                CommandParameter="{Binding Destino}"
+                AutomationProperties.Name="{Binding Etiqueta}">
+            <StackPanel Orientation="Horizontal">
+                <Grid Width="44" Height="44">
+                    <controls:Icon Data="{Binding IconoKey, Converter={StaticResource IconKeyToGeometry}}"
+                                   Size="20" StrokeWidth="1.8" Foreground="{StaticResource Dash.Gray900}" />
+                </Grid>
+                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Valor}" FontFamily="{StaticResource Font.Display}" FontWeight="Bold"
+                               FontSize="22" LineHeight="22" LineStackingStrategy="BlockLineHeight" Foreground="{StaticResource Dash.Gray900}" />
+                    <TextBlock Text="{Binding Etiqueta}" Margin="0,2,0,0" FontSize="12"
+                               Foreground="{StaticResource Brush.Text3}" />
+                </StackPanel>
+            </StackPanel>
+        </Button>
+    </DataTemplate>
+
+    <!-- Fila de 3 indicadores: grid de 3 columnas con separación de 14 -->
+    <ItemsPanelTemplate x:Key="Dash.TresColumnas">
+        <UniformGrid Columns="3" />
+    </ItemsPanelTemplate>
+</ResourceDictionary>

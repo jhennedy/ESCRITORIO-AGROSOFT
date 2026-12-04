@@ -1,0 +1,101 @@
+<!-- Estilos del módulo Finanzas (constantes de Finanzas.tsx): h1 Outfit 800 28, tarjetas radio 12, controles de 40 px. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls">
+
+    <Style x:Key="Fin.Titulo" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+        <Setter Property="FontWeight" Value="ExtraBold" />
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="controls:Tipografia.Interlineado" Value="1.15" />
+        <Setter Property="Foreground" Value="#0F172A" />
+    </Style>
+    <Style x:Key="Fin.Subtitulo" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,7,0,0" />
+        <Setter Property="MaxWidth" Value="900" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="LineHeight" Value="19.4" />
+        <Setter Property="Foreground" Value="#64748B" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="Fin.Seccion" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="#0F172A" />
+    </Style>
+
+    <!-- card: radio 12, borde #e2e8f0 -->
+    <Style x:Key="Fin.Tarjeta" TargetType="Border">
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="#E2E8F0" />
+        <Setter Property="Background" Value="White" />
+    </Style>
+
+    <!-- Kpi: rótulo 10.5 #64748b, valor Outfit 800 25 -->
+    <Style x:Key="Fin.KpiRotulo" TargetType="TextBlock">
+        <!-- <small> en línea dentro de un bloque: la línea mide lo del cuerpo (16 px × 1,5 = 24) -->
+        <Setter Property="LineHeight" Value="24" />
+        <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="#64748B" />
+    </Style>
+    <Style x:Key="Fin.KpiValor" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,6,0,0" />
+        <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+        <Setter Property="FontWeight" Value="ExtraBold" />
+        <Setter Property="FontSize" Value="25" />
+        <Setter Property="controls:Tipografia.Interlineado" Value="1" />
+        <Setter Property="Foreground" Value="#0F172A" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- primaryButton: alto 40, radio 9, #16a34a -->
+    <Style x:Key="Fin.Primario" TargetType="Button" BasedOn="{StaticResource Boton.PrimarioClaro}">
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="Padding" Value="15,0" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="controls:ButtonAssist.CornerRadius" Value="9" />
+    </Style>
+    <Style x:Key="Fin.Secundario" TargetType="Button" BasedOn="{StaticResource Boton.Secundario}">
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="Padding" Value="15,0" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="controls:ButtonAssist.CornerRadius" Value="9" />
+    </Style>
+
+    <!-- control: 40 px, radio 9, fondo #f8fafc -->
+    <Style x:Key="Fin.Campo" TargetType="TextBox" BasedOn="{StaticResource Form.Campo}">
+        <Setter Property="Height" Value="40" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style x:Key="Fin.Selector" TargetType="ComboBox" BasedOn="{StaticResource Form.Selector}">
+        <Setter Property="Height" Value="40" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <!-- th: 9.5 px; td: 12 px de relleno, 11 px -->
+    <Style x:Key="Fin.Encabezado" TargetType="DataGridColumnHeader" BasedOn="{StaticResource Tabla.Encabezado}">
+        <Setter Property="FontSize" Value="9.5" />
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style x:Key="Fin.Celda" TargetType="DataGridCell" BasedOn="{StaticResource Tabla.Celda}">
+        <Setter Property="Padding" Value="12" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Foreground" Value="#475569" />
+    </Style>
+
+    <!-- infoBox -->
+    <Style x:Key="Fin.Info" TargetType="Border">
+        <Setter Property="Margin" Value="0,15,0,0" />
+        <Setter Property="Padding" Value="13,11" />
+        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="#BAE6FD" />
+        <Setter Property="Background" Value="#F0F9FF" />
+    </Style>
+</ResourceDictionary>

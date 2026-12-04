@@ -1,0 +1,110 @@
+<!--
+  Detalle de herramienta (ToolDetail de Inventario.tsx): encabezado con "Editar"; columna principal con la
+  depreciación por horas (barra y 6 cálculos) y los usos en actividades; lateral con mantenimiento y baja,
+  y datos de compra.
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Inventory.Views.DetalleHerramientaView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Inventory.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:DetalleHerramientaViewModel}"
+             d:DesignWidth="1100">
+    <UserControl.Resources>
+        <ResourceDictionary Source="/Agrosoft;component/Modules/Inventory/Views/InventarioEstilos.xaml" />
+    </UserControl.Resources>
+
+    <StackPanel>
+        <DockPanel Margin="0,0,0,20">
+            <Button DockPanel.Dock="Right" Style="{StaticResource Inv.Secundario}" VerticalAlignment="Top" Margin="18,0,0,0"
+                    Command="{Binding EditarCommand}" AutomationProperties.Name="Editar"
+                    Visibility="{Binding PuedeEditar, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel Orientation="Horizontal">
+                    <controls:Icon Data="{StaticResource Icon.Pencil}" Size="13" />
+                    <TextBlock Text="Editar" Margin="6,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <StackPanel>
+                <WrapPanel>
+                    <TextBlock Text="{Binding Item.Nombre}" Style="{StaticResource Inv.Titulo}" Margin="0,0,8,0" />
+                    <controls:Insignia Texto="{Binding Estado.Texto}" Fondo="{Binding Estado.Fondo}" Tinta="{Binding Estado.Tinta}" Margin="0,0,8,0" />
+                    <controls:Insignia Texto="Herramienta" Fondo="#F1F5F9" Tinta="#475569" />
+                </WrapPanel>
+                <TextBlock Text="{Binding Subtitulo}" Style="{StaticResource Inv.Subtitulo}" />
+            </StackPanel>
+        </DockPanel>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.5*" />
+                <ColumnDefinition Width="15" />
+                <ColumnDefinition Width="0.65*" MinWidth="300" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel>
+                <ContentControl Style="{StaticResource Tarjeta}" Padding="18" Margin="0,0,0,15">
+                    <StackPanel>
+                        <TextBlock Text="Depreciación por horas de uso" Style="{StaticResource Inv.Seccion}" />
+                        <TextBlock Margin="0,18,0,7" FontSize="11" Foreground="#475569">
+                            <Run Text="Horas usadas " /><Run Text="{Binding TextoHoras, Mode=OneWay}" FontWeight="Bold" />
+                        </TextBlock>
+                        <controls:BarraProporcion Height="10" Proporcion="{Binding ProporcionUso}" Relleno="#15733E" Resto="#E2E8F0"
+                                                  AutomationProperties.Name="Horas usadas" />
+                        <ItemsControl ItemsSource="{Binding Calculos}" Margin="0,18,-11,0" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="4" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,11,11">
+                                        <TextBlock Text="{Binding Key}" FontSize="10" Foreground="#94A3B8" />
+                                        <TextBlock Text="{Binding Value}" FontSize="12" FontWeight="Bold" Foreground="#0F172A" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ContentControl>
+                <ContentControl Style="{StaticResource Tarjeta}" Padding="18" Margin="0,0,0,15">
+                    <StackPanel>
+                        <TextBlock Text="Usos en actividades" Style="{StaticResource Inv.Seccion}" Margin="0,0,0,14" />
+                        <controls:TablaSimple Filas="{Binding Usos}" Encabezados="FECHA DE USO|ACTIVIDAD|HORAS USADAS|DEPRECIACIÓN|VALOR EN LIBROS" />
+                    </StackPanel>
+                </ContentControl>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2">
+                <ContentControl Style="{StaticResource Tarjeta}" Padding="18" Margin="0,0,0,15">
+                    <StackPanel>
+                        <TextBlock Text="Mantenimiento y baja" Style="{StaticResource Inv.Seccion}" Margin="0,0,0,15" />
+                        <controls:CampoFormulario Etiqueta="Fecha del último mantenimiento" Margin="0,0,0,12">
+                            <DatePicker Style="{StaticResource Form.Fecha}" SelectedDate="{Binding FechaMantenimiento}" AutomationProperties.Name="Fecha del último mantenimiento" />
+                        </controls:CampoFormulario>
+                        <controls:CampoFormulario Etiqueta="Fecha de baja" Margin="0,0,0,12">
+                            <DatePicker Style="{StaticResource Form.Fecha}" SelectedDate="{Binding FechaBaja, Mode=OneWay}" IsEnabled="False" AutomationProperties.Name="Fecha de baja" />
+                        </controls:CampoFormulario>
+                        <WrapPanel>
+                            <Button Style="{StaticResource Inv.Secundario}" Foreground="#DC2626" BorderBrush="#FECACA" Margin="0,0,7,7"
+                                    Content="{Binding TextoBaja}" Command="{Binding DarDeBajaCommand}" AutomationProperties.Name="Dar de baja" />
+                            <Button Style="{StaticResource Inv.Primario}" Content="Guardar mantenimiento" Margin="0,0,0,7"
+                                    Command="{Binding GuardarMantenimientoCommand}" />
+                        </WrapPanel>
+                        <TextBlock Text="{Binding MantenimientoGuardado}" Margin="0,4,0,0" FontSize="10" Foreground="#166534"
+                                   Visibility="{Binding MantenimientoGuardado, Converter={StaticResource NullOrEmptyToVisibility}}" />
+                    </StackPanel>
+                </ContentControl>
+                <ContentControl Style="{StaticResource Tarjeta}" Padding="18">
+                    <StackPanel>
+                        <TextBlock Text="Datos de compra" Style="{StaticResource Inv.Seccion}" />
+                        <ItemsControl ItemsSource="{Binding DatosCompra}" ItemTemplate="{StaticResource Inv.Dato}" Margin="0,13,0,0" Focusable="False" />
+                    </StackPanel>
+                </ContentControl>
+            </StackPanel>
+        </Grid>
+    </StackPanel>
+</UserControl>

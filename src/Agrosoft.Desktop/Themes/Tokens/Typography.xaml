@@ -1,0 +1,50 @@
+<!--
+  Tipografías del prototipo: Outfit (títulos) e Inter (texto). Licencia SIL Open Font License 1.1.
+  Nota: las instancias estáticas de Outfit que sirve Google Fonts declaran la familia tipográfica
+  "Outfit Thin"; WPF la registra con ese nombre, pero los pesos (500-800) son los correctos.
+  WPF no admite letter-spacing de CSS, por lo que el espaciado entre letras del prototipo no se replica.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Agrosoft;component/Themes/Tokens/Colors.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <FontFamily x:Key="Font.Body">pack://application:,,,/Agrosoft;component/Assets/Fonts/#Inter, Segoe UI</FontFamily>
+    <FontFamily x:Key="Font.Display">pack://application:,,,/Agrosoft;component/Assets/Fonts/#Outfit Thin, Segoe UI</FontFamily>
+
+    <!-- Estilos de texto reutilizables -->
+    <Style x:Key="Text.Base" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Body}" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="Text.PageTitle" TargetType="TextBlock" BasedOn="{StaticResource Text.Base}">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.TextStrong}" />
+    </Style>
+
+    <Style x:Key="Text.CardTitle" TargetType="TextBlock" BasedOn="{StaticResource Text.Base}">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+    </Style>
+
+    <Style x:Key="Text.Body" TargetType="TextBlock" BasedOn="{StaticResource Text.Base}">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}" />
+        <Setter Property="LineHeight" Value="20" />
+    </Style>
+
+    <Style x:Key="Text.Label" TargetType="TextBlock" BasedOn="{StaticResource Text.Base}">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text2}" />
+        <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+</ResourceDictionary>

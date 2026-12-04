@@ -1,0 +1,21 @@
+<!-- Modal "Sublote guardado" (cropPrompt de DetalleUnidad.tsx): tarjeta de 420 px, relleno 24. -->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Territory.Views.SubloteGuardadoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Territory.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:SubloteGuardadoViewModel}">
+    <StackPanel Margin="24">
+        <TextBlock Text="Sublote guardado" FontFamily="{StaticResource Font.Display}" FontWeight="Bold" FontSize="18" Foreground="#15803D" />
+        <TextBlock Text="¿Quieres registrar un cultivo en este sublote?" Margin="0,10,0,20" TextWrapping="Wrap"
+                   FontSize="13" LineHeight="20" Foreground="#64748B" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Style="{StaticResource Boton.Secundario}" Content="Ahora no" Padding="14,0" IsCancel="True" Command="{Binding CerrarCommand}" />
+            <Button Style="{StaticResource Boton.Primario}" Content="Crear cultivo" Padding="15,0" Margin="10,0,0,0" IsDefault="True"
+                    Command="{Binding CrearCultivoCommand}"
+                    Visibility="{Binding PuedeCrear, Converter={StaticResource BoolToVisibility}}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

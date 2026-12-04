@@ -1,0 +1,88 @@
+<!--
+  Modal "Ver detalle" del cultivo (CropsTab de DetalleUnidad.tsx): tarjeta de 480 px con relleno 24,
+  título Outfit 18 #15803d y tipo, botón × de 30 px, datos en 2 columnas, descripción con separador,
+  aviso verde si está finalizado y "Reabrir cultivo" o "Trabajar con este cultivo" a la derecha.
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Territory.Views.DetalleCultivoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Territory.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:DetalleCultivoViewModel}">
+
+    <UserControl.Resources>
+        <Style x:Key="Rotulo" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="9.5" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="#94A3B8" />
+        </Style>
+        <Style x:Key="Valor" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,2,0,0" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#475569" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel Margin="24">
+        <DockPanel Margin="0,0,0,18">
+            <Button DockPanel.Dock="Right" Style="{StaticResource Boton.Icono}" VerticalAlignment="Top" Margin="12,0,0,0"
+                    Command="{Binding CerrarCommand}" IsCancel="True" ToolTip="Cerrar" AutomationProperties.Name="Cerrar">
+                <controls:Icon Data="{StaticResource Icon.X}" Size="13" />
+            </Button>
+            <StackPanel>
+                <TextBlock Text="{Binding Cultivo.Nombre}" FontFamily="{StaticResource Font.Display}" FontWeight="Bold" FontSize="18" Foreground="#15803D" />
+                <TextBlock Text="{Binding Cultivo.Tipo}" Margin="0,4,0,0" FontSize="11.5" Foreground="{StaticResource Brush.Text3}" />
+            </StackPanel>
+        </DockPanel>
+
+        <UniformGrid Columns="2" Margin="0,0,-12,-12">
+            <StackPanel Margin="0,0,12,12">
+                <TextBlock Text="LOTE" Style="{StaticResource Rotulo}" />
+                <TextBlock Text="{Binding Cultivo.Lote}" Style="{StaticResource Valor}" />
+            </StackPanel>
+            <StackPanel Margin="0,0,12,12">
+                <TextBlock Text="SUBLOTE" Style="{StaticResource Rotulo}" />
+                <TextBlock Text="{Binding Cultivo.SubloteDetalle}" Style="{StaticResource Valor}" />
+            </StackPanel>
+            <StackPanel Margin="0,0,12,12">
+                <TextBlock Text="FECHA DE SIEMBRA" Style="{StaticResource Rotulo}" />
+                <TextBlock Text="{Binding Cultivo.Siembra}" Style="{StaticResource Valor}" />
+            </StackPanel>
+            <StackPanel Margin="0,0,12,12">
+                <TextBlock Text="FINALIZACIÓN" Style="{StaticResource Rotulo}" />
+                <TextBlock Text="{Binding Cultivo.Finalizacion}" Style="{StaticResource Valor}" />
+            </StackPanel>
+            <StackPanel Margin="0,0,12,12">
+                <TextBlock Text="COSTO TOTAL" Style="{StaticResource Rotulo}" />
+                <TextBlock Text="{Binding Cultivo.Costo}" Style="{StaticResource Valor}" />
+            </StackPanel>
+            <StackPanel Margin="0,0,12,12">
+                <TextBlock Text="ESTADO" Style="{StaticResource Rotulo}" />
+                <TextBlock Text="{Binding Cultivo.Estado.Texto}" Style="{StaticResource Valor}" />
+            </StackPanel>
+        </UniformGrid>
+
+        <Border Margin="0,18,0,0" Padding="0,14,0,0" BorderThickness="0,1,0,0" BorderBrush="{StaticResource Brush.Border}"
+                Visibility="{Binding Cultivo.Descripcion, Converter={StaticResource NullOrEmptyToVisibility}}">
+            <TextBlock Text="{Binding Cultivo.Descripcion}" TextWrapping="Wrap" FontSize="12" LineHeight="18.6" Foreground="#64748B" />
+        </Border>
+
+        <Border Margin="0,18,0,0" Padding="14" CornerRadius="9" BorderThickness="1" BorderBrush="#BBF7D0" Background="#F0FDF4"
+                Visibility="{Binding Cultivo.EstaFinalizado, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Text="Este cultivo está finalizado. Reábrelo para registrar actividades y seguir trabajando con él."
+                       TextWrapping="Wrap" FontSize="12" LineHeight="18" Foreground="#166534" />
+        </Border>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Style="{StaticResource Boton.PrincipalGrande}" Content="Reabrir cultivo" Command="{Binding ReabrirCommand}"
+                    Visibility="{Binding MostrarReabrir, Converter={StaticResource BoolToVisibility}}" />
+            <Button Style="{StaticResource Boton.PrincipalGrande}" Content="Trabajar con este cultivo" Command="{Binding TrabajarCommand}"
+                    Visibility="{Binding MostrarTrabajar, Converter={StaticResource BoolToVisibility}}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,332 @@
+<!--
+  Comercial y Ventas (Ventas.tsx): encabezado con "Nueva venta" / "Nuevo cliente", pestañas Ventas / Clientes.
+  Ventas: indicadores y tabla (fecha, factura, cliente, productos, cantidad, total, estado) con filtros ▾.
+  Clientes: tabla filtrable y tarjeta "Nuevo cliente" a la derecha (1.55fr / .65fr).
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Sales.Views.VentasView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Sales.ViewModels"
+             xmlns:views="clr-namespace:Agrosoft.Desktop.Modules.Sales.Views"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:VentasViewModel}"
+             d:DesignWidth="1150">
+
+    <UserControl.Resources>
+        <ResourceDictionary Source="/Agrosoft;component/Modules/Sales/Views/VentasEstilos.xaml" />
+    </UserControl.Resources>
+
+    <StackPanel Margin="0,0,0,24">
+        <DockPanel Margin="0,0,0,16">
+            <Button DockPanel.Dock="Right" Style="{StaticResource Ven.Primario}" VerticalAlignment="Top" Margin="18,0,0,0" Command="{Binding AccionCommand}"
+                    Visibility="{Binding PuedeCrear, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel Orientation="Horizontal">
+                    <controls:Icon Data="{StaticResource Icon.Plus}" Size="15" Foreground="White" />
+                    <TextBlock Text="{Binding TextoAccion}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <StackPanel>
+                <TextBlock Text="{Binding TituloPagina}" Style="{StaticResource Ven.Titulo}" />
+                <TextBlock Text="{Binding SubtituloPagina}" Style="{StaticResource Ven.Subtitulo}" />
+            </StackPanel>
+        </DockPanel>
+
+        <Border Style="{StaticResource Pestanas.Barra}" Margin="0,0,0,18">
+            <WrapPanel>
+                <RadioButton Style="{StaticResource Pestana}" Content="Ventas"
+                             IsChecked="{Binding Pestana, Converter={StaticResource EnumBool}, ConverterParameter={x:Static vm:PestanaVentas.Ventas}}" />
+                <RadioButton Style="{StaticResource Pestana}" Content="Clientes"
+                             IsChecked="{Binding Pestana, Converter={StaticResource EnumBool}, ConverterParameter={x:Static vm:PestanaVentas.Clientes}}" />
+            </WrapPanel>
+        </Border>
+
+        <!-- ═══ Ventas ═══ -->
+        <StackPanel>
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Pestana}" Value="{x:Static vm:PestanaVentas.Clientes}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+
+            <Border Style="{StaticResource Ven.Tarjeta}" Padding="40" Visibility="{Binding CultivoSinVentas, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock Text="Este cultivo aún no tiene ventas" Style="{StaticResource Ven.Seccion}" HorizontalAlignment="Center" />
+                    <TextBlock Text="{Binding TextoCultivoSinVentas}" Style="{StaticResource Ven.Subtitulo}" Margin="0,7,0,16" HorizontalAlignment="Center" />
+                    <Button Style="{StaticResource Ven.Primario}" HorizontalAlignment="Center" Command="{Binding AccionCommand}"
+                            Visibility="{Binding PuedeCrear, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Data="{StaticResource Icon.Plus}" Size="14" Foreground="White" />
+                            <TextBlock Text="Registrar primera venta" Margin="6,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Visibility="{Binding CultivoSinVentas, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                <!-- kpiGrid: repeat(auto-fit, minmax(175px, 1fr)), gap 11 -->
+                <controls:RejillaAjustable AnchoMinimo="175" Separacion="11" Margin="0,0,0,15">
+                    <controls:RejillaAjustable.Resources>
+                        <Style TargetType="Border" BasedOn="{StaticResource Ven.Kpi}">
+                            <Setter Property="Margin" Value="0" />
+                        </Style>
+                    </controls:RejillaAjustable.Resources>
+                    <Border>
+                        <StackPanel>
+                            <TextBlock Text="Ventas del mes" Style="{StaticResource Ven.KpiRotulo}" />
+                            <TextBlock Text="{Binding VentasMes}" Style="{StaticResource Ven.KpiValor}" />
+                        </StackPanel>
+                    </Border>
+                    <Border>
+                        <StackPanel>
+                            <TextBlock Text="Por cobrar" Style="{StaticResource Ven.KpiRotulo}" />
+                            <TextBlock Text="{Binding PorCobrar}" Style="{StaticResource Ven.KpiValor}" Foreground="#D97706" />
+                        </StackPanel>
+                    </Border>
+                    <Border Visibility="{Binding EsAdministrador, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel>
+                            <TextBlock Text="Utilidad del mes" Style="{StaticResource Ven.KpiRotulo}" />
+                            <TextBlock Text="{Binding Utilidad}" Style="{StaticResource Ven.KpiValor}" Foreground="#15733E" />
+                        </StackPanel>
+                    </Border>
+                    <Border>
+                        <StackPanel>
+                            <TextBlock Text="Kg vendidos" Style="{StaticResource Ven.KpiRotulo}" />
+                            <TextBlock Text="{Binding KgVendidos}" Style="{StaticResource Ven.KpiValor}" />
+                        </StackPanel>
+                    </Border>
+                </controls:RejillaAjustable>
+
+                <Border Style="{StaticResource Ven.Tarjeta}" ClipToBounds="True">
+                    <ScrollViewer Style="{StaticResource Desplazamiento.Horizontal}">
+                        <DataGrid Style="{StaticResource Tabla}" controls:TablaProporcional.Activa="True" MinWidth="920" HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding Filas}"
+                                  AutomationProperties.Name="Ventas" ColumnHeaderStyle="{StaticResource Ven.Encabezado}" CellStyle="{StaticResource Ven.Celda}">
+                            <DataGrid.RowStyle>
+                                <Style TargetType="DataGridRow" BasedOn="{StaticResource Tabla.Fila}">
+                                    <Setter Property="Cursor" Value="Hand" />
+                                    <EventSetter Event="MouseLeftButtonUp" Handler="AlPulsarFila" />
+                                </Style>
+                            </DataGrid.RowStyle>
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Width="Auto">
+                                    <DataGridTemplateColumn.Header>
+                                        <Grid>
+                                            <ToggleButton x:Name="DisparadorFechas" Cursor="Hand" Focusable="False" AutomationProperties.Name="Filtrar por fecha"
+                                                          Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=DataGridColumnHeader}}"
+                                                          IsChecked="{Binding DataContext.MenuFechasAbierto, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=views:VentasView}}"
+                                                          IsHitTestVisible="{Binding IsOpen, ElementName=MenuFechas, Converter={StaticResource InverseBool}}">
+                                                <ToggleButton.Template>
+                                                    <ControlTemplate TargetType="ToggleButton">
+                                                        <Border x:Name="Bd" Background="Transparent" CornerRadius="6" Padding="6,5" Margin="-6,-5">
+                                                            <ContentPresenter />
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="Bd" Property="Background" Value="#EEF2F1" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </ToggleButton.Template>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock x:Name="TextoFecha" Text="FECHA" />
+                                                    <controls:Icon Data="{StaticResource Icon.ChevronDown}" Size="12" StrokeWidth="2.2" Margin="5,0,0,0"
+                                                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />
+                                                    <Ellipse Width="5" Height="5" Fill="#15733E" Margin="5,0,0,0"
+                                                             Visibility="{Binding DataContext.FiltroFechaActivo, RelativeSource={RelativeSource AncestorType=views:VentasView}, Converter={StaticResource BoolToVisibility}}" />
+                                                </StackPanel>
+                                            </ToggleButton>
+                                            <Popup x:Name="MenuFechas" PlacementTarget="{Binding ElementName=DisparadorFechas}" Placement="Bottom" VerticalOffset="7"
+                                                   StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade"
+                                                   IsOpen="{Binding DataContext.MenuFechasAbierto, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=views:VentasView}}">
+                                                <Grid Margin="0,0,14,18" Width="240">
+                                                    <Border Background="White" CornerRadius="10" Effect="{StaticResource Shadow.Popup}" />
+                                                    <Border Background="White" BorderBrush="#DCE5DF" BorderThickness="1" CornerRadius="10" Padding="12"
+                                                            DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=views:VentasView}}">
+                                                        <StackPanel>
+                                                            <TextBlock Text="Desde" FontSize="10.5" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,5" />
+                                                            <DatePicker Style="{StaticResource Form.Fecha}" Height="35" FontSize="11" SelectedDate="{Binding BorradorDesde}" Margin="0,0,0,10" AutomationProperties.Name="Desde" />
+                                                            <TextBlock Text="Hasta" FontSize="10.5" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,5" />
+                                                            <DatePicker Style="{StaticResource Form.Fecha}" Height="35" FontSize="11" SelectedDate="{Binding BorradorHasta}" Margin="0,0,0,10" AutomationProperties.Name="Hasta" />
+                                                            <UniformGrid Columns="2">
+                                                                <Button Style="{StaticResource Boton.Secundario}" Content="Limpiar" MinHeight="33" FontSize="10.5" Margin="0,0,4,0" Command="{Binding LimpiarFechasCommand}" />
+                                                                <Button Style="{StaticResource Boton.Primario}" Content="Aplicar" MinHeight="33" FontSize="10.5" Margin="3,0,0,0" Command="{Binding AplicarFechasCommand}" />
+                                                            </UniformGrid>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </Grid>
+                                            </Popup>
+                                        </Grid>
+                                    </DataGridTemplateColumn.Header>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type vm:FilaVenta}">
+                                            <TextBlock Text="{Binding Fecha}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="FACTURA" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type vm:FilaVenta}">
+                                            <Button Style="{StaticResource Boton.Enlace}" Foreground="#15733E" FontSize="11" FontWeight="ExtraBold" Content="{Binding Factura}"
+                                                    Command="{Binding DataContext.AbrirCommand, RelativeSource={RelativeSource AncestorType=views:VentasView}}" CommandParameter="{Binding}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="Auto">
+                                    <DataGridTemplateColumn.Header>
+                                        <controls:FiltroColumna Etiqueta="CLIENTE" AutomationProperties.Name="Filtrar por cliente"
+                                                                Opciones="{Binding DataContext.OpcionesCliente, RelativeSource={RelativeSource AncestorType=views:VentasView}}"
+                                                                Seleccion="{Binding DataContext.FiltroCliente, RelativeSource={RelativeSource AncestorType=views:VentasView}}" />
+                                    </DataGridTemplateColumn.Header>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type vm:FilaVenta}">
+                                            <TextBlock Text="{Binding Cliente}" FontWeight="Bold" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="*">
+                                    <DataGridTemplateColumn.Header>
+                                        <controls:FiltroColumna Etiqueta="PRODUCTOS" AutomationProperties.Name="Filtrar por producto"
+                                                                Opciones="{Binding DataContext.OpcionesProducto, RelativeSource={RelativeSource AncestorType=views:VentasView}}"
+                                                                Seleccion="{Binding DataContext.FiltroProducto, RelativeSource={RelativeSource AncestorType=views:VentasView}}" />
+                                    </DataGridTemplateColumn.Header>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type vm:FilaVenta}">
+                                            <TextBlock Text="{Binding Productos}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="Auto">
+                                    <DataGridTemplateColumn.Header><TextBlock Text="CANTIDAD" HorizontalAlignment="Right" /></DataGridTemplateColumn.Header>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type vm:FilaVenta}"><TextBlock Text="{Binding Cantidad}" HorizontalAlignment="Right" /></DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="Auto">
+                                    <DataGridTemplateColumn.Header><TextBlock Text="TOTAL" HorizontalAlignment="Right" /></DataGridTemplateColumn.Header>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type vm:FilaVenta}"><TextBlock Text="{Binding Total}" FontWeight="Bold" HorizontalAlignment="Right" /></DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="Auto">
+                                    <DataGridTemplateColumn.Header>
+                                        <controls:FiltroColumna Etiqueta="ESTADO" AutomationProperties.Name="Filtrar por estado"
+                                                                Opciones="{Binding DataContext.OpcionesEstado, RelativeSource={RelativeSource AncestorType=views:VentasView}}"
+                                                                Seleccion="{Binding DataContext.FiltroEstado, RelativeSource={RelativeSource AncestorType=views:VentasView}}" />
+                                    </DataGridTemplateColumn.Header>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type vm:FilaVenta}">
+                                            <controls:Insignia Texto="{Binding Estado.Texto}" Fondo="{Binding Estado.Fondo}" Tinta="{Binding Estado.Tinta}" Padding="9,5" FontSize="10" FontWeight="ExtraBold" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </ScrollViewer>
+                </Border>
+                <Border Style="{StaticResource Ven.Info}">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:Icon Data="{StaticResource Icon.CircleCheck}" Size="15" Foreground="#075985" />
+                        <TextBlock Text="La utilidad (precio de venta menos costo de producción) solo la ve el administrador." Margin="8,0,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- ═══ Clientes ═══ -->
+        <Grid>
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Pestana}" Value="{x:Static vm:PestanaVentas.Clientes}">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.55*" />
+                <ColumnDefinition Width="15" />
+                <ColumnDefinition Width="0.65*" MinWidth="300" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Ven.Tarjeta}" ClipToBounds="True" VerticalAlignment="Top">
+                <ScrollViewer Style="{StaticResource Desplazamiento.Horizontal}">
+                    <DataGrid Style="{StaticResource Tabla}" controls:TablaProporcional.Activa="True" MinWidth="760" HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding Clientes}"
+                              AutomationProperties.Name="Clientes" ColumnHeaderStyle="{StaticResource Ven.Encabezado}" CellStyle="{StaticResource Ven.Celda}">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Width="*">
+                                <DataGridTemplateColumn.Header>
+                                    <controls:FiltroColumna Etiqueta="NOMBRE" AutomationProperties.Name="Filtrar por nombre"
+                                                            Opciones="{Binding DataContext.OpcionesNombre, RelativeSource={RelativeSource AncestorType=views:VentasView}}"
+                                                            Seleccion="{Binding DataContext.FiltroNombre, RelativeSource={RelativeSource AncestorType=views:VentasView}}" />
+                                </DataGridTemplateColumn.Header>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type vm:FilaCliente}">
+                                        <TextBlock Text="{Binding Nombre}" FontWeight="ExtraBold" Foreground="#15733E" TextWrapping="Wrap" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="Auto">
+                                <DataGridTemplateColumn.Header>
+                                    <controls:FiltroColumna Etiqueta="IDENTIFICACIÓN" AutomationProperties.Name="Filtrar por identificación"
+                                                            Opciones="{Binding DataContext.OpcionesIdentificacion, RelativeSource={RelativeSource AncestorType=views:VentasView}}"
+                                                            Seleccion="{Binding DataContext.FiltroIdentificacion, RelativeSource={RelativeSource AncestorType=views:VentasView}}" />
+                                </DataGridTemplateColumn.Header>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type vm:FilaCliente}"><TextBlock Text="{Binding Identificacion}" /></DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="TELÉFONO" Binding="{Binding Telefono}" Width="Auto" />
+                            <DataGridTextColumn Header="CORREO" Binding="{Binding Correo}" Width="Auto" />
+                            <DataGridTemplateColumn Width="Auto">
+                                <DataGridTemplateColumn.Header><TextBlock Text="COMPRAS" HorizontalAlignment="Right" /></DataGridTemplateColumn.Header>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type vm:FilaCliente}"><TextBlock Text="{Binding Compras}" HorizontalAlignment="Right" /></DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="Auto">
+                                <DataGridTemplateColumn.Header><TextBlock Text="SALDO PENDIENTE" HorizontalAlignment="Right" /></DataGridTemplateColumn.Header>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type vm:FilaCliente}"><TextBlock Text="{Binding Saldo}" HorizontalAlignment="Right" /></DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Nuevo cliente -->
+            <Border x:Name="TarjetaCliente" Grid.Column="2" Style="{StaticResource Ven.Seccionada}" VerticalAlignment="Top" DataContext="{Binding NuevoCliente}"
+                    Visibility="{Binding DataContext.PuedeCrear, RelativeSource={RelativeSource AncestorType=views:VentasView}, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <TextBlock Text="Nuevo cliente" Style="{StaticResource Ven.Seccion}" Margin="0,0,0,15" />
+                    <ContentControl Style="{StaticResource Ven.EtiquetaRequerida}" Content="Nombre" />
+                    <TextBox x:Name="NombreCliente" Style="{StaticResource Ven.Campo}" Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" AutomationProperties.Name="Nombre del cliente" />
+                    <ContentControl Style="{StaticResource Ven.EtiquetaRequerida}" Content="Identificación" />
+                    <TextBox Style="{StaticResource Ven.Campo}" controls:FieldAssist.Placeholder="NIT o cédula" Text="{Binding Identificacion, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" AutomationProperties.Name="Identificación" />
+                    <TextBlock Text="Teléfono" Style="{StaticResource Ven.Etiqueta}" />
+                    <TextBox Style="{StaticResource Ven.Campo}" Text="{Binding Telefono, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" AutomationProperties.Name="Teléfono" />
+                    <TextBlock Text="Correo electrónico" Style="{StaticResource Ven.Etiqueta}" />
+                    <TextBox Style="{StaticResource Ven.Campo}" Text="{Binding Correo, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" AutomationProperties.Name="Correo electrónico" />
+                    <TextBlock Text="Dirección" Style="{StaticResource Ven.Etiqueta}" />
+                    <TextBox Style="{StaticResource Ven.Campo}" Text="{Binding Direccion, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" AutomationProperties.Name="Dirección" />
+                    <TextBlock Text="Notas" Style="{StaticResource Ven.Etiqueta}" />
+                    <TextBox Style="{StaticResource Form.AreaTexto}" Height="74" MinHeight="74" FontSize="12" Background="White" Text="{Binding Notas, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Notas" />
+                    <TextBlock Text="{Binding Error}" Style="{StaticResource Ven.Error}" />
+                    <UniformGrid Columns="2" Margin="0,13,0,0">
+                        <Button Style="{StaticResource Ven.Secundario}" Content="Cancelar" Margin="0,0,4,0"
+                                Command="{Binding DataContext.CancelarClienteCommand, RelativeSource={RelativeSource AncestorType=views:VentasView}}" />
+                        <Button Style="{StaticResource Ven.Primario}" Content="Guardar cliente" Margin="4,0,0,0"
+                                Command="{Binding DataContext.GuardarClienteCommand, RelativeSource={RelativeSource AncestorType=views:VentasView}}" />
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </StackPanel>
+</UserControl>

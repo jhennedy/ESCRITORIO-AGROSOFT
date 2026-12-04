@@ -1,0 +1,9 @@
+<!-- Agrupa todos los tokens de diseño para que los estilos de controles puedan referenciarlos con StaticResource. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Agrosoft;component/Themes/Tokens/Typography.xaml" />
+        <ResourceDictionary Source="/Agrosoft;component/Themes/Tokens/Metrics.xaml" />
+        <ResourceDictionary Source="/Agrosoft;component/Themes/Icons.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

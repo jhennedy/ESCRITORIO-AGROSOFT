@@ -1,0 +1,37 @@
+<!--
+  DeleteConfirmationModal (DetalleUnidad.tsx): tarjeta de 400 px, ícono Trash2 de 38 px alineado a la izquierda,
+  título 18 #1e293b, pregunta 13 #475569, nota 12 #64748b, error rojo y botones Cancelar / Eliminar a la derecha.
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Territory.Views.EliminarRegistroView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Territory.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:EliminarRegistroViewModel}">
+
+    <StackPanel Margin="24">
+        <controls:Icon Data="{StaticResource Icon.Trash2}" Size="38" Foreground="#DC2626" HorizontalAlignment="Left" Margin="0,0,0,14" />
+        <TextBlock Text="{Binding Titulo}" FontFamily="{StaticResource Font.Display}" FontWeight="Bold" FontSize="18" Foreground="#1E293B" />
+        <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" FontSize="13" LineHeight="20" Foreground="#475569">
+            <Run Text="¿Seguro que quieres eliminar " /><Run Text="{Binding Nombre, Mode=OneWay}" FontWeight="Bold" /><Run Text="? Esta acción no se puede deshacer." />
+        </TextBlock>
+        <TextBlock Text="{Binding Nota}" Margin="0,10,0,0" TextWrapping="Wrap" FontSize="12" LineHeight="18" Foreground="#64748B" />
+
+        <Border Margin="0,12,0,0" Padding="12,10" CornerRadius="8" BorderThickness="1" BorderBrush="#FECACA" Background="#FEF2F2"
+                Visibility="{Binding Error, Converter={StaticResource NullOrEmptyToVisibility}}" AutomationProperties.Name="Error al eliminar">
+            <DockPanel>
+                <controls:Icon Data="{StaticResource Icon.TriangleAlert}" Size="14" Foreground="#B91C1C" VerticalAlignment="Top" Margin="0,1,7,0" />
+                <TextBlock Text="{Binding Error}" TextWrapping="Wrap" FontSize="11" LineHeight="16" Foreground="#B91C1C" />
+            </DockPanel>
+        </Border>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Style="{StaticResource Boton.Secundario}" Content="Cancelar" Padding="14,0" Margin="0,0,10,0" IsCancel="True"
+                    Command="{Binding CancelarCommand}" />
+            <Button Style="{StaticResource Boton.Peligro}" Content="{Binding TextoEliminar}" MinWidth="96" Command="{Binding EliminarCommand}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

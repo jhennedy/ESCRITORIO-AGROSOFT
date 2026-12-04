@@ -1,0 +1,88 @@
+<!--
+  Estilos comunes de los formularios de lote, sublote y cultivo (DetalleUnidad.tsx):
+  título de página (titleStyle), título de tarjeta (sectionTitleStyle), leyenda del mapa (MapLegend),
+  medidas de solo lectura (ReadonlyMeasures), nota verde (noteStyle) y error rojo (errorStyle).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- titleStyle: Outfit 800 25 #14532d -->
+    <Style x:Key="Terr.TituloPagina" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+        <Setter Property="FontWeight" Value="ExtraBold" />
+        <Setter Property="FontSize" Value="25" />
+        <Setter Property="Foreground" Value="#14532D" />
+    </Style>
+    <Style x:Key="Terr.SubtituloPagina" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,4,0,18" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="Foreground" Value="#94A3B8" />
+    </Style>
+
+    <!-- sectionTitleStyle: Outfit 16 negrita #15803d -->
+    <Style x:Key="Terr.TituloTarjeta" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,0,0,16" />
+        <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Foreground" Value="#15803D" />
+    </Style>
+
+    <!-- Info: rótulo 9.5 negrita #94a3b8, valor 11 semibold #475569 -->
+    <Style x:Key="Terr.InfoRotulo" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="9.5" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="#94A3B8" />
+    </Style>
+    <Style x:Key="Terr.InfoValor" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,2,0,0" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="#475569" />
+    </Style>
+
+    <!-- MapLegend: cuadro de 9 px radio 3 + texto 10.5 #64748b, separación 14 -->
+    <Style x:Key="Terr.LeyendaColor" TargetType="Border">
+        <Setter Property="Width" Value="9" />
+        <Setter Property="Height" Value="9" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="Margin" Value="0,0,5,0" />
+    </Style>
+    <Style x:Key="Terr.LeyendaTexto" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,0,14,0" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="Foreground" Value="#64748B" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- noteStyle: verde #f0fdf4 / #166534, 10.5 -->
+    <Style x:Key="Terr.Nota" TargetType="Border">
+        <Setter Property="Margin" Value="0,14,0,0" />
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Background" Value="#F0FDF4" />
+    </Style>
+
+    <!-- errorStyle: #fef2f2 con borde #fecaca y texto #b91c1c 11 -->
+    <Style x:Key="Terr.Error" TargetType="Border">
+        <Setter Property="Margin" Value="0,12,0,0" />
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="#FECACA" />
+        <Setter Property="Background" Value="#FEF2F2" />
+    </Style>
+
+    <!-- Botones de FormActions: alto 38, radio 8, 12 px -->
+    <Style x:Key="Terr.Cancelar" TargetType="Button" BasedOn="{StaticResource Boton.Secundario}">
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="Margin" Value="0,0,10,0" />
+        <Setter Property="Content" Value="Cancelar" />
+    </Style>
+    <Style x:Key="Terr.Guardar" TargetType="Button" BasedOn="{StaticResource Boton.Primario}">
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="Padding" Value="15,0" />
+        <Setter Property="IsDefault" Value="True" />
+    </Style>
+</ResourceDictionary>

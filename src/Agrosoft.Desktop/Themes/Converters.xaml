@@ -1,0 +1,19 @@
+<!-- Convertidores compartidos. Se combina en Theme.xaml y en los diccionarios que los usan al cargarse. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:converters="clr-namespace:Agrosoft.Desktop.Shared.Converters">
+    <converters:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+    <converters:InverseBoolConverter x:Key="InverseBool" />
+    <converters:NullOrEmptyToVisibilityConverter x:Key="NullOrEmptyToVisibility" />
+    <converters:IconKeyToGeometryConverter x:Key="IconKeyToGeometry" />
+    <converters:HexToBrushConverter x:Key="HexToBrush" />
+    <converters:WidthToColumnsConverter x:Key="WidthToColumns" />
+    <converters:EnumBoolConverter x:Key="EnumBool" />
+    <converters:MultiplicarConverter x:Key="Multiplicar" />
+    <converters:ColumnasAutoConverter x:Key="ColumnasAuto" />
+    <converters:IgualesConverter x:Key="IgualesMulti" />
+    <converters:ProductoConverter x:Key="ProductoMulti" />
+    <converters:QrConverter x:Key="Qr" />
+    <converters:ImagenConverter x:Key="Imagen" />
+    <converters:ImagenWebConverter x:Key="ImagenWeb" />
+</ResourceDictionary>

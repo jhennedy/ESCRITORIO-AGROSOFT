@@ -1,0 +1,128 @@
+<!--
+  Estilos del módulo Inventario (constantes de estilo de Inventario.tsx): h1, pageSubtitle, primaryButton (#15733e),
+  secondaryButton, Kpi, inventoryTableHeader / inventoryTableCell, subcopy, iconButton y pager.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls">
+
+    <!-- h1: Outfit 700 28 #0f172a -->
+    <Style x:Key="Inv.Titulo" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="controls:Tipografia.Interlineado" Value="1.2" />
+        <Setter Property="Foreground" Value="#0F172A" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <!-- pageSubtitle: 13 #64748b, margen superior 7 -->
+    <Style x:Key="Inv.Subtitulo" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,7,0,0" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="LineHeight" Value="19.5" />
+        <Setter Property="Foreground" Value="#64748B" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- primaryButton / secondaryButton: alto 39 -->
+    <Style x:Key="Inv.Primario" TargetType="Button" BasedOn="{StaticResource Boton.Primario}">
+        <Setter Property="MinHeight" Value="39" />
+        <Style.Triggers>
+            <!-- Deshabilitado: #cbd5e1 / #64748b -->
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Background" Value="#CBD5E1" />
+                <Setter Property="Foreground" Value="#64748B" />
+                <Setter Property="Opacity" Value="1" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="Inv.Secundario" TargetType="Button" BasedOn="{StaticResource Boton.Secundario}">
+        <Setter Property="MinHeight" Value="39" />
+        <Setter Property="Padding" Value="14,0" />
+    </Style>
+
+    <!-- Kpi: tarjeta 14×16, rótulo 10.5 #94a3b8, valor Outfit 20 -->
+    <Style x:Key="Inv.Kpi" TargetType="Border">
+        <Setter Property="Margin" Value="0,0,11,0" />
+        <Setter Property="Padding" Value="16,14" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="#E2E8F0" />
+        <Setter Property="Background" Value="White" />
+    </Style>
+    <Style x:Key="Inv.KpiRotulo" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,0,0,5" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="Foreground" Value="#94A3B8" />
+    </Style>
+    <Style x:Key="Inv.KpiValor" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="Foreground" Value="#0F172A" />
+    </Style>
+
+    <!-- inventoryTableHeader: 10×9, 9.5 px negrita mayúsculas #64748b -->
+    <Style x:Key="Inv.Encabezado" TargetType="DataGridColumnHeader" BasedOn="{StaticResource Tabla.Encabezado}">
+        <Setter Property="FontSize" Value="9.5" />
+        <Setter Property="Padding" Value="9,10" />
+        <Setter Property="controls:Tipografia.Interlineado" Value="1.25" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+
+    <!-- inventoryTableCell: 10×9, 10.5 px #475569 -->
+    <Style x:Key="Inv.Celda" TargetType="DataGridCell" BasedOn="{StaticResource Tabla.Celda}">
+        <Setter Property="Padding" Value="9,10" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="controls:Tipografia.Interlineado" Value="1.35" />
+        <Setter Property="Foreground" Value="#475569" />
+    </Style>
+
+    <!-- subcopy: 10 #94a3b8 -->
+    <Style x:Key="Inv.Subtexto" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,3,0,0" />
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Foreground" Value="#94A3B8" />
+    </Style>
+
+    <!-- iconButton: 29 × 29, radio 7 -->
+    <Style x:Key="Inv.BotonIcono" TargetType="Button" BasedOn="{StaticResource Boton.Icono}">
+        <Setter Property="Width" Value="29" />
+        <Setter Property="Height" Value="29" />
+        <Setter Property="controls:ButtonAssist.CornerRadius" Value="7" />
+    </Style>
+
+    <!-- pager: 6×10, 10 px -->
+    <Style x:Key="Inv.Paginador" TargetType="Button" BasedOn="{StaticResource Boton.Secundario}">
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="controls:ButtonAssist.CornerRadius" Value="7" />
+        <Style.Triggers>
+            <!-- En el prototipo el paginador nunca se ve deshabilitado -->
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="1" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- sectionTitle: Outfit 16 negrita #0f172a -->
+    <Style x:Key="Inv.Seccion" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Foreground" Value="#0F172A" />
+    </Style>
+
+    <!-- FactList: rótulo #94a3b8 a la izquierda, valor #334155 negrita a la derecha, separador #f1f5f9 -->
+    <DataTemplate x:Key="Inv.Dato">
+        <Border Padding="0,8" BorderThickness="0,0,0,1" BorderBrush="#F1F5F9">
+            <DockPanel>
+                <TextBlock Text="{Binding Key}" FontSize="11" Foreground="#94A3B8" Margin="0,0,12,0" />
+                <TextBlock Text="{Binding Value}" FontSize="11" FontWeight="Bold" Foreground="#334155" TextAlignment="Right" TextWrapping="Wrap" />
+            </DockPanel>
+        </Border>
+    </DataTemplate>
+</ResourceDictionary>

@@ -1,0 +1,159 @@
+<!--
+  Pestaña Catálogos (CatalogsScreen / CatalogManager de Inventario.tsx): Categorías, Proveedores y Almacenes.
+  Cada tarjeta tiene su tabla con acciones (editar / eliminar según permisos) y el formulario "Agregar" / "Editar".
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Inventory.Views.CatalogosInventarioView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Inventory.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:InventarioViewModel}">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Agrosoft;component/Modules/Inventory/Views/InventarioEstilos.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="Campo" TargetType="TextBox" BasedOn="{StaticResource Form.Campo}">
+                <Setter Property="Height" Value="40" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Background" Value="White" />
+            </Style>
+            <!-- disabledCatalogButton: #bbd8c5 / #f8fffa -->
+            <Style x:Key="BotonCatalogo" TargetType="Button" BasedOn="{StaticResource Inv.Primario}">
+                <Style.Triggers>
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter Property="Background" Value="#BBD8C5" />
+                        <Setter Property="Foreground" Value="#F8FFFA" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="Encabezado" TargetType="DataGridColumnHeader" BasedOn="{StaticResource Inv.Encabezado}" />
+            <Style x:Key="Celda" TargetType="DataGridCell" BasedOn="{StaticResource Inv.Celda}" />
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <ItemsControl ItemsSource="{Binding Catalogos}" Focusable="False" Margin="0,0,0,24">
+        <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type vm:CatalogoViewModel}">
+                <ContentControl Style="{StaticResource Tarjeta}" Padding="18" Margin="0,0,0,20">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Titulo}" Style="{StaticResource Inv.Seccion}" Margin="0,0,0,4" />
+                        <TextBlock Text="{Binding Subtitulo}" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+
+                        <!-- Tabla del catálogo -->
+                        <Border Margin="0,16,0,18" BorderThickness="1" BorderBrush="#E2E8F0" CornerRadius="9" ClipToBounds="True">
+                            <ScrollViewer Style="{StaticResource Desplazamiento.Horizontal}">
+                                <DataGrid x:Name="Tabla" Loaded="AlCargarTabla" Style="{StaticResource Tabla}" MinWidth="520" HorizontalScrollBarVisibility="Disabled"
+                                          ItemsSource="{Binding Filas}" AutomationProperties.Name="{Binding Titulo}"
+                                          ColumnHeaderStyle="{StaticResource Encabezado}" CellStyle="{StaticResource Celda}">
+                                    <DataGrid.Columns>
+                                        <DataGridTemplateColumn Header="NOMBRE" Width="*" MinWidth="160">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate DataType="{x:Type vm:FilaCatalogo}">
+                                                    <TextBlock Text="{Binding Nombre}" TextWrapping="Wrap" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTemplateColumn Header="TIPO" Width="Auto" MinWidth="110">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate DataType="{x:Type vm:FilaCatalogo}">
+                                                    <controls:Insignia Texto="{Binding Tipo.Texto}" Fondo="{Binding Tipo.Fondo}" Tinta="{Binding Tipo.Tinta}" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTemplateColumn Header="UBICACIÓN" Width="*" MinWidth="140">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate DataType="{x:Type vm:FilaCatalogo}">
+                                                    <TextBlock Text="{Binding Detalle}" TextWrapping="Wrap" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTemplateColumn Header="DESCRIPCIÓN" Width="1.4*" MinWidth="180">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate DataType="{x:Type vm:FilaCatalogo}">
+                                                    <TextBlock Text="{Binding Descripcion}" TextWrapping="Wrap" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTemplateColumn Width="Auto" MinWidth="96">
+                                            <DataGridTemplateColumn.Header>
+                                                <TextBlock Text="ACCIONES" HorizontalAlignment="Right" />
+                                            </DataGridTemplateColumn.Header>
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate DataType="{x:Type vm:FilaCatalogo}">
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                        <Button Style="{StaticResource Inv.BotonIcono}" ToolTip="Editar" Margin="0,0,6,0"
+                                                                AutomationProperties.Name="{Binding Nombre, StringFormat='Editar {0}'}"
+                                                                Command="{Binding DataContext.EditarCommand, ElementName=Tabla}" CommandParameter="{Binding}"
+                                                                Visibility="{Binding DataContext.PuedeEditar, ElementName=Tabla, Converter={StaticResource BoolToVisibility}}">
+                                                            <controls:Icon Data="{StaticResource Icon.Pencil}" Size="12" />
+                                                        </Button>
+                                                        <Button Style="{StaticResource Inv.BotonIcono}" ToolTip="Eliminar" Foreground="#DC2626" BorderBrush="#FECACA"
+                                                                AutomationProperties.Name="{Binding Nombre, StringFormat='Eliminar {0}'}"
+                                                                Command="{Binding DataContext.EliminarCommand, ElementName=Tabla}" CommandParameter="{Binding}"
+                                                                Visibility="{Binding DataContext.PuedeEliminar, ElementName=Tabla, Converter={StaticResource BoolToVisibility}}">
+                                                            <controls:Icon Data="{StaticResource Icon.Trash2}" Size="12" />
+                                                        </Button>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </ScrollViewer>
+                        </Border>
+
+                        <!-- Formulario Agregar / Editar (solo quien puede editar) -->
+                        <Border Padding="0,16,0,0" BorderThickness="0,1,0,0" BorderBrush="#E2E8F0"
+                                Visibility="{Binding PuedeEditar, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding TituloFormulario}" FontSize="12" FontWeight="Bold" Foreground="#475569" Margin="0,0,0,13" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" MinWidth="180" />
+                                        <ColumnDefinition Width="0.7*" />
+                                        <ColumnDefinition Width="1.4*" />
+                                    </Grid.ColumnDefinitions>
+                                    <controls:CampoFormulario Etiqueta="Nombre" EsRequerido="True">
+                                        <controls:CampoFormulario.Style>
+                                            <Style TargetType="controls:CampoFormulario" BasedOn="{StaticResource {x:Type controls:CampoFormulario}}">
+                                                <Style.Triggers>
+                                                    <!-- Proveedores: solo el nombre, a todo el ancho -->
+                                                    <DataTrigger Binding="{Binding TieneDescripcion}" Value="False">
+                                                        <Setter Property="Grid.ColumnSpan" Value="3" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </controls:CampoFormulario.Style>
+                                        <TextBox Style="{StaticResource Campo}" Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}"
+                                                 AutomationProperties.Name="{Binding Titulo, StringFormat='Nombre en {0}'}" />
+                                    </controls:CampoFormulario>
+                                    <controls:CampoFormulario Grid.Column="1" Etiqueta="Tipo" EsRequerido="True" Margin="12,0,0,0"
+                                                              Visibility="{Binding EsCategoria, Converter={StaticResource BoolToVisibility}}">
+                                        <ComboBox Style="{StaticResource Form.Selector}" Height="40" FontSize="12" Background="White"
+                                                  ItemsSource="{Binding Tipos}" SelectedItem="{Binding TipoCategoria}" AutomationProperties.Name="Tipo de categoría" />
+                                    </controls:CampoFormulario>
+                                    <controls:CampoFormulario Grid.Column="1" Etiqueta="Ubicación" EsRequerido="{Binding UbicacionObligatoria}" Margin="12,0,0,0"
+                                                              Visibility="{Binding EsAlmacen, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBox Style="{StaticResource Campo}" Text="{Binding Ubicacion, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Ubicación" />
+                                    </controls:CampoFormulario>
+                                    <controls:CampoFormulario Grid.Column="2" Etiqueta="Descripción" Margin="12,0,0,0"
+                                                              Visibility="{Binding TieneDescripcion, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBox Style="{StaticResource Campo}" Text="{Binding Descripcion, UpdateSourceTrigger=PropertyChanged}"
+                                                 AutomationProperties.Name="{Binding Titulo, StringFormat='Descripción en {0}'}" />
+                                    </controls:CampoFormulario>
+                                </Grid>
+                                <Button Style="{StaticResource BotonCatalogo}" Content="{Binding TextoBoton}" MinWidth="104" HorizontalAlignment="Right" Margin="0,14,0,0"
+                                        Command="{Binding GuardarCommand}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ContentControl>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>

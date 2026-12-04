@@ -1,0 +1,518 @@
+<!--
+  Detalle de actividad (ActivityDetailScreen): título con estado, "Editar" y "Cambiar estado" en el resumen, pestañas
+  Resumen (datos generales, reservas, responsables, evidencias | costos, último cambio), Insumos (reservas y uso real),
+  Herramientas y servicios, Evidencias e Historial.
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Activities.Views.DetalleActividadView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Activities.ViewModels"
+             xmlns:views="clr-namespace:Agrosoft.Desktop.Modules.Activities.Views"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:DetalleActividadViewModel}"
+             d:DesignWidth="1150">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Agrosoft;component/Modules/Activities/Views/ActividadesEstilos.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- DetailSection: título, ayuda opcional (Tag) y acción a la derecha -->
+            <Style x:Key="Encabezado" TargetType="DockPanel">
+                <Setter Property="Margin" Value="0,0,0,16" />
+            </Style>
+
+            <!-- Evidencia: marcador de fotografía con su leyenda (figure + figcaption) -->
+            <DataTemplate x:Key="Evidencia" DataType="{x:Type vm:FilaEvidencia}">
+                <Border Margin="0,0,10,10" CornerRadius="9" BorderThickness="1" BorderBrush="#E2E8F0" Background="White" ClipToBounds="True">
+                    <StackPanel>
+                        <Border x:Name="Foto" Height="170" Background="#F0FDF4">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <controls:Icon x:Name="IconoFoto" Data="{StaticResource Icon.Image}" Size="30" Foreground="#86B89A" HorizontalAlignment="Center" />
+                                <TextBlock x:Name="TextoFoto" Text="Registro fotográfico" Margin="0,6,0,0" FontSize="9.5" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="{Binding Leyenda}" Padding="10,8" FontSize="9.5" FontWeight="SemiBold" Foreground="#475569" TextTrimming="CharacterEllipsis" ToolTip="{Binding Leyenda}" />
+                    </StackPanel>
+                </Border>
+                <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding Cargada}" Value="True">
+                        <Setter TargetName="Foto" Property="Background" Value="#F8FAFC" />
+                        <Setter TargetName="IconoFoto" Property="Data" Value="{StaticResource Icon.Camera}" />
+                        <Setter TargetName="TextoFoto" Property="Text" Value="Registro adicional" />
+                    </DataTrigger>
+                </DataTemplate.Triggers>
+            </DataTemplate>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <!-- Encabezado -->
+        <DockPanel Margin="0,0,0,20">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="18,0,0,0"
+                        Visibility="{Binding EnResumen, Converter={StaticResource BoolToVisibility}}">
+                <Button Style="{StaticResource Act.BotonContorno}" Command="{Binding EditarCommand}" Margin="0,0,8,0" AutomationProperties.Name="Editar"
+                        Visibility="{Binding PuedeEditar, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:Icon Data="{StaticResource Icon.Pencil}" Size="13" />
+                        <TextBlock Text="Editar" Margin="6,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource Act.BotonVerde}" Content="Cambiar estado" Command="{Binding CambiarEstadoCommand}"
+                        Visibility="{Binding PuedeAprobar, Converter={StaticResource BoolToVisibility}}" />
+            </StackPanel>
+            <StackPanel>
+                <WrapPanel>
+                    <TextBlock Text="{Binding TituloPagina}" Margin="0,0,9,0" FontFamily="{StaticResource Font.Display}" FontWeight="ExtraBold" FontSize="30" Foreground="#1E293B" TextWrapping="Wrap" />
+                    <controls:Insignia Texto="{Binding Estado.Texto}" Fondo="{Binding Estado.Fondo}" Tinta="{Binding Estado.Tinta}" />
+                </WrapPanel>
+                <TextBlock Text="{Binding Subtitulo}" Margin="0,7,0,0" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Pestañas -->
+        <Border Margin="0,0,0,18" BorderThickness="0,0,0,1" BorderBrush="#E2E8F0">
+            <WrapPanel>
+                <WrapPanel.Resources>
+                    <Style TargetType="RadioButton" BasedOn="{StaticResource Pestana}">
+                        <Setter Property="FontSize" Value="11" />
+                        <Setter Property="Margin" Value="0,0,22,0" />
+                    </Style>
+                </WrapPanel.Resources>
+                <RadioButton Content="Resumen" IsChecked="{Binding Pestana, Converter={StaticResource EnumBool}, ConverterParameter={x:Static vm:PestanaActividad.Resumen}}" />
+                <RadioButton Content="Insumos" IsChecked="{Binding Pestana, Converter={StaticResource EnumBool}, ConverterParameter={x:Static vm:PestanaActividad.Insumos}}" />
+                <RadioButton Content="Herramientas y servicios" IsChecked="{Binding Pestana, Converter={StaticResource EnumBool}, ConverterParameter={x:Static vm:PestanaActividad.Herramientas}}" />
+                <RadioButton Content="Evidencias" IsChecked="{Binding Pestana, Converter={StaticResource EnumBool}, ConverterParameter={x:Static vm:PestanaActividad.Evidencias}}" />
+                <RadioButton Content="Historial" IsChecked="{Binding Pestana, Converter={StaticResource EnumBool}, ConverterParameter={x:Static vm:PestanaActividad.Historial}}" />
+            </WrapPanel>
+        </Border>
+
+        <!-- ═══ Resumen ═══ -->
+        <Grid Visibility="{Binding EnResumen, Converter={StaticResource BoolToVisibility}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.55*" />
+                <ColumnDefinition Width="15" />
+                <ColumnDefinition Width="0.8*" MinWidth="310" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <Border Style="{StaticResource Act.TarjetaDetalle}">
+                    <StackPanel>
+                        <TextBlock Text="Datos generales" Style="{StaticResource Act.TituloTarjeta}" Margin="0,0,0,16" />
+                        <ItemsControl ItemsSource="{Binding Hechos}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="4" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,12,15">
+                                        <TextBlock Text="{Binding Key}" Margin="0,0,0,4" FontSize="9.5" FontWeight="SemiBold" Foreground="#94A3B8" />
+                                        <TextBlock Text="{Binding Value}" FontSize="11" FontWeight="Bold" Foreground="#475569" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Border Margin="0,2,0,0" Padding="13" CornerRadius="9" Background="#F8FAFC">
+                            <StackPanel>
+                                <TextBlock Text="Descripción" FontSize="10" FontWeight="Bold" Foreground="#475569" />
+                                <TextBlock Text="{Binding DescripcionTexto}" Margin="0,5,0,0" FontSize="11" LineHeight="17.6" Foreground="#475569" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Act.TarjetaDetalle}">
+                    <StackPanel>
+                        <TextBlock Text="Reservas de inventario" Style="{StaticResource Act.TituloTarjeta}" />
+                        <TextBlock Text="Recursos separados automáticamente al programar esta actividad." Style="{StaticResource Act.AyudaTarjeta}" Margin="0,4,0,16" />
+                        <UniformGrid Columns="3">
+                            <UniformGrid.Resources>
+                                <Style TargetType="Border">
+                                    <Setter Property="Margin" Value="0,0,10,0" />
+                                    <Setter Property="MinHeight" Value="58" />
+                                    <Setter Property="Padding" Value="12" />
+                                    <Setter Property="CornerRadius" Value="9" />
+                                    <Setter Property="BorderThickness" Value="1" />
+                                    <Setter Property="BorderBrush" Value="#DCFCE7" />
+                                    <Setter Property="Background" Value="#F0FDF4" />
+                                    <Setter Property="TextElement.Foreground" Value="#166534" />
+                                    <Setter Property="TextElement.FontSize" Value="11.5" />
+                                </Style>
+                            </UniformGrid.Resources>
+                            <Border>
+                                <DockPanel>
+                                    <controls:Icon Data="{StaticResource Icon.LeafyGreen}" Size="16" Foreground="#166534" Margin="0,0,9,0" VerticalAlignment="Center" />
+                                    <TextBlock VerticalAlignment="Center" TextWrapping="Wrap"><Run Text="{Binding ResumenInsumos, Mode=OneWay}" FontWeight="Bold" /><Run Text=" insumos reservados" /></TextBlock>
+                                </DockPanel>
+                            </Border>
+                            <Border>
+                                <DockPanel>
+                                    <controls:Icon Data="{StaticResource Icon.Wrench}" Size="16" Foreground="#166534" Margin="0,0,9,0" VerticalAlignment="Center" />
+                                    <TextBlock VerticalAlignment="Center" TextWrapping="Wrap"><Run Text="{Binding ResumenHerramientas, Mode=OneWay}" FontWeight="Bold" /><Run Text=" unidades de herramientas o maquinaria" /></TextBlock>
+                                </DockPanel>
+                            </Border>
+                            <Border Margin="0">
+                                <DockPanel>
+                                    <controls:Icon Data="{StaticResource Icon.CircleCheck}" Size="16" Foreground="#166534" Margin="0,0,9,0" VerticalAlignment="Center" />
+                                    <TextBlock VerticalAlignment="Center" TextWrapping="Wrap"><Run Text="Estado: " /><Run Text="{Binding EstadoReservas, Mode=OneWay}" FontWeight="Bold" /></TextBlock>
+                                </DockPanel>
+                            </Border>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Act.TarjetaDetalle}">
+                    <StackPanel>
+                        <TextBlock Text="Responsables asignados" Style="{StaticResource Act.TituloTarjeta}" Margin="0,0,0,16" />
+                        <ItemsControl ItemsSource="{Binding Asignados}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:FilaAsignado}">
+                                    <Border Margin="0,0,0,9" Padding="10" CornerRadius="9" BorderThickness="1" BorderBrush="#F1F5F9" Background="#F8FAFC">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="16" Background="#DCFCE7" Margin="0,0,10,0">
+                                                <TextBlock Text="{Binding Iniciales}" FontSize="9" FontWeight="ExtraBold" Foreground="#166534" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Costo}" FontSize="10" FontWeight="Bold" Foreground="#475569" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Nombre}" FontSize="10.5" FontWeight="Bold" Foreground="#1E293B" />
+                                                <TextBlock Text="{Binding Detalle}" Margin="0,3,0,0" FontSize="9" Foreground="#94A3B8" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Act.TarjetaDetalle}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,16">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Act.BotonContorno}" Content="Ver evidencias"
+                                    Command="{Binding IrACommand}" CommandParameter="{x:Static vm:PestanaActividad.Evidencias}" />
+                            <TextBlock Text="Evidencias fotográficas" Style="{StaticResource Act.TituloTarjeta}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <UniformGrid Columns="2" Margin="0,0,-10,-10">
+                            <ContentControl Content="{Binding Evidencias[0]}" ContentTemplate="{StaticResource Evidencia}" Focusable="False" />
+                            <ContentControl Content="{Binding Evidencias[1]}" ContentTemplate="{StaticResource Evidencia}" Focusable="False" />
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2">
+                <Border Style="{StaticResource Act.TarjetaDetalle}">
+                    <StackPanel>
+                        <TextBlock Text="Costos desglosados" Style="{StaticResource Act.TituloTarjeta}" Margin="0,0,0,16" />
+                        <ItemsControl ItemsSource="{Binding Costos}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:FilaCosto}">
+                                    <Border x:Name="Fila" Margin="0,0,0,11" BorderBrush="#E2E8F0" BorderThickness="0">
+                                        <DockPanel x:Name="Contenido" TextElement.FontSize="11" TextElement.Foreground="#475569">
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Valor}" FontWeight="Bold" />
+                                            <TextBlock Text="{Binding Rotulo}" />
+                                        </DockPanel>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Total}" Value="True">
+                                            <Setter TargetName="Fila" Property="BorderThickness" Value="0,1,0,0" />
+                                            <Setter TargetName="Fila" Property="Padding" Value="0,12,0,0" />
+                                            <Setter TargetName="Fila" Property="Margin" Value="0" />
+                                            <Setter TargetName="Contenido" Property="TextElement.FontSize" Value="12" />
+                                            <Setter TargetName="Contenido" Property="TextElement.Foreground" Value="#1E293B" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Border Margin="0,13,0,0" Padding="10" CornerRadius="8" Background="#F0FDF4">
+                            <TextBlock Text="{Binding NotaCosto}" FontSize="9.5" LineHeight="14.3" Foreground="#496352" TextWrapping="Wrap" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Act.TarjetaDetalle}">
+                    <StackPanel>
+                        <TextBlock Text="Último cambio de estado" Style="{StaticResource Act.TituloTarjeta}" Margin="0,0,0,16" />
+                        <controls:Insignia Texto="{Binding Estado.Texto}" Fondo="{Binding Estado.Fondo}" Tinta="{Binding Estado.Tinta}" />
+                        <TextBlock Text="{Binding TituloUltimoCambio}" Margin="0,7,0,0" FontSize="11" FontWeight="Bold" Foreground="#1E293B" />
+                        <TextBlock Text="{Binding PieUltimoCambio}" Margin="0,7,0,0" FontSize="9.5" Foreground="#94A3B8" />
+                        <TextBlock Text="{Binding Motivo}" Margin="0,7,0,0" FontSize="9.5" LineHeight="13.8" Foreground="#94A3B8" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <!-- ═══ Insumos ═══ -->
+        <StackPanel Visibility="{Binding EnInsumos, Converter={StaticResource BoolToVisibility}}">
+            <Border Style="{StaticResource Act.TarjetaDetalle}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,16">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Act.BotonVerde}" VerticalAlignment="Top" Margin="12,0,0,0" Command="{Binding AgregarReservaInsumoCommand}" AutomationProperties.Name="Agregar reserva de insumo"
+                                Visibility="{Binding PuedeEditar, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:Icon Data="{StaticResource Icon.Plus}" Size="14" Foreground="White" />
+                                <TextBlock Text="Agregar reserva" Margin="6,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <StackPanel>
+                            <TextBlock Text="Insumos reservados" Style="{StaticResource Act.TituloTarjeta}" />
+                            <TextBlock Text="Historial de las cantidades separadas del inventario al programar la actividad." Style="{StaticResource Act.AyudaTarjeta}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border CornerRadius="9" BorderThickness="1" BorderBrush="#E2E8F0" ClipToBounds="True">
+                        <ScrollViewer Style="{StaticResource Desplazamiento.Horizontal}">
+                            <DataGrid Style="{StaticResource Tabla}" MinWidth="620" HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding Insumos}"
+                                      AutomationProperties.Name="Insumos reservados" ColumnHeaderStyle="{StaticResource Act.EncabezadoDetalle}" CellStyle="{StaticResource Act.CeldaDetalle}">
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Header="INSUMO" Width="1.3*" MinWidth="150">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate DataType="{x:Type vm:FilaInsumoActividad}">
+                                                <TextBlock Text="{Binding Nombre}" FontWeight="Bold" Foreground="#1E293B" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="CANTIDAD RESERVADA" Binding="{Binding ReservadoTexto}" Width="*" MinWidth="120" />
+                                    <DataGridTextColumn Header="ALMACÉN" Binding="{Binding Almacen}" Width="*" MinWidth="110" />
+                                    <DataGridTextColumn Header="DISPONIBLE DESPUÉS DE RESERVAR" Binding="{Binding DisponibleTexto}" Width="1.3*" MinWidth="200" />
+                                    <DataGridTemplateColumn Header="ESTADO" Width="*" MinWidth="100">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <controls:Insignia DataContext="{Binding DataContext.EstadoReservaInsumo, RelativeSource={RelativeSource AncestorType=views:DetalleActividadView}}"
+                                                                   Texto="{Binding Texto}" Fondo="{Binding Fondo}" Tinta="{Binding Tinta}" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </ScrollViewer>
+                    </Border>
+                    <Button Style="{StaticResource Act.BotonVerde}" Content="Guardar reservas" HorizontalAlignment="Right" Margin="0,14,0,0" Command="{Binding GuardarReservasCommand}"
+                            Visibility="{Binding MostrarGuardarReservas, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Act.TarjetaDetalle}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,16">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Act.BotonVerde}" VerticalAlignment="Top" Margin="12,0,0,0" Command="{Binding AgregarUsoRealCommand}" AutomationProperties.Name="Agregar uso real"
+                                Visibility="{Binding PuedeEditar, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:Icon Data="{StaticResource Icon.Plus}" Size="14" Foreground="White" />
+                                <TextBlock Text="Agregar uso real" Margin="6,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <StackPanel>
+                            <TextBlock Text="2. Registrar uso real" Style="{StaticResource Act.TituloTarjeta}" />
+                            <TextBlock Text="Registra lo consumido realmente para calcular el costo de insumos de la actividad." Style="{StaticResource Act.AyudaTarjeta}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border CornerRadius="9" BorderThickness="1" BorderBrush="#E2E8F0" ClipToBounds="True">
+                        <StackPanel>
+                            <ScrollViewer Style="{StaticResource Desplazamiento.Horizontal}">
+                                <DataGrid Style="{StaticResource Tabla}" MinWidth="620" HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding Insumos}"
+                                          AutomationProperties.Name="Uso real de insumos" ColumnHeaderStyle="{StaticResource Act.EncabezadoDetalle}" CellStyle="{StaticResource Act.CeldaDetalle}">
+                                    <DataGrid.Columns>
+                                        <DataGridTemplateColumn Header="INSUMO" Width="*">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate DataType="{x:Type vm:FilaInsumoActividad}">
+                                                    <TextBlock Text="{Binding Nombre}" FontWeight="Bold" Foreground="#1E293B" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="RESERVADO" Binding="{Binding ReservadoTexto}" Width="Auto" />
+                                        <DataGridTemplateColumn Header="USO REAL" Width="Auto">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate DataType="{x:Type vm:FilaInsumoActividad}">
+                                                    <TextBox Style="{StaticResource Act.CampoTabla}" Text="{Binding Usado, UpdateSourceTrigger=PropertyChanged}"
+                                                             IsEnabled="{Binding DataContext.PuedeEditar, RelativeSource={RelativeSource AncestorType=views:DetalleActividadView}}"
+                                                             AutomationProperties.Name="{Binding Nombre, StringFormat='Uso real de {0}'}" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="UNIDAD" Binding="{Binding Unidad}" Width="Auto" />
+                                        <DataGridTemplateColumn Header="COSTO UNITARIO" Width="Auto">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate DataType="{x:Type vm:FilaInsumoActividad}">
+                                                    <TextBox Style="{StaticResource Act.CampoTabla}" Text="{Binding CostoUnitario, UpdateSourceTrigger=PropertyChanged}"
+                                                             IsEnabled="{Binding DataContext.PuedeEditar, RelativeSource={RelativeSource AncestorType=views:DetalleActividadView}}"
+                                                             AutomationProperties.Name="{Binding Nombre, StringFormat='Costo unitario de {0}'}" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTemplateColumn Header="COSTO TOTAL" Width="Auto">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate DataType="{x:Type vm:FilaInsumoActividad}">
+                                                    <TextBlock Text="{Binding CostoTotalTexto}" FontWeight="Bold" Foreground="#1E293B" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </ScrollViewer>
+                            <Border Padding="12" Background="#F8FAFC" BorderThickness="0,1,0,0" BorderBrush="#F1F5F9">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <TextBlock Text="Total acumulado de insumos" FontSize="10.5" FontWeight="Bold" Foreground="#475569" Margin="0,0,24,0" />
+                                    <TextBlock Text="{Binding TotalInsumos}" FontSize="11" FontWeight="ExtraBold" Foreground="#15803D" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                    <Button Style="{StaticResource Act.BotonVerde}" Content="Guardar uso real" HorizontalAlignment="Right" Margin="0,14,0,0" Command="{Binding GuardarUsoCommand}"
+                            Visibility="{Binding MostrarGuardarUso, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- ═══ Herramientas y servicios ═══ -->
+        <StackPanel Visibility="{Binding EnHerramientas, Converter={StaticResource BoolToVisibility}}">
+            <Border Style="{StaticResource Act.TarjetaDetalle}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,16">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Act.BotonVerde}" VerticalAlignment="Top" Margin="12,0,0,0" Command="{Binding AgregarReservaHerramientaCommand}" AutomationProperties.Name="Agregar reserva de herramienta"
+                                Visibility="{Binding PuedeEditar, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:Icon Data="{StaticResource Icon.Plus}" Size="14" Foreground="White" />
+                                <TextBlock Text="Agregar reserva" Margin="6,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <StackPanel>
+                            <TextBlock Text="Herramientas y maquinaria asignadas" Style="{StaticResource Act.TituloTarjeta}" />
+                            <TextBlock Text="Historial de las unidades ocupadas y sus horas estimadas para esta actividad." Style="{StaticResource Act.AyudaTarjeta}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border CornerRadius="9" BorderThickness="1" BorderBrush="#E2E8F0" ClipToBounds="True">
+                        <ScrollViewer Style="{StaticResource Desplazamiento.Horizontal}">
+                            <DataGrid Style="{StaticResource Tabla}" MinWidth="620" HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding Herramientas}"
+                                      AutomationProperties.Name="Herramientas asignadas" ColumnHeaderStyle="{StaticResource Act.EncabezadoDetalle}" CellStyle="{StaticResource Act.CeldaDetalle}">
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Header="HERRAMIENTA O MAQUINARIA" Width="*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate DataType="{x:Type vm:FilaHerramientaActividad}">
+                                                <TextBlock Text="{Binding Nombre}" FontWeight="Bold" Foreground="#1E293B" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="TIPO" Binding="{Binding Tipo}" Width="Auto" />
+                                    <DataGridTextColumn Header="UNIDADES" Binding="{Binding Unidades}" Width="Auto" />
+                                    <DataGridTextColumn Header="HORAS ESTIMADAS" Binding="{Binding Horas}" Width="Auto" />
+                                    <DataGridTextColumn Header="ALMACÉN" Binding="{Binding Almacen}" Width="Auto" />
+                                    <DataGridTemplateColumn Header="ESTADO" Width="Auto">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate DataType="{x:Type vm:FilaHerramientaActividad}">
+                                                <controls:Insignia Texto="{Binding Estado.Texto}" Fondo="{Binding Estado.Fondo}" Tinta="{Binding Estado.Tinta}" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </ScrollViewer>
+                    </Border>
+                    <Button Style="{StaticResource Act.BotonVerde}" Content="Guardar reservas" HorizontalAlignment="Right" Margin="0,14,0,0" Command="{Binding GuardarHerramientasCommand}"
+                            Visibility="{Binding HerramientasEditadas, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Act.TarjetaDetalle}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,16">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Act.BotonVerde}" VerticalAlignment="Top" Margin="12,0,0,0" Command="{Binding AgregarServicioCommand}" AutomationProperties.Name="Agregar servicio"
+                                Visibility="{Binding PuedeEditar, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:Icon Data="{StaticResource Icon.Plus}" Size="14" Foreground="White" />
+                                <TextBlock Text="Agregar servicio" Margin="6,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <StackPanel>
+                            <TextBlock Text="Servicios y maquinaria contratada" Style="{StaticResource Act.TituloTarjeta}" />
+                            <TextBlock Text="Servicios externos vinculados con el costo de la actividad." Style="{StaticResource Act.AyudaTarjeta}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border CornerRadius="9" BorderThickness="1" BorderBrush="#E2E8F0" ClipToBounds="True">
+                        <ScrollViewer Style="{StaticResource Desplazamiento.Horizontal}">
+                            <DataGrid Style="{StaticResource Tabla}" MinWidth="620" HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding Servicios}"
+                                      AutomationProperties.Name="Servicios contratados" ColumnHeaderStyle="{StaticResource Act.EncabezadoDetalle}" CellStyle="{StaticResource Act.CeldaDetalle}">
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Header="SERVICIO" Width="*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate DataType="{x:Type vm:FilaServicio}">
+                                                <TextBlock Text="{Binding Nombre}" FontWeight="Bold" Foreground="#1E293B" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="PROVEEDOR" Binding="{Binding Proveedor}" Width="Auto" />
+                                    <DataGridTextColumn Header="HORAS" Binding="{Binding Horas}" Width="Auto" />
+                                    <DataGridTextColumn Header="PRECIO POR HORA" Binding="{Binding Precio}" Width="Auto" />
+                                    <DataGridTextColumn Header="COSTO" Binding="{Binding Costo}" Width="Auto" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </ScrollViewer>
+                    </Border>
+                    <Button Style="{StaticResource Act.BotonVerde}" Content="Guardar servicios" HorizontalAlignment="Right" Margin="0,14,0,0" Command="{Binding GuardarServiciosCommand}"
+                            Visibility="{Binding ServiciosEditados, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- ═══ Evidencias ═══ -->
+        <Border Style="{StaticResource Act.TarjetaDetalle}"
+                Visibility="{Binding EnEvidencias, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel>
+                <TextBlock Text="Evidencias de la actividad" Style="{StaticResource Act.TituloTarjeta}" />
+                <TextBlock Text="Galería de registros fotográficos del antes y después." Style="{StaticResource Act.AyudaTarjeta}" Margin="0,4,0,16" />
+                <ItemsControl ItemsSource="{Binding Evidencias}" ItemTemplate="{StaticResource Evidencia}" Margin="0,0,-10,-10">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="3" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <Button Style="{StaticResource Boton.Punteado}" MinHeight="92" Margin="0,14,0,0" HorizontalAlignment="Stretch" Command="{Binding CargarFotografiasCommand}"
+                        Visibility="{Binding PuedeEditar, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Cargar fotografías">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:Icon Data="{StaticResource Icon.Camera}" Size="18" Foreground="#94A3B8" Margin="0,0,8,0" />
+                        <TextBlock FontSize="10.5" Foreground="#94A3B8" VerticalAlignment="Center"><Run Text="Cargar fotografías" FontWeight="Bold" Foreground="#15733E" /><Run Text=" del antes o después" /></TextBlock>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <!-- ═══ Historial ═══ -->
+        <Border Style="{StaticResource Act.TarjetaDetalle}"
+                Visibility="{Binding EnHistorial, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel>
+                <TextBlock Text="Historial de la actividad" Style="{StaticResource Act.TituloTarjeta}" />
+                <TextBlock Text="Trazabilidad de estados y modificaciones realizadas por los usuarios." Style="{StaticResource Act.AyudaTarjeta}" Margin="0,4,0,16" />
+                <ItemsControl ItemsSource="{Binding Historial}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:EntradaHistorial}">
+                            <Grid Margin="0,0,0,22">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="18" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Ellipse Width="11" Height="11" Margin="0,2,0,0" VerticalAlignment="Top" HorizontalAlignment="Left" Fill="#15733E" Stroke="#DCFCE7" StrokeThickness="3" />
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="{Binding Titulo}" FontSize="11" FontWeight="Bold" Foreground="#1E293B" />
+                                    <TextBlock Text="{Binding Detalle}" Margin="0,4" FontSize="10.5" Foreground="#475569" TextWrapping="Wrap" />
+                                    <TextBlock Margin="0,0,0,4" FontSize="10.5" Foreground="#475569" TextWrapping="Wrap"><Run Text="Motivo:" FontWeight="Bold" /><Run Text=" " /><Run Text="{Binding Motivo, Mode=OneWay}" /></TextBlock>
+                                    <TextBlock Text="{Binding Pie}" FontSize="9.5" Foreground="#94A3B8" />
+                                </StackPanel>
+                                <Border Grid.Column="3" VerticalAlignment="Top" Padding="8,4" CornerRadius="999" Background="#DCFCE7"
+                                        Visibility="{Binding Actual, Converter={StaticResource BoolToVisibility}}">
+                                    <TextBlock Text="Último cambio" FontSize="9" FontWeight="Bold" Foreground="#166534" />
+                                </Border>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

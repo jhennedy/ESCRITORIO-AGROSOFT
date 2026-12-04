@@ -1,0 +1,223 @@
+<!--
+  Registrar transacción (RegistrarTransaccion.tsx): dos columnas 1.55fr / .75fr. A la izquierda "Datos de la transacción"
+  (tipo Ingreso / Egreso de 48 px, rejilla 2 columnas) y "Relacionar con (opcional)"; a la derecha "Se registran solas".
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Finance.Views.RegistrarTransaccionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:finance="clr-namespace:Agrosoft.Core.Finance;assembly=Agrosoft.Core"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Finance.ViewModels"
+             xmlns:views="clr-namespace:Agrosoft.Desktop.Modules.Finance.Views"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:RegistrarTransaccionViewModel}"
+             d:DesignWidth="1200">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Agrosoft;component/Modules/Finance/Views/FinanzasEstilos.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <!-- typeButton / selectedIncomeType / selectedExpenseType -->
+            <Style x:Key="TipoBoton" TargetType="RadioButton">
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="Foreground" Value="#64748B" />
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Border x:Name="Bd" Height="48" CornerRadius="9" BorderThickness="1" BorderBrush="#E2E8F0" Background="White">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <MultiTrigger>
+                                    <MultiTrigger.Conditions>
+                                        <Condition Property="IsChecked" Value="True" />
+                                        <Condition Property="Tag" Value="Ingreso" />
+                                    </MultiTrigger.Conditions>
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#16A34A" />
+                                    <Setter TargetName="Bd" Property="Background" Value="#F0FDF4" />
+                                    <Setter Property="Foreground" Value="#15803D" />
+                                </MultiTrigger>
+                                <MultiTrigger>
+                                    <MultiTrigger.Conditions>
+                                        <Condition Property="IsChecked" Value="True" />
+                                        <Condition Property="Tag" Value="Egreso" />
+                                    </MultiTrigger.Conditions>
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#EFCACA" />
+                                    <Setter TargetName="Bd" Property="Background" Value="#FEE7E7" />
+                                    <Setter Property="Foreground" Value="#B92F2F" />
+                                </MultiTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="Etiqueta" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,0,0,6" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="Foreground" Value="#475569" />
+            </Style>
+            <Style x:Key="Ayuda" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,5,0,0" />
+                <Setter Property="FontSize" Value="9.5" />
+                <Setter Property="Foreground" Value="#94A3B8" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+            <Style x:Key="Error" TargetType="TextBlock" BasedOn="{StaticResource Ayuda}">
+                <Setter Property="Foreground" Value="#DC2626" />
+                <Setter Property="Visibility" Value="{Binding Text, RelativeSource={RelativeSource Self}, Converter={StaticResource NullOrEmptyToVisibility}}" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel MaxWidth="1440" Margin="0,0,0,24">
+        <views:PestanasFinanzas />
+        <StackPanel Margin="0,0,0,20">
+            <TextBlock Text="Registrar transacción" Style="{StaticResource Fin.Titulo}" />
+            <TextBlock Text="Agrega ingresos o egresos que no vienen de una venta, una compra o una actividad." Style="{StaticResource Fin.Subtitulo}" />
+        </StackPanel>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.55*" />
+                <ColumnDefinition Width="15" />
+                <ColumnDefinition Width="0.75*" MinWidth="290" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel>
+                <!-- Datos de la transacción -->
+                <Border Style="{StaticResource Fin.Tarjeta}" Padding="19" Margin="0,0,0,15">
+                    <StackPanel>
+                        <TextBlock Text="Datos de la transacción" Style="{StaticResource Fin.Seccion}" />
+                        <TextBlock Text="Tipo *" Style="{StaticResource Etiqueta}" Margin="0,15,0,6" />
+                        <UniformGrid Columns="2" Margin="0,0,-10,0">
+                            <RadioButton Style="{StaticResource TipoBoton}" Tag="Ingreso" Content="Ingreso" Margin="0,0,10,0"
+                                         IsChecked="{Binding Tipo, Converter={StaticResource EnumBool}, ConverterParameter={x:Static finance:TipoTransaccion.Ingreso}}" />
+                            <RadioButton Style="{StaticResource TipoBoton}" Tag="Egreso" Content="Egreso" Margin="0,0,10,0"
+                                         IsChecked="{Binding Tipo, Converter={StaticResource EnumBool}, ConverterParameter={x:Static finance:TipoTransaccion.Egreso}}" />
+                        </UniformGrid>
+                        <Grid Margin="0,13,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="13" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="13" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="13" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Categoría *" Style="{StaticResource Etiqueta}" />
+                                <ComboBox Style="{StaticResource Fin.Selector}" ItemsSource="{Binding Categorias}" SelectedItem="{Binding Categoria}" AutomationProperties.Name="Categoría" />
+                                <TextBlock Text="Valores por confirmar con el cliente." Style="{StaticResource Ayuda}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Monto *" Style="{StaticResource Etiqueta}" />
+                                <TextBox Style="{StaticResource Fin.Campo}" controls:FieldAssist.Placeholder="Ej.: 45.000"
+                                         Text="{Binding Monto, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Monto" />
+                                <TextBlock Text="En pesos colombianos." Style="{StaticResource Ayuda}" />
+                                <TextBlock Text="{Binding ErrorMonto}" Style="{StaticResource Error}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="2">
+                                <TextBlock Text="Fecha *" Style="{StaticResource Etiqueta}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="80" />
+                                    </Grid.ColumnDefinitions>
+                                    <DatePicker Style="{StaticResource Form.Fecha}" Height="40" FontSize="12" SelectedDate="{Binding Fecha}" AutomationProperties.Name="Fecha" />
+                                    <TextBox Grid.Column="2" Style="{StaticResource Fin.Campo}" controls:FieldAssist.Placeholder="HH:mm"
+                                             Text="{Binding Hora, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Hora" />
+                                </Grid>
+                                <TextBlock Text="{Binding ErrorFecha}" Style="{StaticResource Error}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.Column="2">
+                                <TextBlock Text="Registrado por" Style="{StaticResource Etiqueta}" />
+                                <TextBox Style="{StaticResource Fin.Campo}" IsReadOnly="True" Background="#F1F5F9" Foreground="#64748B" Text="{Binding RegistradoPor, Mode=OneWay}"
+                                         AutomationProperties.Name="Registrado por" />
+                                <TextBlock Text="Lo asigna el sistema." Style="{StaticResource Ayuda}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="4" Grid.ColumnSpan="3">
+                                <TextBlock Text="Descripción (opcional)" Style="{StaticResource Etiqueta}" />
+                                <TextBox Style="{StaticResource Fin.Campo}" controls:FieldAssist.Placeholder="Ej.: Mantenimiento de la guadaña"
+                                         Text="{Binding Descripcion, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Descripción" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Relacionar con -->
+                <Border Style="{StaticResource Fin.Tarjeta}" Padding="19">
+                    <StackPanel>
+                        <TextBlock Text="Relacionar con (opcional)" Style="{StaticResource Fin.Seccion}" />
+                        <TextBlock Text="Sirve para que el egreso o el ingreso se sume al cultivo o al registro correcto." Margin="0,5,0,15" FontSize="10.5" Foreground="#64748B" TextWrapping="Wrap" />
+                        <UniformGrid Columns="3" Margin="0,0,-12,0">
+                            <StackPanel Margin="0,0,12,0">
+                                <TextBlock Text="Actividad" Style="{StaticResource Etiqueta}" />
+                                <ComboBox Style="{StaticResource Fin.Selector}" ItemsSource="{Binding Actividades}" SelectedItem="{Binding Actividad}" AutomationProperties.Name="Actividad" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,12,0">
+                                <TextBlock Text="Insumo" Style="{StaticResource Etiqueta}" />
+                                <ComboBox Style="{StaticResource Fin.Selector}" ItemsSource="{Binding Insumos}" SelectedItem="{Binding Insumo}" AutomationProperties.Name="Insumo" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,12,0">
+                                <TextBlock Text="Venta" Style="{StaticResource Etiqueta}" />
+                                <ComboBox Style="{StaticResource Fin.Selector}" ItemsSource="{Binding Ventas}" SelectedItem="{Binding Venta}" AutomationProperties.Name="Venta" />
+                            </StackPanel>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Se registran solas -->
+            <Border Grid.Column="2" Style="{StaticResource Fin.Tarjeta}" Padding="19" VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock Text="Se registran solas" Style="{StaticResource Fin.Seccion}" Margin="0,0,0,16" />
+                    <ItemsControl Focusable="False">
+                        <ItemsControl.Resources>
+                            <Style TargetType="HeaderedContentControl">
+                                <Setter Property="Focusable" Value="False" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="HeaderedContentControl">
+                                            <Border Padding="0,0,0,13" Margin="0,0,0,14" BorderThickness="0,0,0,1" BorderBrush="#F1F5F9">
+                                                <StackPanel>
+                                                    <TextBlock Text="{TemplateBinding Header}" FontSize="11.5" FontWeight="Bold" Foreground="#334155" />
+                                                    <TextBlock Text="{TemplateBinding Content}" Margin="0,4,0,0" FontSize="10.5" LineHeight="15.75" Foreground="#64748B" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ItemsControl.Resources>
+                        <HeaderedContentControl Header="Ingreso por venta" Content="Al guardar una venta, por su total." />
+                        <HeaderedContentControl Header="Egreso por compra de insumos" Content="Al registrar una entrada de inventario, por su costo total." />
+                        <HeaderedContentControl Header="Egreso por actividad" Content="Al ejecutar una actividad, por su costo: mano de obra, insumos, servicios y depreciación." />
+                    </ItemsControl>
+                    <Border Style="{StaticResource Fin.Info}" Margin="0,1,0,0">
+                        <DockPanel>
+                            <controls:Icon Data="{StaticResource Icon.Info}" Size="15" Foreground="#3E6677" VerticalAlignment="Top" Margin="0,0,8,0" />
+                            <TextBlock FontSize="10.5" LineHeight="15.75" Foreground="#3E6677" TextWrapping="Wrap" Text="Si anulas una venta, su ingreso se reversa automáticamente." />
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Style="{StaticResource Fin.Secundario}" Content="Cancelar" Margin="0,0,9,0" Command="{Binding CancelarCommand}" />
+            <Button Style="{StaticResource Fin.Primario}" Content="Guardar transacción" Command="{Binding GuardarCommand}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

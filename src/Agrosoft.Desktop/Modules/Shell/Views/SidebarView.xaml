@@ -1,0 +1,253 @@
+<!-- Menú lateral de 256 px en verde #15733e (aside.app-sidebar de Layout.tsx). -->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Shell.Views.SidebarView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Shell.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:SidebarViewModel}"
+             d:DesignWidth="256" d:DesignHeight="820">
+
+    <UserControl.Resources>
+        <!-- Base común de las opciones del menú -->
+        <Style x:Key="Sidebar.Item" TargetType="{x:Type Button}" BasedOn="{StaticResource Button.Base}">
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Padding" Value="11,0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Sidebar.Texto}" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="controls:ButtonAssist.CornerRadius" Value="{StaticResource Radius.Nav}" />
+            <Setter Property="Command" Value="{Binding DataContext.NavegarCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+            <Setter Property="CommandParameter" Value="{Binding}" />
+            <Setter Property="ToolTip" Value="{Binding Etiqueta}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Etiqueta}" />
+            <Setter Property="ToolTipService.InitialShowDelay" Value="900" />
+            <!-- .btn-flat: sin elevación ni brillo al pasar el puntero -->
+            <Setter Property="controls:ButtonAssist.EsPlano" Value="True" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource Brush.Sidebar.Hover}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Grupos (Territorio, Inventario, Finanzas, Usuarios...) -->
+        <Style x:Key="Sidebar.Grupo" TargetType="{x:Type Button}" BasedOn="{StaticResource Sidebar.Item}">
+            <Setter Property="Margin" Value="0,0,0,2" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding EstaActivo}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource Brush.Sidebar.GrupoActivo}" />
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Accesos directos (Wiki EPA, Reportes) -->
+        <Style x:Key="Sidebar.Directo" TargetType="{x:Type Button}" BasedOn="{StaticResource Sidebar.Grupo}">
+            <Setter Property="Foreground" Value="#B3FFFFFF" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding EstaActivo}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource Brush.Sidebar.DirectoActivo}" />
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Dashboard: fondo verde translúcido con borde y punto indicador -->
+        <Style x:Key="Sidebar.Dashboard" TargetType="{x:Type Button}" BasedOn="{StaticResource Sidebar.Item}">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Sidebar.TextoDashboard}" />
+            <Setter Property="ToolTip" Value="{x:Null}" />
+            <Setter Property="controls:ButtonAssist.CornerRadius" Value="8" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding EstaActivo}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource Brush.Sidebar.DashboardActivo}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource Brush.Sidebar.DashboardBorde}" />
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Zona inferior (Configuración, Mi Perfil) -->
+        <Style x:Key="Sidebar.Inferior" TargetType="{x:Type Button}" BasedOn="{StaticResource Sidebar.Item}">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Sidebar.TextoInferior}" />
+            <Setter Property="ToolTip" Value="{x:Null}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding EstaActivo}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource Brush.Sidebar.InferiorActivo}" />
+                    <Setter Property="Foreground" Value="White" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Ícono de grupo: gris translúcido, verde claro y trazo más grueso cuando está activo -->
+        <Style x:Key="Sidebar.IconoGrupo" TargetType="{x:Type controls:Icon}">
+            <Setter Property="Size" Value="20" />
+            <Setter Property="StrokeWidth" Value="1.65" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Sidebar.Icono}" />
+            <Setter Property="Data" Value="{Binding IconoKey, Converter={StaticResource IconKeyToGeometry}}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding EstaActivo}" Value="True">
+                    <Setter Property="StrokeWidth" Value="2" />
+                    <Setter Property="Foreground" Value="{StaticResource Brush.Sidebar.IconoActivo}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Barra de desplazamiento clara sobre fondo verde -->
+        <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource {x:Type ScrollBar}}">
+            <Setter Property="Foreground" Value="#1FFFFFFF" />
+            <Setter Property="Width" Value="5" />
+            <Setter Property="MinWidth" Value="5" />
+        </Style>
+
+        <DataTemplate x:Key="Plantilla.Grupo">
+            <Button Style="{StaticResource Sidebar.Grupo}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <controls:Icon Style="{StaticResource Sidebar.IconoGrupo}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Etiqueta}" Margin="10,0" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" />
+                    <controls:Icon Grid.Column="2" Data="{StaticResource Icon.ChevronRight}" Size="13" StrokeWidth="1.7"
+                                   Foreground="{StaticResource Brush.Sidebar.Chevron}" />
+                </Grid>
+            </Button>
+        </DataTemplate>
+
+        <DataTemplate x:Key="Plantilla.Directo">
+            <Button Style="{StaticResource Sidebar.Directo}">
+                <StackPanel Orientation="Horizontal">
+                    <controls:Icon Style="{StaticResource Sidebar.IconoGrupo}" />
+                    <TextBlock Text="{Binding Etiqueta}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+        </DataTemplate>
+
+        <DataTemplate x:Key="Plantilla.Inferior">
+            <Button Style="{StaticResource Sidebar.Inferior}">
+                <StackPanel Orientation="Horizontal">
+                    <controls:Icon Data="{Binding IconoKey, Converter={StaticResource IconKeyToGeometry}}"
+                                   Size="19" StrokeWidth="1.7"
+                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    <TextBlock Text="{Binding Etiqueta}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <!-- Capa de sombra separada para no desenfocar el texto -->
+        <Border Background="{StaticResource Brush.Sidebar}" Effect="{StaticResource Shadow.Sidebar}" />
+
+        <DockPanel Background="{StaticResource Brush.Sidebar}">
+
+            <!-- Logotipo -->
+            <Border DockPanel.Dock="Top" Height="86" Padding="18,0,14,0"
+                    BorderThickness="0,0,0,1" BorderBrush="{StaticResource Brush.Sidebar.Divisor}">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Grid Width="42" Height="42">
+                        <Ellipse Fill="White" Effect="{StaticResource Shadow.Logo}" />
+                        <Image Source="/Agrosoft;component/Assets/Images/sena-logo.png" Stretch="Uniform"
+                               RenderOptions.BitmapScalingMode="HighQuality">
+                            <Image.Clip>
+                                <EllipseGeometry Center="21,21" RadiusX="21" RadiusY="21" />
+                            </Image.Clip>
+                        </Image>
+                    </Grid>
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="AGROSOFT" FontFamily="{StaticResource Font.Display}" FontWeight="ExtraBold"
+                                   FontSize="17" Foreground="White" />
+                        <TextBlock controls:Tipografia.Texto="SISTEMA AGRÍCOLA" controls:Tipografia.Espaciado="0.12" Margin="0,1,0,0" FontSize="9.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource Brush.Sidebar.Subtitulo}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Zona inferior -->
+            <Border DockPanel.Dock="Bottom" Padding="10,7,10,9"
+                    BorderThickness="0,1,0,0" BorderBrush="{StaticResource Brush.Sidebar.Divisor}"
+                    Background="{StaticResource Brush.Sidebar.ZonaInferior}">
+                <StackPanel>
+                    <ItemsControl ItemsSource="{Binding Inferiores}" ItemTemplate="{StaticResource Plantilla.Inferior}" Focusable="False" />
+                    <Button Command="{Binding SolicitarCierreSesionCommand}" AutomationProperties.Name="Salir">
+                        <Button.Style>
+                            <Style TargetType="{x:Type Button}" BasedOn="{StaticResource Button.Base}">
+                                <Setter Property="Height" Value="38" />
+                                <Setter Property="Padding" Value="11,0" />
+                                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                                <Setter Property="FontSize" Value="12" />
+                                <Setter Property="Foreground" Value="{StaticResource Brush.Sidebar.Salir}" />
+                                <Setter Property="controls:ButtonAssist.CornerRadius" Value="{StaticResource Radius.Nav}" />
+                                <Setter Property="controls:ButtonAssist.EsPlano" Value="True" />
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Foreground" Value="{StaticResource Brush.Sidebar.SalirHover}" />
+                                        <Setter Property="Background" Value="{StaticResource Brush.Sidebar.Hover}" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Data="{StaticResource Icon.LogOut}" Size="19" StrokeWidth="1.7"
+                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                            <TextBlock Text="Salir" Margin="10,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <!-- Navegación -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                          Padding="10,10,10,12" Focusable="False">
+                <StackPanel>
+                    <Button DataContext="{Binding Dashboard}" Style="{StaticResource Sidebar.Dashboard}"
+                            AutomationProperties.Name="Dashboard">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:Icon Data="{StaticResource Icon.LayoutDashboard}" Size="20"
+                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                                <controls:Icon.Style>
+                                    <Style TargetType="{x:Type controls:Icon}">
+                                        <Setter Property="StrokeWidth" Value="1.7" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding EstaActivo}" Value="True">
+                                                <Setter Property="StrokeWidth" Value="2.1" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </controls:Icon.Style>
+                            </controls:Icon>
+                            <TextBlock Grid.Column="1" Text="Dashboard" Margin="11,0" VerticalAlignment="Center" />
+                            <Grid Grid.Column="2" Width="12" Height="12"
+                                  Visibility="{Binding EstaActivo, Converter={StaticResource BoolToVisibility}}">
+                                <Ellipse Fill="#1F4ADE80" />
+                                <Ellipse Width="6" Height="6" Fill="{StaticResource Brush.Sidebar.Punto}" />
+                            </Grid>
+                        </Grid>
+                    </Button>
+
+                    <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding Grupos}"
+                                  ItemTemplate="{StaticResource Plantilla.Grupo}" Focusable="False" />
+                    <ItemsControl ItemsSource="{Binding Directos}"
+                                  ItemTemplate="{StaticResource Plantilla.Directo}" Focusable="False" />
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</UserControl>

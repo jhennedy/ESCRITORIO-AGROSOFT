@@ -1,0 +1,257 @@
+<!--
+  Estilos y plantillas de Ventas (constantes de Ventas.tsx y SalesInvoice.tsx): h1 Outfit 700 28, tarjetas radio 12,
+  controles de 40 px, KPI, tablas (th 11 px) y el encabezado de la organización con su logo.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+                    xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Sales.ViewModels">
+
+    <Style x:Key="Ven.Titulo" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="Foreground" Value="#0F172A" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="Ven.Subtitulo" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,7,0,0" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="LineHeight" Value="19.5" />
+        <Setter Property="Foreground" Value="#64748B" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <!-- .sales-page-description { max-width: 720px } -->
+        <Setter Property="MaxWidth" Value="720" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style x:Key="Ven.Seccion" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Foreground" Value="#0F172A" />
+    </Style>
+    <Style x:Key="Ven.Tarjeta" TargetType="Border">
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="#E2E8F0" />
+        <Setter Property="Background" Value="White" />
+    </Style>
+    <Style x:Key="Ven.Seccionada" TargetType="Border" BasedOn="{StaticResource Ven.Tarjeta}">
+        <Setter Property="Padding" Value="18" />
+        <Setter Property="Margin" Value="0,0,0,15" />
+    </Style>
+    <Style x:Key="Ven.Kpi" TargetType="Border" BasedOn="{StaticResource Ven.Tarjeta}">
+        <Setter Property="Padding" Value="16,14" />
+        <Setter Property="Margin" Value="0,0,11,0" />
+    </Style>
+    <Style x:Key="Ven.KpiRotulo" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Foreground" Value="#94A3B8" />
+    </Style>
+    <Style x:Key="Ven.KpiValor" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,5,0,0" />
+        <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="Foreground" Value="#0F172A" />
+    </Style>
+    <Style x:Key="Ven.Etiqueta" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,0,0,5" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="#475569" />
+    </Style>
+    <Style x:Key="Ven.EtiquetaRequerida" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <TextBlock Margin="0,0,0,5" FontSize="12" FontWeight="Bold" Foreground="#475569">
+                        <Run Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}" /><Run Text=" *" Foreground="#DC2626" />
+                    </TextBlock>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Ven.Campo" TargetType="TextBox" BasedOn="{StaticResource Form.Campo}">
+        <Setter Property="Height" Value="40" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Background" Value="White" />
+    </Style>
+    <Style x:Key="Ven.Bloqueado" TargetType="TextBox" BasedOn="{StaticResource Ven.Campo}">
+        <Setter Property="IsReadOnly" Value="True" />
+        <Setter Property="Background" Value="#F1F5F9" />
+        <Setter Property="Foreground" Value="#64748B" />
+    </Style>
+    <Style x:Key="Ven.Selector" TargetType="ComboBox" BasedOn="{StaticResource Form.Selector}">
+        <Setter Property="Height" Value="40" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Background" Value="White" />
+    </Style>
+    <Style x:Key="Ven.Ayuda" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,4,0,0" />
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="Foreground" Value="#64748B" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Visibility" Value="{Binding Text, RelativeSource={RelativeSource Self}, Converter={StaticResource NullOrEmptyToVisibility}}" />
+    </Style>
+    <Style x:Key="Ven.Error" TargetType="TextBlock" BasedOn="{StaticResource Ven.Ayuda}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="#DC2626" />
+    </Style>
+    <Style x:Key="Ven.Primario" TargetType="Button" BasedOn="{StaticResource Boton.Primario}">
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="Padding" Value="15,0" />
+        <Setter Property="FontSize" Value="12" />
+        <Style.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.5" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="Ven.Secundario" TargetType="Button" BasedOn="{StaticResource Boton.Secundario}">
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style x:Key="Ven.Encabezado" TargetType="DataGridColumnHeader" BasedOn="{StaticResource Tabla.Encabezado}">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Padding" Value="12,11" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style x:Key="Ven.Celda" TargetType="DataGridCell" BasedOn="{StaticResource Tabla.Celda}">
+        <Setter Property="Padding" Value="12,11" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Foreground" Value="#475569" />
+    </Style>
+    <Style x:Key="Ven.Info" TargetType="Border">
+        <Setter Property="Margin" Value="0,15,0,0" />
+        <Setter Property="Padding" Value="12" />
+        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="#BAE6FD" />
+        <Setter Property="Background" Value="#E0F2FE" />
+        <Setter Property="TextElement.Foreground" Value="#075985" />
+        <Setter Property="TextElement.FontSize" Value="11" />
+    </Style>
+
+    <!-- OrganizationHeader: logo SENA y datos del Tecnoparque. Tag="Compacto" reduce el logo a 42 px. -->
+    <Style x:Key="Ven.Organizacion" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <DockPanel>
+                        <Image x:Name="Logo" DockPanel.Dock="Left" Width="54" Height="54" Margin="0,0,13,0" VerticalAlignment="Top"
+                               Source="/Agrosoft;component/Assets/Images/sena-logo.png" />
+                        <StackPanel>
+                            <TextBlock Text="Tecnoparque Agroecológico Yamboró - SENA" FontFamily="{StaticResource Font.Display}" FontWeight="Bold" FontSize="17"
+                                       Foreground="#0F172A" TextWrapping="Wrap" />
+                            <StackPanel Margin="0,5,0,0" TextElement.FontSize="11" TextElement.Foreground="#64748B">
+                                <TextBlock Text="NIT 899.999.034-1" />
+                                <TextBlock Text="Km 7 vía Pitalito - Vereda Yamboró / Vereda Aguadas, Pitalito, Huila" TextWrapping="Wrap" />
+                                <TextBlock Text="Sede administrativa: Cra. 8 # 7-53, Pitalito, Huila" TextWrapping="Wrap" />
+                                <TextBlock Text="Tel. (608) 836 5960" />
+                            </StackPanel>
+                        </StackPanel>
+                    </DockPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Tag" Value="Compacto">
+                            <Setter TargetName="Logo" Property="Width" Value="42" />
+                            <Setter TargetName="Logo" Property="Height" Value="42" />
+                            <Setter TargetName="Logo" Property="Margin" Value="0,0,9,0" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- InvoiceDocument: factura completa (ancho máximo 900, relleno 38) -->
+    <DataTemplate x:Key="Ven.Factura" DataType="{x:Type vm:DatosFactura}">
+        <Border MaxWidth="900" Padding="38" CornerRadius="12" BorderThickness="1" BorderBrush="#E2E8F0" Background="White">
+            <StackPanel>
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Margin="24,0,0,0">
+                        <TextBlock Text="FACTURA DE VENTA" FontFamily="{StaticResource Font.Display}" FontWeight="Bold" FontSize="22" Foreground="#0F172A" TextAlignment="Right" />
+                        <TextBlock Text="{Binding Numero}" FontWeight="Bold" Foreground="#15733E" TextAlignment="Right" />
+                    </StackPanel>
+                    <ContentControl Style="{StaticResource Ven.Organizacion}" />
+                </DockPanel>
+                <Border Margin="0,24" Padding="16" CornerRadius="9" Background="#F8FAFC" TextElement.FontSize="11" TextElement.Foreground="#475569">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="20" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="20" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Cliente" FontWeight="Bold" LineHeight="18.7" />
+                            <TextBlock Text="{Binding ClienteNombre}" LineHeight="18.7" />
+                            <TextBlock Text="{Binding ClienteIdentificacion}" LineHeight="18.7" />
+                            <TextBlock Text="{Binding ClienteDireccion}" LineHeight="18.7" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding ClienteCorreo}" LineHeight="18.7" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Emisión" FontWeight="Bold" LineHeight="18.7" />
+                            <TextBlock Text="{Binding Emision}" LineHeight="18.7" />
+                            <TextBlock Text="Vencimiento" FontWeight="Bold" LineHeight="18.7" />
+                            <TextBlock Text="{Binding Vencimiento}" LineHeight="18.7" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Text="Vendedor" FontWeight="Bold" LineHeight="18.7" />
+                            <TextBlock Text="{Binding Venta.Vendedor}" LineHeight="18.7" />
+                            <TextBlock Text="Estado" FontWeight="Bold" LineHeight="18.7" />
+                            <TextBlock Text="{Binding Estado}" LineHeight="18.7" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <ScrollViewer Style="{StaticResource Desplazamiento.Horizontal}">
+                    <DataGrid Style="{StaticResource Tabla}" MinWidth="620" HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding Lineas}"
+                              AutomationProperties.Name="Productos de la factura" ColumnHeaderStyle="{StaticResource Ven.Encabezado}" CellStyle="{StaticResource Ven.Celda}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="PRODUCTO" Binding="{Binding Producto}" Width="*" />
+                            <DataGridTemplateColumn Width="Auto">
+                                <DataGridTemplateColumn.Header><TextBlock Text="CANTIDAD" HorizontalAlignment="Right" /></DataGridTemplateColumn.Header>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type vm:FilaLineaVenta}"><TextBlock Text="{Binding Cantidad}" HorizontalAlignment="Right" /></DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="Auto">
+                                <DataGridTemplateColumn.Header><TextBlock Text="PRECIO/KG" HorizontalAlignment="Right" /></DataGridTemplateColumn.Header>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type vm:FilaLineaVenta}"><TextBlock Text="{Binding Precio}" HorizontalAlignment="Right" /></DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="Auto">
+                                <DataGridTemplateColumn.Header><TextBlock Text="TOTAL" HorizontalAlignment="Right" /></DataGridTemplateColumn.Header>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type vm:FilaLineaVenta}"><TextBlock Text="{Binding Total}" FontWeight="Bold" HorizontalAlignment="Right" /></DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </ScrollViewer>
+                <Border Width="380" HorizontalAlignment="Right" Margin="0,18,0,0" Padding="15" CornerRadius="10" BorderThickness="1" BorderBrush="#E2E8F0" Background="#F8FAFC">
+                    <DockPanel TextElement.FontFamily="{StaticResource Font.Display}" TextElement.FontSize="17" TextElement.FontWeight="ExtraBold" TextElement.Foreground="#15733E">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Total}" />
+                        <TextBlock Text="Total" />
+                    </DockPanel>
+                </Border>
+                <StackPanel Orientation="Horizontal" Margin="0,25">
+                    <Image Width="90" Height="90" Source="{Binding UrlPublica, Converter={StaticResource Qr}}" RenderOptions.BitmapScalingMode="NearestNeighbor"
+                           ToolTip="{Binding Numero, StringFormat='Abrir factura pública {0}'}" />
+                    <TextBlock Margin="15,0,0,0" VerticalAlignment="Center" FontSize="11" LineHeight="16.5" Foreground="#64748B"
+                               Text="Escanea el código QR para ver esta factura&#x0a;y descargarla en PDF." />
+                </StackPanel>
+                <Border Padding="0,16,0,0" BorderThickness="0,1,0,0" BorderBrush="#E2E8F0">
+                    <TextBlock Text="Pagos únicamente por consignación o transferencia a la cuenta [BANCO · NÚMERO DE CUENTA]." FontSize="12" FontWeight="Bold"
+                               Foreground="#0F172A" TextWrapping="Wrap" />
+                </Border>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+</ResourceDictionary>

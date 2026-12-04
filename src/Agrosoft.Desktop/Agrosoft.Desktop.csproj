@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Agrosoft.Desktop</RootNamespace>
+    <AssemblyName>Agrosoft</AssemblyName>
+    <ApplicationIcon>Assets\agrosoft.ico</ApplicationIcon>
+    <AssemblyTitle>Agrosoft - Sistema Agrícola</AssemblyTitle>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="$(MicrosoftExtensionsVersion)" />
+    <PackageReference Include="QRCoder" Version="1.6.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Agrosoft.Core\Agrosoft.Core.csproj" />
+    <ProjectReference Include="..\Agrosoft.Infrastructure\Agrosoft.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <!-- Recursos visuales tomados del prototipo de Figma Make. -->
+  <ItemGroup>
+    <Resource Include="Assets\Fonts\*.ttf" />
+    <Resource Include="Assets\Images\*.png" />
+    <Resource Include="Assets\agrosoft.ico" />
+  </ItemGroup>
+
+  <!-- Configuración centralizada: se copia junto al ejecutable. -->
+  <ItemGroup>
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="appsettings.Development.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Agrosoft.Desktop.Tests" />
+  </ItemGroup>
+
+</Project>

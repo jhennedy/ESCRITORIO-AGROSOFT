@@ -1,0 +1,674 @@
+<!-- Pantallas de acceso (Login.tsx): iniciar sesión, crear cuenta, verificar correo, recuperar contraseña, enlace enviado, nueva contraseña y contraseña actualizada. -->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Auth.Views.LoginView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Auth.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:LoginViewModel}"
+             d:DesignWidth="1366" d:DesignHeight="820"
+             FocusManager.FocusedElement="{Binding ElementName=CorreoTextBox}">
+
+    <Grid Background="{StaticResource Brush.PageBackground}">
+        <Grid.ColumnDefinitions>
+            <!-- En "Crear cuenta" el panel izquierdo se reduce al 31,4 % del ancho (31.4vw del prototipo). -->
+            <ColumnDefinition>
+                <ColumnDefinition.Style>
+                    <Style TargetType="ColumnDefinition">
+                        <Setter Property="Width" Value="480" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding EsRegistro}" Value="True">
+                                <Setter Property="Width" Value="0.314*" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ColumnDefinition.Style>
+            </ColumnDefinition>
+            <ColumnDefinition>
+                <ColumnDefinition.Style>
+                    <Style TargetType="ColumnDefinition">
+                        <Setter Property="Width" Value="*" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding EsRegistro}" Value="True">
+                                <Setter Property="Width" Value="0.686*" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ColumnDefinition.Style>
+            </ColumnDefinition>
+        </Grid.ColumnDefinitions>
+
+        <!-- ═══ PANEL IZQUIERDO ═══ -->
+        <!-- En ventanas bajas el panel se desplaza en lugar de cortar el pie institucional. -->
+        <Border Background="{StaticResource Brush.Login.Panel}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <ScrollViewer.Resources>
+                    <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource {x:Type ScrollBar}}">
+                        <Setter Property="Foreground" Value="#33FFFFFF" />
+                    </Style>
+                </ScrollViewer.Resources>
+                <Border Padding="48,48,48,40" MinHeight="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Logotipo: hoja + AGROSOFT + ave -->
+                        <StackPanel Margin="0,0,0,48" HorizontalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Image Source="/Agrosoft;component/Assets/Images/agrosoft-hoja-blanco.png"
+                                       Width="88" Height="88" Margin="0,0,-18,0"
+                                       RenderOptions.BitmapScalingMode="HighQuality" />
+                                <TextBlock Text="AGROSOFT" VerticalAlignment="Center"
+                                           FontFamily="{StaticResource Font.Display}" FontWeight="ExtraBold"
+                                           FontSize="36" Foreground="White" />
+                                <Image Source="/Agrosoft;component/Assets/Images/agrosoft-ave-blanco.png"
+                                       Width="110" Height="110" Margin="-22,0,0,0"
+                                       RenderOptions.BitmapScalingMode="HighQuality">
+                                    <Image.RenderTransform>
+                                        <TranslateTransform Y="-48" />
+                                    </Image.RenderTransform>
+                                </Image>
+                            </StackPanel>
+                            <TextBlock controls:Tipografia.Texto="SISTEMA AGRÍCOLA" controls:Tipografia.Espaciado="0.1" HorizontalAlignment="Center" Margin="0,6,0,0"
+                                       FontSize="11" FontWeight="Medium"
+                                       Foreground="{StaticResource Brush.Login.Subtitulo}" />
+                        </StackPanel>
+
+                        <!-- Mensaje principal -->
+                        <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock Text="Tecnología inteligente para una agricultura más eficiente."
+                                       TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,12"
+                                       FontFamily="{StaticResource Font.Display}" FontWeight="Bold"
+                                       FontSize="20" LineHeight="26" Foreground="White" />
+                            <TextBlock MaxWidth="320" TextAlignment="Center" TextWrapping="Wrap"
+                                       FontSize="13" LineHeight="21.5"
+                                       Foreground="{StaticResource Brush.Login.Parrafo}"
+                                       Text="Gestiona cada etapa de tu producción desde una sola plataforma. Monitorea tus cultivos con IoT, controla tus recursos y convierte tus datos en decisiones que impulsen mejores resultados." />
+                        </StackPanel>
+
+                        <!-- Pie institucional -->
+                        <Border Grid.Row="2" Margin="0,48,0,0" Padding="0,20,0,0"
+                                BorderThickness="0,1,0,0" BorderBrush="{StaticResource Brush.Login.Divisor}">
+                            <StackPanel HorizontalAlignment="Center">
+                                <TextBlock Text="Centro de Gestión y Desarrollo Surcolombiano" HorizontalAlignment="Center"
+                                           FontSize="12" FontWeight="Medium" Foreground="{StaticResource Brush.Login.Institucion}" />
+                                <TextBlock Text="© 2026" HorizontalAlignment="Center" Margin="0,4,0,0"
+                                           FontSize="11" Foreground="{StaticResource Brush.Login.Copyright}" />
+                                <Grid Width="48" Height="48" Margin="0,16,0,0">
+                                    <Ellipse Fill="White" />
+                                    <Image Source="/Agrosoft;component/Assets/Images/sena-logo.png" Stretch="Uniform"
+                                           RenderOptions.BitmapScalingMode="HighQuality">
+                                        <Image.Clip>
+                                            <EllipseGeometry Center="24,24" RadiusX="24" RadiusY="24" />
+                                        </Image.Clip>
+                                    </Image>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+            </ScrollViewer>
+        </Border>
+
+        <!-- ═══ PANEL DERECHO: FORMULARIO ═══ -->
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ScrollViewer.Style>
+                <Style TargetType="ScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding EsRegistro}" Value="True">
+                            <Setter Property="Background" Value="#ECFDF5" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ScrollViewer.Style>
+            <Grid MinHeight="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
+                <StackPanel MaxWidth="440" Margin="60,40" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                            Visibility="{Binding EsLogin, Converter={StaticResource BoolToVisibility}}">
+
+                    <TextBlock Text="Iniciar sesión" Margin="0,0,0,6"
+                               FontFamily="{StaticResource Font.Display}" FontWeight="ExtraBold"
+                               FontSize="26" Foreground="{StaticResource Brush.TextStrong}" />
+                    <TextBlock Text="Accede a tu cuenta de AGROSOFT" Margin="0,0,0,32"
+                               FontSize="14" Foreground="{StaticResource Brush.TextMuted}" />
+
+                    <!-- Tras verificar el correo de una cuenta nueva -->
+                    <Border Margin="0,0,0,18" Padding="14,12" CornerRadius="8" BorderThickness="1" Background="#F0FDF4" BorderBrush="#BBF7D0"
+                            Visibility="{Binding CorreoVerificado, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding TextoCorreoVerificado}" FontSize="12" FontWeight="Bold" Foreground="#15803D" TextWrapping="Wrap" />
+                    </Border>
+
+                    <!-- Aviso de autenticación simulada (solo desarrollo) -->
+                    <Border Margin="0,0,0,18" Padding="12,10" CornerRadius="8" BorderThickness="1"
+                            Background="{StaticResource Brush.WarnBg}" BorderBrush="{StaticResource Brush.WarnBorde}"
+                            Visibility="{Binding EsAutenticacionSimulada, Converter={StaticResource BoolToVisibility}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <controls:Icon Data="{StaticResource Icon.TriangleAlert}" Size="14"
+                                           Foreground="{StaticResource Brush.WarnTexto}" VerticalAlignment="Top" Margin="0,1,8,0" />
+                            <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="12" LineHeight="17"
+                                       Foreground="{StaticResource Brush.WarnTexto}">
+                                <Run FontWeight="Bold" Text="Modo desarrollo:" />
+                                <Run Text="autenticación simulada con usuarios de prueba. No es un mecanismo seguro y no debe usarse en producción." />
+                            </TextBlock>
+                        </Grid>
+                    </Border>
+
+                    <!-- Correo -->
+                    <TextBlock Text="Correo electrónico" Style="{StaticResource Text.Label}" />
+                    <TextBox x:Name="CorreoTextBox" Margin="0,0,0,14"
+                             Style="{StaticResource Input.TextBox}"
+                             controls:FieldAssist.Icon="{StaticResource Icon.Mail}"
+                             controls:FieldAssist.Placeholder="correo@agrosoft.co"
+                             Text="{Binding Correo, UpdateSourceTrigger=PropertyChanged}"
+                             AutomationProperties.Name="Correo electrónico" />
+
+                    <!-- Contraseña -->
+                    <TextBlock Text="Contraseña" Style="{StaticResource Text.Label}" />
+                    <Grid Margin="0,0,0,14">
+                        <PasswordBox Style="{StaticResource Input.PasswordBox}" Padding="34,0,42,0"
+                                     controls:FieldAssist.Icon="{StaticResource Icon.Lock}"
+                                     controls:FieldAssist.Placeholder="••••••••"
+                                     controls:PasswordBoxAssist.Password="{Binding Contrasena, Mode=TwoWay}"
+                                     AutomationProperties.Name="Contraseña"
+                                     Visibility="{Binding MostrarContrasena, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                        <TextBox Style="{StaticResource Input.TextBox}" Padding="34,0,42,0"
+                                 controls:FieldAssist.Icon="{StaticResource Icon.Lock}"
+                                 controls:FieldAssist.Placeholder="••••••••"
+                                 Text="{Binding Contrasena, UpdateSourceTrigger=PropertyChanged}"
+                                 AutomationProperties.Name="Contraseña visible"
+                                 Visibility="{Binding MostrarContrasena, Converter={StaticResource BoolToVisibility}}" />
+                        <Button Style="{StaticResource Button.Flat}" HorizontalAlignment="Right" Margin="0,0,4,0"
+                                Width="32" Height="32" IsTabStop="False" controls:ButtonAssist.EsPlano="True"
+                                Command="{Binding AlternarMostrarContrasenaCommand}"
+                                ToolTip="Mostrar u ocultar la contraseña">
+                            <Grid>
+                                <controls:Icon Data="{StaticResource Icon.Eye}" Size="16"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                               Visibility="{Binding MostrarContrasena, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                                <controls:Icon Data="{StaticResource Icon.EyeOff}" Size="16"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                               Visibility="{Binding MostrarContrasena, Converter={StaticResource BoolToVisibility}}" />
+                            </Grid>
+                        </Button>
+                    </Grid>
+
+                    <!-- Recordarme / ¿Olvidaste tu contraseña? -->
+                    <DockPanel Margin="0,0,0,20" LastChildFill="False">
+                        <CheckBox Style="{StaticResource Input.CheckBox}" Content="Recordarme"
+                                  IsChecked="{Binding Recordarme}" DockPanel.Dock="Left" />
+                        <Button Style="{StaticResource Button.Link}" Content="¿Olvidaste tu contraseña?"
+                                DockPanel.Dock="Right"
+                                Command="{Binding IrARecuperarCommand}" />
+                    </DockPanel>
+
+                    <!-- Mensaje de error -->
+                    <Border Margin="0,0,0,14" Padding="12,10" CornerRadius="8" BorderThickness="1"
+                            Background="{StaticResource Brush.DangerBg}" BorderBrush="{StaticResource Brush.DangerBorde}"
+                            Visibility="{Binding MensajeError, Converter={StaticResource NullOrEmptyToVisibility}}"
+                            AutomationProperties.LiveSetting="Assertive">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <!-- El prototipo usa el carácter ✕ (ErrorMsg de Login.tsx) -->
+                            <TextBlock Text="✕" FontSize="13" LineHeight="18" Margin="0,0,8,0" VerticalAlignment="Top"
+                                       Foreground="{StaticResource Brush.Danger}" />
+                            <TextBlock Grid.Column="1" Text="{Binding MensajeError}" TextWrapping="Wrap"
+                                       FontSize="13" LineHeight="18" Foreground="{StaticResource Brush.Danger}" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Mensaje informativo (funciones de próximas fases) -->
+                    <Border Margin="0,0,0,14" Padding="12,10" CornerRadius="8" BorderThickness="1"
+                            Background="{StaticResource Brush.InfoBg}" BorderBrush="{StaticResource Brush.InfoBorde}"
+                            Visibility="{Binding MensajeInformativo, Converter={StaticResource NullOrEmptyToVisibility}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <controls:Icon Data="{StaticResource Icon.Info}" Size="15"
+                                           Foreground="{StaticResource Brush.Info}" VerticalAlignment="Top" Margin="0,1,8,0" />
+                            <TextBlock Grid.Column="1" Text="{Binding MensajeInformativo}" TextWrapping="Wrap"
+                                       FontSize="13" LineHeight="18" Foreground="{StaticResource Brush.Info}" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Botón principal (Enter lo activa) -->
+                    <Button Style="{StaticResource Button.Primary}" IsDefault="{Binding EsLogin}"
+                            Command="{Binding IniciarSesionCommand}"
+                            AutomationProperties.Name="Iniciar sesión">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal"
+                                        Visibility="{Binding EstaCargando, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                                <TextBlock Text="Iniciar sesión" VerticalAlignment="Center" />
+                                <controls:Icon Data="{StaticResource Icon.ChevronRight}" Size="16" Foreground="White" Margin="8,0,0,0" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal"
+                                        Visibility="{Binding EstaCargando, Converter={StaticResource BoolToVisibility}}">
+                                <controls:Icon Data="{StaticResource Icon.Spinner}" Size="16" StrokeWidth="2.5"
+                                               Foreground="White" Margin="0,0,8,0" RenderTransformOrigin="0.5,0.5">
+                                    <controls:Icon.RenderTransform>
+                                        <RotateTransform />
+                                    </controls:Icon.RenderTransform>
+                                    <controls:Icon.Triggers>
+                                        <EventTrigger RoutedEvent="Loaded">
+                                            <BeginStoryboard>
+                                                <Storyboard RepeatBehavior="Forever">
+                                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                                     From="0" To="360" Duration="0:0:0.8" />
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </EventTrigger>
+                                    </controls:Icon.Triggers>
+                                </controls:Icon>
+                                <TextBlock Text="Iniciando..." VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+
+                    <!-- Separador "o" -->
+                    <Grid Margin="0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Rectangle Height="1" Fill="{StaticResource Brush.Border}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="o" Margin="12,0" FontSize="12" Foreground="{StaticResource Brush.Text3}" />
+                        <Rectangle Grid.Column="2" Height="1" Fill="{StaticResource Brush.Border}" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <TextBlock Text="¿No tienes cuenta? " FontSize="13" Foreground="{StaticResource Brush.TextMuted}" VerticalAlignment="Center" />
+                        <Button Style="{StaticResource Button.Link}" Content="Regístrate aquí" FontWeight="Bold"
+                                Command="{Binding IrARegistroCommand}" />
+                    </StackPanel>
+
+                    <TextBlock Text="© 2026 AGROSOFT · Sistema de Gestión Agrícola" Margin="0,28,0,0"
+                               HorizontalAlignment="Center" FontSize="11" Foreground="{StaticResource Brush.TextFaint}" />
+                </StackPanel>
+
+                <!-- ═══ CREAR CUENTA (tarjeta blanca de hasta 1180 px sobre #ECFDF5) ═══ -->
+                <Border MaxWidth="1180" Margin="60" Padding="88,60,88,70" VerticalAlignment="Top" CornerRadius="20" BorderThickness="1"
+                        BorderBrush="{StaticResource Brush.Border}" Background="White"
+                        Visibility="{Binding EsRegistro, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <Button Style="{StaticResource Button.Link}" HorizontalAlignment="Left" Margin="0,0,0,28" Foreground="{StaticResource Brush.TextMuted}" FontWeight="Medium"
+                                Command="{Binding VolverALoginCommand}" AutomationProperties.Name="Volver al inicio de sesión">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:Icon Data="{StaticResource Icon.ArrowLeft}" Size="14" Foreground="{StaticResource Brush.TextMuted}" Margin="0,0,6,0" />
+                                <TextBlock Text="Volver al inicio de sesión" />
+                            </StackPanel>
+                        </Button>
+                        <DockPanel Margin="0,0,0,28">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="32,0,0,0" VerticalAlignment="Center">
+                                <Button Width="58" Height="58" Cursor="Hand" Command="{Binding ElegirFotoCommand}" AutomationProperties.Name="Subir foto de perfil">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Grid>
+                                                <Ellipse x:Name="Borde" Stroke="#10B981" StrokeThickness="1.5" StrokeDashArray="3 2" Fill="White" />
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Borde" Property="Stroke" Value="#15803D" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                    <Grid>
+                                        <StackPanel Visibility="{Binding TieneFoto, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                                            <controls:Icon Data="{StaticResource Icon.ImagePlus}" Size="16" Foreground="#10B981" HorizontalAlignment="Center" />
+                                            <TextBlock Text="Foto" Margin="0,4,0,0" FontSize="9" Foreground="#64748B" HorizontalAlignment="Center" />
+                                        </StackPanel>
+                                        <Ellipse Width="55" Height="55" Visibility="{Binding TieneFoto, Converter={StaticResource BoolToVisibility}}">
+                                            <Ellipse.Fill>
+                                                <ImageBrush ImageSource="{Binding RegFoto, TargetNullValue={x:Null}}" Stretch="UniformToFill" />
+                                            </Ellipse.Fill>
+                                        </Ellipse>
+                                    </Grid>
+                                </Button>
+                                <Grid Width="112" Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Sube una foto de perfil opcional" FontSize="12" LineHeight="17.4" Foreground="#94A3B8" TextWrapping="Wrap"
+                                               Visibility="{Binding TieneFoto, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                                    <Button Style="{StaticResource Button.Link}" FontSize="12" FontWeight="Normal" Foreground="#64748B"
+                                            HorizontalAlignment="Left" Command="{Binding QuitarFotoCommand}" AutomationProperties.Name="Cambiar o eliminar foto"
+                                            Visibility="{Binding TieneFoto, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Text="Cambiar o eliminar foto" TextWrapping="Wrap" />
+                                    </Button>
+                                </Grid>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="Crear cuenta" Margin="0,0,0,6" FontFamily="{StaticResource Font.Display}" FontWeight="ExtraBold" FontSize="26" Foreground="{StaticResource Brush.TextStrong}" />
+                                <TextBlock Text="Completa el formulario para solicitar acceso" FontSize="14" Foreground="{StaticResource Brush.TextMuted}" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Margin="0,0,0,14">
+                                <TextBlock Text="Nombre" Style="{StaticResource Text.Label}" />
+                                <TextBox Style="{StaticResource Input.TextBox}" controls:FieldAssist.Icon="{StaticResource Icon.User}" controls:FieldAssist.Placeholder="Tu nombre"
+                                         Text="{Binding RegNombre, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Nombre" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Margin="0,0,0,14">
+                                <TextBlock Text="Apellido" Style="{StaticResource Text.Label}" />
+                                <TextBox Style="{StaticResource Input.TextBox}" controls:FieldAssist.Icon="{StaticResource Icon.User}" controls:FieldAssist.Placeholder="Tu apellido"
+                                         Text="{Binding RegApellido, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Apellido" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Margin="0,0,0,14">
+                                <TextBlock Text="Identificación" Style="{StaticResource Text.Label}" />
+                                <TextBox Style="{StaticResource Input.TextBox}" controls:FieldAssist.Icon="{StaticResource Icon.Shield}" controls:FieldAssist.Placeholder="Número de cédula o documento"
+                                         Text="{Binding RegIdentificacion, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Identificación" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,14">
+                                <TextBlock Text="Teléfono" Style="{StaticResource Text.Label}" />
+                                <TextBox Style="{StaticResource Input.TextBox}" controls:FieldAssist.Icon="{StaticResource Icon.Phone}" controls:FieldAssist.Placeholder="300 000 0000"
+                                         Text="{Binding RegTelefono, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Teléfono" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.ColumnSpan="3" Margin="0,0,0,14">
+                                <TextBlock Text="Correo electrónico" Style="{StaticResource Text.Label}" />
+                                <TextBox Style="{StaticResource Input.TextBox}" controls:FieldAssist.Icon="{StaticResource Icon.Mail}" controls:FieldAssist.Placeholder="correo@ejemplo.com"
+                                         Text="{Binding RegCorreo, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Correo de registro" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="3" Grid.ColumnSpan="3" Margin="0,0,0,14">
+                                <TextBlock Text="Rol solicitado" Style="{StaticResource Text.Label}" />
+                                <ComboBox Style="{StaticResource Form.Selector}" Height="42" FontSize="14" ItemsSource="{Binding RolesSolicitables}" DisplayMemberPath="Value" SelectedValuePath="Key"
+                                          SelectedValue="{Binding RegRol}" AutomationProperties.Name="Rol solicitado" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="4" Margin="0,0,0,14">
+                                <TextBlock Text="Programa de formación" Style="{StaticResource Text.Label}" />
+                                <Grid>
+                                    <ComboBox Style="{StaticResource Form.Selector}" Height="42" FontSize="14" ItemsSource="{Binding Programas}" SelectedItem="{Binding RegPrograma}"
+                                              AutomationProperties.Name="Programa de formación" />
+                                    <TextBlock Text="Seleccionar programa" Margin="13,0,0,0" VerticalAlignment="Center" FontSize="14" Foreground="#94A3B8" IsHitTestVisible="False"
+                                               Visibility="{Binding SinPrograma, Converter={StaticResource BoolToVisibility}}" />
+                                </Grid>
+                            </StackPanel>
+                            <StackPanel Grid.Row="4" Grid.Column="2" Margin="0,0,0,14">
+                                <TextBlock Text="ID de ficha" Style="{StaticResource Text.Label}" />
+                                <TextBox Style="{StaticResource Input.TextBox}" controls:FieldAssist.Icon="{StaticResource Icon.Hash}" controls:FieldAssist.Placeholder="Número de ficha SENA"
+                                         Text="{Binding RegFicha, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="ID de ficha" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="5" Margin="0,0,0,14">
+                                <TextBlock Text="Contraseña" Style="{StaticResource Text.Label}" />
+                                <Grid>
+                                    <PasswordBox Style="{StaticResource Input.PasswordBox}" Padding="34,0,42,0" controls:FieldAssist.Icon="{StaticResource Icon.Lock}"
+                                                 controls:FieldAssist.Placeholder="Mín. 8 caracteres, 1 mayúscula, 1 número" controls:PasswordBoxAssist.Password="{Binding RegContrasena, Mode=TwoWay}"
+                                                 AutomationProperties.Name="Contraseña de registro"
+                                                 Visibility="{Binding RegMostrarContrasena, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                                    <TextBox Style="{StaticResource Input.TextBox}" Padding="34,0,42,0" controls:FieldAssist.Icon="{StaticResource Icon.Lock}"
+                                             Text="{Binding RegContrasena, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Contraseña de registro visible"
+                                             Visibility="{Binding RegMostrarContrasena, Converter={StaticResource BoolToVisibility}}" />
+                                    <Button Style="{StaticResource Button.Flat}" HorizontalAlignment="Right" Margin="0,0,4,0" Width="32" Height="32" IsTabStop="False"
+                                            controls:ButtonAssist.EsPlano="True" Command="{Binding AlternarRegMostrarCommand}" ToolTip="Mostrar u ocultar la contraseña">
+                                        <controls:Icon Data="{StaticResource Icon.Eye}" Size="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                    </Button>
+                                </Grid>
+                            </StackPanel>
+                            <StackPanel Grid.Row="5" Grid.Column="2" Margin="0,0,0,14">
+                                <TextBlock Text="Confirmar contraseña" Style="{StaticResource Text.Label}" />
+                                <PasswordBox Style="{StaticResource Input.PasswordBox}" controls:FieldAssist.Icon="{StaticResource Icon.Lock}" controls:FieldAssist.Placeholder="Repite la contraseña"
+                                             controls:PasswordBoxAssist.Password="{Binding RegConfirmacion, Mode=TwoWay}" AutomationProperties.Name="Confirmar contraseña de registro" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Margin="0,0,0,14" Padding="12,10" CornerRadius="8" BorderThickness="1" Background="{StaticResource Brush.DangerBg}" BorderBrush="{StaticResource Brush.DangerBorde}"
+                                Visibility="{Binding RegError, Converter={StaticResource NullOrEmptyToVisibility}}">
+                            <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="{StaticResource Brush.Danger}"><Run Text="✕  " /><Run Text="{Binding RegError, Mode=OneWay}" /></TextBlock>
+                        </Border>
+                        <Border Margin="0,0,0,16" Padding="12,10" CornerRadius="8" BorderThickness="1" Background="#F0FDF4" BorderBrush="#BBF7D0">
+                            <DockPanel>
+                                <controls:Icon DockPanel.Dock="Left" Data="{StaticResource Icon.CircleCheck}" Size="14" Foreground="#15803D" Margin="0,1,8,0" VerticalAlignment="Top" />
+                                <TextBlock Text="Tu solicitud será revisada por un administrador antes de activar el acceso." FontSize="12" Foreground="#15803D" TextWrapping="Wrap" />
+                            </DockPanel>
+                        </Border>
+                        <Button Style="{StaticResource Button.Primary}" Background="#15733E" Command="{Binding CrearCuentaCommand}" AutomationProperties.Name="Crear cuenta">
+                            <Grid>
+                                <TextBlock Text="Crear cuenta" Visibility="{Binding EstaCargando, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                                <TextBlock Text="Procesando..." Visibility="{Binding EstaCargando, Converter={StaticResource BoolToVisibility}}" />
+                            </Grid>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <!-- ═══ VERIFICAR CORREO (columna de 440 px) ═══ -->
+                <StackPanel x:Name="PanelVerificar" MaxWidth="440" Margin="60,40" VerticalAlignment="Center"
+                            Visibility="{Binding EsVerificar, Converter={StaticResource BoolToVisibility}}">
+                    <Button Style="{StaticResource Button.Link}" HorizontalAlignment="Left" Margin="0,0,0,28" Foreground="{StaticResource Brush.TextMuted}" FontWeight="Medium"
+                            Command="{Binding VolverARegistroCommand}" AutomationProperties.Name="Volver a crear cuenta">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Data="{StaticResource Icon.ArrowLeft}" Size="14" Foreground="{StaticResource Brush.TextMuted}" Margin="0,0,6,0" />
+                            <TextBlock Text="Volver a crear cuenta" />
+                        </StackPanel>
+                    </Button>
+                    <Border Width="64" Height="64" CornerRadius="32" Background="#DCFCE7" Margin="0,4,0,20">
+                        <controls:Icon Data="{StaticResource Icon.Mail}" Size="29" Foreground="#16A34A" />
+                    </Border>
+                    <TextBlock Text="Verifica tu correo" Margin="0,0,0,6" HorizontalAlignment="Center" FontFamily="{StaticResource Font.Display}" FontWeight="ExtraBold" FontSize="26" Foreground="{StaticResource Brush.TextStrong}" />
+                    <TextBlock MaxWidth="390" Margin="0,8,0,24" TextAlignment="Center" FontSize="14" LineHeight="23" Foreground="{StaticResource Brush.TextMuted}" TextWrapping="Wrap">
+                        <Run Text="Enviamos un código de 6 caracteres a " /><Run Text="{Binding CorreoEnmascarado, Mode=OneWay}" FontWeight="Bold" Foreground="#334155" /><Run Text=". Es de un solo uso." />
+                    </TextBlock>
+                    <TextBlock Text="Simulación: usa el código 123456. No se envían correos reales." Margin="0,0,0,12" HorizontalAlignment="Center" FontSize="12" Foreground="#64748B"
+                               Visibility="{Binding RegistroSimulado, Converter={StaticResource BoolToVisibility}}" />
+                    <ItemsControl x:Name="CasillasCodigo" ItemsSource="{Binding Codigo}" Margin="0,0,-9,16" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="6" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:CaracterCodigo}">
+                                <TextBox x:Name="Casilla" Height="54" Margin="0,0,9,0" MaxLength="6" Text="{Binding Valor, Mode=OneWay}" Tag="{Binding Indice}"
+                                         HorizontalContentAlignment="Center" VerticalContentAlignment="Center" FontFamily="{StaticResource Font.Display}" FontWeight="ExtraBold" FontSize="20"
+                                         Foreground="#1E293B" BorderBrush="#DBE2E8" BorderThickness="1.5" Background="White"
+                                         AutomationProperties.Name="{Binding Indice, StringFormat='Carácter {0} del código'}"
+                                         TextChanged="AlCambiarCasilla" PreviewKeyDown="AlPulsarTeclaCasilla" GotKeyboardFocus="AlEnfocarCasilla">
+                                    <TextBox.Template>
+                                        <ControlTemplate TargetType="TextBox">
+                                            <Border CornerRadius="10" BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}">
+                                                <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                            </Border>
+                                        </ControlTemplate>
+                                    </TextBox.Template>
+                                </TextBox>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Valor.Length}" Value="1">
+                                        <Setter TargetName="Casilla" Property="BorderBrush" Value="#16A34A" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding TextoVencimiento}" Margin="0,0,0,18" HorizontalAlignment="Center" FontSize="12" FontWeight="SemiBold">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="#64748B" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CodigoVencido}" Value="True">
+                                        <Setter Property="Foreground" Value="#DC2626" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <Border Margin="0,0,0,14" Padding="12,10" CornerRadius="8" BorderThickness="1" Background="{StaticResource Brush.DangerBg}" BorderBrush="{StaticResource Brush.DangerBorde}"
+                            Visibility="{Binding ErrorVerificacion, Converter={StaticResource NullOrEmptyToVisibility}}">
+                        <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="{StaticResource Brush.Danger}"><Run Text="✕  " /><Run Text="{Binding ErrorVerificacion, Mode=OneWay}" /></TextBlock>
+                    </Border>
+                    <Button Style="{StaticResource Button.Primary}" IsDefault="{Binding EsVerificar}" Command="{Binding VerificarCommand}" AutomationProperties.Name="Verificar">
+                        <Grid>
+                            <TextBlock Text="Verificar" Visibility="{Binding EstaCargando, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                            <TextBlock Text="Verificando..." Visibility="{Binding EstaCargando, Converter={StaticResource BoolToVisibility}}" />
+                        </Grid>
+                    </Button>
+                    <TextBlock Text="{Binding AvisoReenvio}" Margin="0,18,0,0" HorizontalAlignment="Center" FontSize="12" Foreground="#15803D" TextWrapping="Wrap" TextAlignment="Center"
+                               Visibility="{Binding AvisoReenvio, Converter={StaticResource NullOrEmptyToVisibility}}" />
+                    <TextBlock Text="{Binding ErrorReenvio}" Margin="0,18,0,0" HorizontalAlignment="Center" FontSize="12" Foreground="#DC2626" TextWrapping="Wrap" TextAlignment="Center"
+                               Visibility="{Binding ErrorReenvio, Converter={StaticResource NullOrEmptyToVisibility}}" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
+                        <TextBlock Text="¿No recibiste el código? " FontSize="12" Foreground="#64748B" VerticalAlignment="Center" />
+                        <Button Style="{StaticResource Button.Link}" Content="Reenviar correo" FontSize="12" FontWeight="Bold" Command="{Binding ReenviarCodigoCommand}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- ═══ RECUPERAR CONTRASEÑA ═══ -->
+                <StackPanel MaxWidth="440" Margin="60,40" VerticalAlignment="Center" Visibility="{Binding EsRecuperar, Converter={StaticResource BoolToVisibility}}">
+                    <Button Style="{StaticResource Button.Link}" HorizontalAlignment="Left" Margin="0,0,0,28" Foreground="{StaticResource Brush.TextMuted}" FontWeight="Medium"
+                            Command="{Binding VolverALoginCommand}" AutomationProperties.Name="Volver">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Data="{StaticResource Icon.ArrowLeft}" Size="14" Foreground="{StaticResource Brush.TextMuted}" Margin="0,0,6,0" />
+                            <TextBlock Text="Volver" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Text="Recuperar contraseña" Margin="0,0,0,6" FontFamily="{StaticResource Font.Display}" FontWeight="ExtraBold" FontSize="26" Foreground="{StaticResource Brush.TextStrong}" />
+                    <TextBlock Text="Ingresa tu correo y recibirás un enlace para recuperar tu cuenta" Margin="0,0,0,28" FontSize="14" Foreground="{StaticResource Brush.TextMuted}" TextWrapping="Wrap" />
+                    <TextBlock Text="Correo electrónico" Style="{StaticResource Text.Label}" />
+                    <TextBox Style="{StaticResource Input.TextBox}" Margin="0,0,0,7" controls:FieldAssist.Icon="{StaticResource Icon.Mail}" controls:FieldAssist.Placeholder="correo@agrosoft.co"
+                             Text="{Binding CorreoRecuperacion, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Correo de recuperación" />
+                    <TextBlock Text="Revisa tu bandeja de entrada y la carpeta de spam." Margin="0,0,0,17" FontSize="11.5" Foreground="#64748B" />
+                    <Border Margin="0,0,0,14" Padding="12,10" CornerRadius="8" BorderThickness="1" Background="{StaticResource Brush.DangerBg}" BorderBrush="{StaticResource Brush.DangerBorde}"
+                            Visibility="{Binding ErrorRecuperacion, Converter={StaticResource NullOrEmptyToVisibility}}">
+                        <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="{StaticResource Brush.Danger}"><Run Text="✕  " /><Run Text="{Binding ErrorRecuperacion, Mode=OneWay}" /></TextBlock>
+                    </Border>
+                    <Button Style="{StaticResource Button.Primary}" Content="Enviar enlace" IsDefault="{Binding EsRecuperar}" Command="{Binding EnviarEnlaceCommand}" />
+                    <TextBlock Text="© 2026 AGROSOFT · Sistema de Gestión Agrícola" Margin="0,28,0,0" HorizontalAlignment="Center" FontSize="11" Foreground="{StaticResource Brush.TextFaint}" />
+                </StackPanel>
+
+                <StackPanel MaxWidth="440" Margin="60,40" VerticalAlignment="Center" Visibility="{Binding EsEnviada, Converter={StaticResource BoolToVisibility}}">
+                    <Border Width="64" Height="64" CornerRadius="32" Background="#DCFCE7" Margin="0,0,0,20">
+                        <controls:Icon Data="{StaticResource Icon.CircleCheck}" Size="32" Foreground="#16A34A" />
+                    </Border>
+                    <TextBlock Text="¡Correo enviado!" Margin="0,0,0,6" HorizontalAlignment="Center" FontFamily="{StaticResource Font.Display}" FontWeight="ExtraBold" FontSize="26" Foreground="{StaticResource Brush.TextStrong}" />
+                    <TextBlock Margin="0,0,0,28" TextAlignment="Center" FontSize="14" Foreground="{StaticResource Brush.TextMuted}" TextWrapping="Wrap">
+                        <Run Text="Enviamos un enlace a " /><Run Text="{Binding CorreoRecuperacion, Mode=OneWay}" FontWeight="Bold" /><Run Text=". Revisa tu bandeja de entrada y la carpeta de spam." />
+                    </TextBlock>
+                    <!-- Solo en la simulación; con la API el correo trae un código para restablecer aquí -->
+                    <Button Style="{StaticResource Button.Link}" Content="Ingresar el código" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,20"
+                            Command="{Binding IngresarCodigoCommand}" Visibility="{Binding RecuperacionSimulada, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                    <StackPanel Visibility="{Binding RecuperacionSimulada, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="Simulación: no se envía un correo ni se cambia tu contraseña real." HorizontalAlignment="Center" FontSize="11.5" Foreground="#64748B" TextWrapping="Wrap" TextAlignment="Center" />
+                        <Button Style="{StaticResource Button.Link}" Content="Abrir enlace de recuperación de prueba" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,10,0,20"
+                                Command="{Binding AbrirEnlaceCommand}" />
+                    </StackPanel>
+                    <Button Style="{StaticResource Button.Primary}" Content="Volver al inicio de sesión" Command="{Binding VolverALoginCommand}" />
+                    <TextBlock Text="© 2026 AGROSOFT · Sistema de Gestión Agrícola" Margin="0,28,0,0" HorizontalAlignment="Center" FontSize="11" Foreground="{StaticResource Brush.TextFaint}" />
+                </StackPanel>
+
+                <StackPanel MaxWidth="440" Margin="60,40" VerticalAlignment="Center" Visibility="{Binding EsNueva, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="Nueva contraseña" Margin="0,0,0,6" FontFamily="{StaticResource Font.Display}" FontWeight="ExtraBold" FontSize="26" Foreground="{StaticResource Brush.TextStrong}" />
+                    <TextBlock Text="Escribe la nueva contraseña de tu cuenta." Margin="0,0,0,28" FontSize="14" Foreground="{StaticResource Brush.TextMuted}" />
+                    <!-- Solo con la API: código de 6 caracteres del correo de recuperación (mismo estilo que «Verifica tu correo») -->
+                    <StackPanel Visibility="{Binding RecuperacionSimulada, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                        <TextBlock Text="Código del correo" Style="{StaticResource Text.Label}" />
+                        <ItemsControl x:Name="CasillasCodigoRecuperacion" ItemsSource="{Binding Codigo}" Margin="0,0,-9,18" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="6" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:CaracterCodigo}">
+                                    <TextBox x:Name="Casilla" Height="54" Margin="0,0,9,0" MaxLength="6" Text="{Binding Valor, Mode=OneWay}" Tag="{Binding Indice}"
+                                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center" FontFamily="{StaticResource Font.Display}" FontWeight="ExtraBold" FontSize="20"
+                                             Foreground="#1E293B" BorderBrush="#DBE2E8" BorderThickness="1.5" Background="White"
+                                             AutomationProperties.Name="{Binding Indice, StringFormat='Carácter {0} del código'}"
+                                             TextChanged="AlCambiarCasilla" PreviewKeyDown="AlPulsarTeclaCasilla" GotKeyboardFocus="AlEnfocarCasilla">
+                                        <TextBox.Template>
+                                            <ControlTemplate TargetType="TextBox">
+                                                <Border CornerRadius="10" BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}">
+                                                    <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                                </Border>
+                                            </ControlTemplate>
+                                        </TextBox.Template>
+                                    </TextBox>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Valor.Length}" Value="1">
+                                            <Setter TargetName="Casilla" Property="BorderBrush" Value="#16A34A" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                    <TextBlock Text="Nueva contraseña" Style="{StaticResource Text.Label}" />
+                    <Grid Margin="0,0,0,14">
+                        <PasswordBox Style="{StaticResource Input.PasswordBox}" Padding="34,0,48,0" controls:FieldAssist.Icon="{StaticResource Icon.Lock}" controls:FieldAssist.Placeholder="Mínimo 8 caracteres"
+                                     controls:PasswordBoxAssist.Password="{Binding NuevaContrasena, Mode=TwoWay}" AutomationProperties.Name="Nueva contraseña"
+                                     Visibility="{Binding MostrarNueva, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                        <TextBox Style="{StaticResource Input.TextBox}" Padding="34,0,48,0" controls:FieldAssist.Icon="{StaticResource Icon.Lock}"
+                                 Text="{Binding NuevaContrasena, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Nueva contraseña visible"
+                                 Visibility="{Binding MostrarNueva, Converter={StaticResource BoolToVisibility}}" />
+                        <Button Style="{StaticResource Button.Flat}" HorizontalAlignment="Right" Margin="0,0,4,0" Width="36" Height="36" controls:ButtonAssist.EsPlano="True"
+                                Command="{Binding AlternarMostrarNuevaCommand}" AutomationProperties.Name="Mostrar nueva contraseña">
+                            <controls:Icon Data="{StaticResource Icon.Eye}" Size="16" Foreground="#64748B" />
+                        </Button>
+                    </Grid>
+                    <TextBlock Text="Confirmar contraseña" Style="{StaticResource Text.Label}" />
+                    <Grid Margin="0,0,0,14">
+                        <PasswordBox Style="{StaticResource Input.PasswordBox}" Padding="34,0,48,0" controls:FieldAssist.Icon="{StaticResource Icon.Lock}" controls:FieldAssist.Placeholder="Repite la contraseña"
+                                     controls:PasswordBoxAssist.Password="{Binding ConfirmacionContrasena, Mode=TwoWay}" AutomationProperties.Name="Confirmar nueva contraseña"
+                                     Visibility="{Binding MostrarConfirmacion, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                        <TextBox Style="{StaticResource Input.TextBox}" Padding="34,0,48,0" controls:FieldAssist.Icon="{StaticResource Icon.Lock}"
+                                 Text="{Binding ConfirmacionContrasena, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Confirmar nueva contraseña visible"
+                                 Visibility="{Binding MostrarConfirmacion, Converter={StaticResource BoolToVisibility}}" />
+                        <Button Style="{StaticResource Button.Flat}" HorizontalAlignment="Right" Margin="0,0,4,0" Width="36" Height="36" controls:ButtonAssist.EsPlano="True"
+                                Command="{Binding AlternarMostrarConfirmacionCommand}" AutomationProperties.Name="Mostrar confirmación">
+                            <controls:Icon Data="{StaticResource Icon.Eye}" Size="16" Foreground="#64748B" />
+                        </Button>
+                    </Grid>
+                    <TextBlock Text="Al menos 8 caracteres, una mayúscula y un número." Margin="0,0,0,18" FontSize="11.5" Foreground="#64748B" />
+                    <Border Margin="0,0,0,14" Padding="12,10" CornerRadius="8" BorderThickness="1" Background="{StaticResource Brush.DangerBg}" BorderBrush="{StaticResource Brush.DangerBorde}"
+                            Visibility="{Binding ErrorNuevaContrasena, Converter={StaticResource NullOrEmptyToVisibility}}">
+                        <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="{StaticResource Brush.Danger}"><Run Text="✕  " /><Run Text="{Binding ErrorNuevaContrasena, Mode=OneWay}" /></TextBlock>
+                    </Border>
+                    <Button Style="{StaticResource Button.Primary}" IsDefault="{Binding EsNueva}" Command="{Binding RestablecerCommand}" AutomationProperties.Name="Restablecer contraseña">
+                        <Grid>
+                            <TextBlock Text="Restablecer contraseña" Visibility="{Binding EstaCargando, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                            <TextBlock Text="Guardando..." Visibility="{Binding EstaCargando, Converter={StaticResource BoolToVisibility}}" />
+                        </Grid>
+                    </Button>
+                    <Button Style="{StaticResource Button.Link}" Content="Volver al inicio de sesión" FontSize="12" Foreground="#64748B" HorizontalAlignment="Center" Margin="0,18,0,0"
+                            Command="{Binding VolverALoginCommand}" />
+                    <TextBlock Text="Simulación: no se cambia tu contraseña real." Margin="0,18,0,0" HorizontalAlignment="Center" FontSize="11.5" Foreground="#64748B"
+                               Visibility="{Binding RecuperacionSimulada, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Text="© 2026 AGROSOFT · Sistema de Gestión Agrícola" Margin="0,28,0,0" HorizontalAlignment="Center" FontSize="11" Foreground="{StaticResource Brush.TextFaint}" />
+                </StackPanel>
+
+                <StackPanel MaxWidth="440" Margin="60,40" VerticalAlignment="Center" Visibility="{Binding EsActualizada, Converter={StaticResource BoolToVisibility}}">
+                    <Border Width="64" Height="64" CornerRadius="32" Background="#DCFCE7" Margin="0,0,0,20">
+                        <controls:Icon Data="{StaticResource Icon.CircleCheck}" Size="32" Foreground="#16A34A" />
+                    </Border>
+                    <TextBlock Text="¡Contraseña actualizada!" Margin="0,0,0,6" HorizontalAlignment="Center" FontFamily="{StaticResource Font.Display}" FontWeight="ExtraBold" FontSize="26" Foreground="{StaticResource Brush.TextStrong}" />
+                    <TextBlock Text="Ya puedes iniciar sesión con tu nueva contraseña." Margin="0,0,0,28" HorizontalAlignment="Center" FontSize="14" Foreground="{StaticResource Brush.TextMuted}" />
+                    <Button Style="{StaticResource Button.Primary}" Content="Ir a iniciar sesión" IsDefault="{Binding EsActualizada}" Command="{Binding VolverALoginCommand}" />
+                    <TextBlock Text="Resultado simulado: tu contraseña real no ha cambiado." Margin="0,18,0,0" HorizontalAlignment="Center" FontSize="11.5" Foreground="#64748B"
+                               Visibility="{Binding RecuperacionSimulada, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Text="© 2026 AGROSOFT · Sistema de Gestión Agrícola" Margin="0,28,0,0" HorizontalAlignment="Center" FontSize="11" Foreground="{StaticResource Brush.TextFaint}" />
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

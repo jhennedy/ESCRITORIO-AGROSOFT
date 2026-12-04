@@ -1,0 +1,93 @@
+<!--
+  Detalle de tarea (viewTarea de Calendario.tsx): 460 px, relleno 28, ícono del estado 22, título Outfit 800 16 #15803d,
+  insignias de prioridad y estado, descripción, 4 datos sobre #f8fafc y botones Cerrar / Editar / Eliminar.
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Territory.Views.DetalleTareaView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Territory.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:DetalleTareaViewModel}">
+    <UserControl.Resources>
+        <Style x:Key="Dato" TargetType="Border">
+            <Setter Property="Background" Value="#F8FAFC" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Margin" Value="0,0,10,10" />
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel Margin="28">
+        <DockPanel Margin="0,0,0,16">
+            <Button DockPanel.Dock="Right" Style="{StaticResource Boton.CerrarModal}" VerticalAlignment="Top" IsCancel="True"
+                    Command="{Binding CerrarCommand}" AutomationProperties.Name="Cerrar">
+                <controls:Icon Data="{StaticResource Icon.X}" Size="14" />
+            </Button>
+            <StackPanel>
+                <controls:Icon Data="{Binding Fila.Icono, Converter={StaticResource IconKeyToGeometry}}" Size="22" HorizontalAlignment="Left"
+                               Foreground="{Binding Fila.Estado.Tinta, Converter={StaticResource HexToBrush}}" />
+                <TextBlock Text="{Binding Tarea.Titulo}" Margin="0,6,10,0" TextWrapping="Wrap"
+                           FontFamily="{StaticResource Font.Display}" FontWeight="ExtraBold" FontSize="16" Foreground="#15803D" />
+            </StackPanel>
+        </DockPanel>
+
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+            <controls:Insignia Texto="{Binding TextoPrioridad}" Fondo="{Binding Fila.Prioridad.Fondo}" Tinta="{Binding Fila.Prioridad.Tinta}"
+                               FontSize="11" Padding="10,3" Margin="0,0,8,0" />
+            <controls:Insignia Texto="{Binding Fila.Estado.Texto}" Fondo="{Binding Fila.Estado.Fondo}" Tinta="{Binding Fila.Estado.Tinta}"
+                               FontSize="11" Padding="10,3" />
+        </StackPanel>
+
+        <TextBlock Text="{Binding Tarea.Descripcion}" Margin="0,0,0,14" TextWrapping="Wrap" FontSize="13" LineHeight="20.8" Foreground="#475569" />
+
+        <UniformGrid Columns="2" Margin="0,0,-10,8">
+            <Border Style="{StaticResource Dato}">
+                <StackPanel>
+                    <TextBlock Text="Unidad" FontSize="10" Foreground="#94A3B8" />
+                    <TextBlock Text="{Binding Tarea.Unidad}" FontSize="13" FontWeight="SemiBold" Foreground="#1E293B" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Dato}">
+                <StackPanel>
+                    <TextBlock Text="Responsable" FontSize="10" Foreground="#94A3B8" />
+                    <TextBlock Text="{Binding Tarea.Responsable}" FontSize="13" FontWeight="SemiBold" Foreground="#1E293B" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Dato}">
+                <StackPanel>
+                    <TextBlock Text="Fecha" FontSize="10" Foreground="#94A3B8" />
+                    <TextBlock Text="{Binding Fecha}" FontSize="13" FontWeight="SemiBold" Foreground="#1E293B" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Dato}">
+                <StackPanel>
+                    <TextBlock Text="Hora" FontSize="10" Foreground="#94A3B8" />
+                    <TextBlock Text="{Binding Hora}" FontSize="13" FontWeight="SemiBold" Foreground="#1E293B" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <DockPanel>
+            <Button DockPanel.Dock="Right" Style="{StaticResource Boton.Secundario}" BorderBrush="#FECACA" Background="#FFF5F5" Foreground="#DC2626"
+                    Padding="16,0" MinHeight="40" Margin="8,0,0,0" Command="{Binding EliminarCommand}" AutomationProperties.Name="Eliminar tarea"
+                    Visibility="{Binding PuedeEliminar, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel Orientation="Horizontal">
+                    <controls:Icon Data="{StaticResource Icon.Trash2}" Size="13" />
+                    <TextBlock Text="Eliminar" Margin="6,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Button DockPanel.Dock="Right" Style="{StaticResource Boton.Secundario}" Padding="16,0" MinHeight="40" Margin="8,0,0,0"
+                    Command="{Binding EditarCommand}" AutomationProperties.Name="Editar tarea"
+                    Visibility="{Binding PuedeEditar, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel Orientation="Horizontal">
+                    <controls:Icon Data="{StaticResource Icon.Pencil}" Size="13" />
+                    <TextBlock Text="Editar" Margin="6,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource Boton.Secundario}" Content="Cerrar" MinHeight="40" Command="{Binding CerrarCommand}" />
+        </DockPanel>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,144 @@
+<!--
+  "Agregar cultivo" (CropFormScreen de DetalleUnidad.tsx): datos del cultivo a la izquierda; a la derecha imagen opcional,
+  costo total de solo lectura ($ 0,00) y aviso azul sobre el historial de ediciones.
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Territory.Views.CultivoFormularioView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Territory.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:CultivoFormularioViewModel}"
+             d:DesignWidth="1000">
+    <UserControl.Resources>
+        <ResourceDictionary Source="/Agrosoft;component/Modules/Territory/Views/TerritorioFormularios.xaml" />
+    </UserControl.Resources>
+
+    <StackPanel>
+        <TextBlock Text="{Binding Titulo}" Style="{StaticResource Terr.TituloPagina}" />
+        <TextBlock Text="{Binding Subtitulo}" Style="{StaticResource Terr.SubtituloPagina}" />
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.05*" />
+                <ColumnDefinition Width="18" />
+                <ColumnDefinition Width="0.95*" MinWidth="320" />
+            </Grid.ColumnDefinitions>
+
+            <ContentControl Style="{StaticResource Tarjeta}" Padding="22" VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock Text="Datos del cultivo" Style="{StaticResource Terr.TituloTarjeta}" />
+                    <controls:CampoFormulario Etiqueta="Nombre del cultivo" EsRequerido="True" Error="{Binding ErrorNombre}" Margin="0,0,0,14">
+                        <TextBox Style="{StaticResource Form.Campo}" Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}"
+                                 AutomationProperties.Name="Nombre del cultivo" />
+                    </controls:CampoFormulario>
+                    <controls:CampoFormulario Etiqueta="Tipo de cultivo" EsRequerido="True" Ayuda="Valores por confirmar con el cliente."
+                                              Margin="0,0,0,14">
+                        <ComboBox Style="{StaticResource Form.Selector}" ItemsSource="{Binding Tipos}" SelectedItem="{Binding Tipo}"
+                                  AutomationProperties.Name="Tipo de cultivo" />
+                    </controls:CampoFormulario>
+                    <controls:CampoFormulario Etiqueta="Lote" EsRequerido="True" Ayuda="{Binding AyudaLote}" Error="{Binding ErrorLote}"
+                                              Margin="0,0,0,14">
+                        <ComboBox Style="{StaticResource Form.Selector}" ItemsSource="{Binding LotesActivos}"
+                                  DisplayMemberPath="Nombre" SelectedValuePath="Id" SelectedValue="{Binding LoteId}"
+                                  IsEnabled="{Binding Bloqueado, Converter={StaticResource InverseBool}}" AutomationProperties.Name="Lote" />
+                    </controls:CampoFormulario>
+                    <controls:CampoFormulario Etiqueta="Sublote (opcional)" Margin="0,0,0,14">
+                        <ComboBox Style="{StaticResource Form.Selector}" ItemsSource="{Binding SublotesDisponibles}"
+                                  DisplayMemberPath="Nombre" SelectedValuePath="Id" SelectedValue="{Binding SubloteId}"
+                                  IsEnabled="{Binding Bloqueado, Converter={StaticResource InverseBool}}" AutomationProperties.Name="Sublote" />
+                    </controls:CampoFormulario>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <controls:CampoFormulario Etiqueta="Fecha de siembra" EsRequerido="True" Error="{Binding ErrorFechaSiembra}"
+                                                  Margin="0,0,0,14">
+                            <DatePicker Style="{StaticResource Form.Fecha}" SelectedDate="{Binding FechaSiembra}" AutomationProperties.Name="Fecha de siembra" />
+                        </controls:CampoFormulario>
+                        <controls:CampoFormulario Grid.Column="2" Etiqueta="Fecha de finalización (opcional)"
+                                                  Ayuda="Se completa al finalizar el cultivo." Error="{Binding ErrorFechaFinalizacion}"
+                                                  Margin="0,0,0,14">
+                            <DatePicker Style="{StaticResource Form.Fecha}" SelectedDate="{Binding FechaFinalizacion}"
+                                        AutomationProperties.Name="Fecha de finalización" />
+                        </controls:CampoFormulario>
+                    </Grid>
+                    <controls:CampoFormulario Etiqueta="Estado" EsRequerido="True" Margin="0,0,0,14">
+                        <ComboBox Style="{StaticResource Form.Selector}" ItemsSource="{Binding Estados}"
+                                  DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding Estado}"
+                                  AutomationProperties.Name="Estado" />
+                    </controls:CampoFormulario>
+                    <controls:CampoFormulario Etiqueta="Encargado del cultivo (opcional)" Ayuda="Recibe las alertas del cultivo."
+                                              Margin="0,0,0,14">
+                        <ComboBox Style="{StaticResource Form.Selector}" ItemsSource="{Binding Encargados}"
+                                  DisplayMemberPath="NombreCompleto" SelectedValuePath="Id" SelectedValue="{Binding EncargadoId}"
+                                  AutomationProperties.Name="Encargado del cultivo" />
+                    </controls:CampoFormulario>
+                    <controls:CampoFormulario Etiqueta="Descripción (opcional)">
+                        <TextBox Style="{StaticResource Form.AreaTexto}" Text="{Binding Descripcion, UpdateSourceTrigger=PropertyChanged}"
+                                 AutomationProperties.Name="Descripción" />
+                    </controls:CampoFormulario>
+                </StackPanel>
+            </ContentControl>
+
+            <StackPanel Grid.Column="2" VerticalAlignment="Top">
+                <ContentControl Style="{StaticResource Tarjeta}" Padding="22" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="Imagen del cultivo (opcional)" Style="{StaticResource Terr.TituloTarjeta}" />
+                        <!-- Zona de carga: 150 px, borde punteado 2 px #bbf7d0, fondo #f0fdf4 -->
+                        <Button Click="AlElegirImagen" Cursor="Hand" AutomationProperties.Name="Seleccionar imagen del cultivo"
+                                AllowDrop="True" Drop="AlSoltarImagen">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Grid MinHeight="150">
+                                        <Rectangle x:Name="Marco" RadiusX="10" RadiusY="10" Fill="#F0FDF4" Stroke="#BBF7D0" StrokeThickness="2" StrokeDashArray="3 2" />
+                                        <Image Source="{Binding Imagen}" Stretch="UniformToFill" MaxHeight="220" Margin="3"
+                                               Visibility="{Binding TieneImagen, Converter={StaticResource BoolToVisibility}}" />
+                                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12"
+                                                    Visibility="{Binding TieneImagen, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                                            <controls:Icon Data="{StaticResource Icon.Image}" Size="27" Foreground="#15803D" HorizontalAlignment="Center" />
+                                            <TextBlock Text="Arrastra y suelta o selecciona una imagen" Margin="0,7,0,0" FontSize="12"
+                                                       Foreground="#15803D" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+                                            <TextBlock Text="JPG / PNG · Se comprime antes de sincronizar." Margin="0,7,0,0" FontSize="10"
+                                                       Foreground="#94A3B8" HorizontalAlignment="Center" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Marco" Property="Stroke" Value="#86EFAC" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                        <Button Style="{StaticResource Boton.Enlace}" Content="Quitar imagen" Margin="0,8,0,0" FontSize="11" Foreground="#DC2626"
+                                Command="{Binding QuitarImagenCommand}"
+                                Visibility="{Binding TieneImagen, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
+                </ContentControl>
+
+                <ContentControl Style="{StaticResource Tarjeta}" Padding="22" Margin="0,0,0,14">
+                    <controls:CampoFormulario Etiqueta="Costo total"
+                                              Ayuda="Se acumula con el costo de las actividades del cultivo (mano de obra e insumos).">
+                        <TextBox Style="{StaticResource Form.Campo}" IsReadOnly="True" Background="{StaticResource Form.FondoBloqueado}"
+                                 FontWeight="Bold" Foreground="#64748B" Text="{Binding CostoTotal, Mode=OneWay}" AutomationProperties.Name="Costo total" />
+                    </controls:CampoFormulario>
+                </ContentControl>
+
+                <Border Padding="14" CornerRadius="10" BorderThickness="1" BorderBrush="#BAE6FD" Background="#E0F2FE">
+                    <TextBlock TextWrapping="Wrap" FontSize="12" LineHeight="18.6" Foreground="#075985"
+                               Text="Cada edición posterior pedirá el motivo del cambio y quedará en el historial con usuario y fecha." />
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Style="{StaticResource Terr.Cancelar}" Command="{Binding CancelarCommand}" />
+            <Button Style="{StaticResource Terr.Guardar}" Content="Guardar cultivo" Command="{Binding GuardarCommand}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

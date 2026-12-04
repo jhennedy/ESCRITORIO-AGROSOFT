@@ -1,0 +1,252 @@
+<!--
+  Contenido de un reporte (ReportContent de Reportes.tsx y reglas .reports-* de styles.css): encabezado, indicadores,
+  gráfica de barras con la marca de stock mínimo, tabla (fila total destacada, columnas numéricas a la derecha) y nota.
+  La misma plantilla sirve a la vista previa y a la hoja del PDF.
+-->
+<ResourceDictionary x:Class="Agrosoft.Desktop.Modules.Reports.Views.ReportesPlantillas"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+                    xmlns:reports="clr-namespace:Agrosoft.Core.Reports;assembly=Agrosoft.Core"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+                    xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Reports.ViewModels">
+
+    <!-- Porcentaje → fracción del ancho de la barra. Debe ser Double: un Source="0.01" llega como texto y anula el producto. -->
+    <sys:Double x:Key="Rep.Centesima">0.01</sys:Double>
+
+    <Style x:Key="Rep.Primario" TargetType="Button" BasedOn="{StaticResource Boton.Primario}">
+        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Background" Value="#2D6A3E" />
+        <Setter Property="controls:ButtonAssist.CornerRadius" Value="9" />
+        <Style.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Background" Value="#AEB8B0" />
+                <Setter Property="Opacity" Value="1" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="Rep.Secundario" TargetType="Button" BasedOn="{StaticResource Boton.Secundario}">
+        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="BorderBrush" Value="#D9DDD5" />
+        <Setter Property="controls:ButtonAssist.CornerRadius" Value="9" />
+    </Style>
+
+    <!-- Una fila de la tabla: celdas de igual ancho -->
+    <ItemsPanelTemplate x:Key="Rep.FilaPanel">
+        <UniformGrid Rows="1" />
+    </ItemsPanelTemplate>
+
+    <DataTemplate x:Key="Rep.Celda" DataType="{x:Type vm:CeldaReporte}">
+        <Border x:Name="Bd" Padding="8,10" BorderThickness="0,0,0,1" BorderBrush="#EEF0EB">
+            <Grid>
+                <TextBlock x:Name="Texto" Text="{Binding Texto}" Foreground="#475569" TextTrimming="CharacterEllipsis"
+                           Visibility="{Binding EsInsignia, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                <controls:Insignia Texto="{Binding Insignia.Texto}" Fondo="{Binding Insignia.Fondo}" Tinta="{Binding Insignia.Tinta}"
+                                   Padding="8,4" FontSize="9" FontWeight="ExtraBold" HorizontalAlignment="Right"
+                                   Visibility="{Binding EsInsignia, Converter={StaticResource BoolToVisibility}}" />
+            </Grid>
+        </Border>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding EsNumero}" Value="True">
+                <Setter TargetName="Texto" Property="HorizontalAlignment" Value="Right" />
+            </DataTrigger>
+            <!-- Hoja del PDF: celdas más compactas (td 8×5 de .is-print) -->
+            <DataTrigger Binding="{Binding DataContext.Impresion, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" Value="True">
+                <Setter TargetName="Bd" Property="Padding" Value="5,8" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Destacada}" Value="True">
+                <Setter TargetName="Texto" Property="Foreground" Value="#2D6A3E" />
+                <Setter TargetName="Texto" Property="FontWeight" Value="Bold" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding EsTotal}" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="#F8F9F6" />
+                <Setter TargetName="Bd" Property="BorderThickness" Value="0,1,0,1" />
+                <Setter TargetName="Bd" Property="BorderBrush" Value="#CBD3C8" />
+                <Setter TargetName="Texto" Property="Foreground" Value="#0F172A" />
+                <Setter TargetName="Texto" Property="FontWeight" Value="ExtraBold" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <DataTemplate x:Key="Rep.Contenido" DataType="{x:Type vm:ContenidoReporte}">
+        <StackPanel>
+            <Border Padding="0,0,0,17" BorderThickness="0,0,0,1" BorderBrush="#E3E6DE">
+                <StackPanel>
+                    <TextBlock Text="{Binding Definicion.Titulo}" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" />
+                    <TextBlock Text="{Binding Encabezado}" Margin="0,6,0,0" FontSize="11" Foreground="#6B7280" />
+                </StackPanel>
+            </Border>
+
+            <!-- reports-kpi-grid: 5 columnas -->
+            <ItemsControl ItemsSource="{Binding Definicion.Indicadores}" Margin="0,18,-9,24" Focusable="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="5" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type reports:IndicadorReporte}">
+                        <Border Margin="0,0,9,0" MinHeight="62" Padding="11,9" CornerRadius="10" BorderThickness="1" BorderBrush="#E3E6DE" Background="White">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Rotulo}" MinHeight="18" FontSize="8.8" Foreground="#6B7280" TextWrapping="Wrap" />
+                                <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,3,0,0">
+                                    <TextBlock Text="{Binding Valor}" FontSize="18" FontWeight="Bold" Foreground="#0F172A" />
+                                </Viewbox>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- reports-chart -->
+            <Border Margin="0,0,0,24" Padding="17" CornerRadius="11" BorderThickness="1" BorderBrush="#E3E6DE">
+                <StackPanel>
+                    <TextBlock Text="{Binding Definicion.TituloGrafica}" FontSize="14" FontWeight="SemiBold" Foreground="#0F172A" />
+                    <TextBlock Text="{Binding Definicion.SubtituloGrafica}" Margin="0,4,0,4" FontSize="10" Foreground="#6B7280" />
+                    <ItemsControl ItemsSource="{Binding Definicion.Barras}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type reports:BarraReporte}">
+                                <StackPanel Margin="0,12,0,0">
+                                    <DockPanel Margin="0,0,0,6">
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Valor}" FontSize="10.5" FontWeight="Bold" Foreground="#0F172A" />
+                                        <TextBlock Text="{Binding Rotulo}" FontSize="10.5" Foreground="#475569" />
+                                    </DockPanel>
+                                    <Grid x:Name="Pista" Height="12">
+                                        <Border Height="8" CornerRadius="4" Background="#EDF0EA" />
+                                        <Border Height="8" CornerRadius="4" Background="#2D6A3E" HorizontalAlignment="Left">
+                                            <Border.Width>
+                                                <MultiBinding Converter="{StaticResource ProductoMulti}">
+                                                    <Binding Path="ActualWidth" ElementName="Pista" />
+                                                    <Binding Path="Porcentaje" />
+                                                    <Binding Source="{StaticResource Rep.Centesima}" />
+                                                </MultiBinding>
+                                            </Border.Width>
+                                        </Border>
+                                        <Canvas Visibility="{Binding Minimo, Converter={StaticResource NullOrEmptyToVisibility}}">
+                                            <Rectangle Width="2" Height="12" Fill="#D97706">
+                                                <Canvas.Left>
+                                                    <MultiBinding Converter="{StaticResource ProductoMulti}">
+                                                        <Binding Path="ActualWidth" ElementName="Pista" />
+                                                        <Binding Path="Minimo" />
+                                                        <Binding Source="{StaticResource Rep.Centesima}" />
+                                                    </MultiBinding>
+                                                </Canvas.Left>
+                                            </Rectangle>
+                                        </Canvas>
+                                    </Grid>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- reports-table -->
+            <ScrollViewer x:Name="DesplazamientoTabla" Style="{StaticResource Desplazamiento.Horizontal}">
+                <StackPanel x:Name="Tabla" MinWidth="720" TextElement.FontSize="10.5">
+                    <Border BorderThickness="0,0,0,1" BorderBrush="#D9DDD5">
+                        <ItemsControl x:Name="Encabezados" ItemsSource="{Binding Encabezados}" ItemsPanel="{StaticResource Rep.FilaPanel}" Focusable="False"
+                                      TextElement.FontSize="8.5">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:CeldaReporte}">
+                                    <TextBlock x:Name="Columna" Text="{Binding Texto}" Padding="8,9" FontWeight="Bold" Foreground="#6B7280" TextWrapping="Wrap" />
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding EsNumero}" Value="True">
+                                            <Setter TargetName="Columna" Property="TextAlignment" Value="Right" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding Filas}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:FilaVistaReporte}">
+                                <ItemsControl ItemsSource="{Binding Celdas}" ItemsPanel="{StaticResource Rep.FilaPanel}" ItemTemplate="{StaticResource Rep.Celda}" Focusable="False" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+
+            <TextBlock Text="{Binding Definicion.Nota}" Margin="0,14,0,0" FontSize="9.5" LineHeight="14.25" Foreground="#6B7280" TextWrapping="Wrap" />
+        </StackPanel>
+        <DataTemplate.Triggers>
+            <!-- .reports-content.is-print .reports-table: sin ancho mínimo, 8 px y encabezados de 6,8 px, para que quepa en A4 -->
+            <DataTrigger Binding="{Binding Impresion}" Value="True">
+                <Setter TargetName="Tabla" Property="MinWidth" Value="0" />
+                <Setter TargetName="DesplazamientoTabla" Property="HorizontalScrollBarVisibility" Value="Disabled" />
+                <Setter TargetName="Tabla" Property="TextElement.FontSize" Value="8" />
+                <Setter TargetName="Encabezados" Property="TextElement.FontSize" Value="6.8" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!-- ═══ Vista previa del PDF a pantalla completa ═══ -->
+    <DataTemplate DataType="{x:Type vm:VistaPdfViewModel}">
+        <DockPanel Background="#DDE0DA">
+            <Border DockPanel.Dock="Top" MinHeight="64" Padding="20,10" Background="White" BorderThickness="0,0,0,1" BorderBrush="#D9DDD5">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,16,0" Visibility="{Binding VariasPaginas, Converter={StaticResource BoolToVisibility}}">
+                            <Button Style="{StaticResource Boton.Icono}" Width="32" Height="32" Command="{Binding PaginaAnteriorCommand}" AutomationProperties.Name="Página anterior">
+                                <controls:Icon Data="{StaticResource Icon.ChevronLeft}" Size="16" />
+                            </Button>
+                            <TextBlock Text="{Binding TextoPagina}" Margin="7,0" FontSize="10" Foreground="#6B7280" VerticalAlignment="Center" />
+                            <Button Style="{StaticResource Boton.Icono}" Width="32" Height="32" Command="{Binding PaginaSiguienteCommand}" AutomationProperties.Name="Página siguiente">
+                                <controls:Icon Data="{StaticResource Icon.ChevronRight}" Size="16" />
+                            </Button>
+                        </StackPanel>
+                        <Button Style="{StaticResource Rep.Secundario}" Margin="0,0,8,0" Click="AlImprimir">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:Icon Data="{StaticResource Icon.Printer}" Size="15" />
+                                <TextBlock Text="Imprimir" Margin="7,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource Rep.Primario}" Margin="0,0,8,0" Command="{Binding DescargarCommand}" IsEnabled="{Binding Descargando, Converter={StaticResource InverseBool}}">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:Icon Data="{StaticResource Icon.Download}" Size="15" Foreground="White"
+                                               Visibility="{Binding Descargado, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                                <controls:Icon Data="{StaticResource Icon.Check}" Size="15" Foreground="White"
+                                               Visibility="{Binding Descargado, Converter={StaticResource BoolToVisibility}}" />
+                                <TextBlock Text="{Binding TextoDescarga}" Margin="7,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource Boton.Icono}" Width="40" Height="40" Command="{Binding CerrarCommand}" IsCancel="True" AutomationProperties.Name="Cerrar">
+                            <controls:Icon Data="{StaticResource Icon.X}" Size="17" />
+                        </Button>
+                    </StackPanel>
+                    <TextBlock Text="Vista previa del PDF" FontSize="14" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Padding="36" Focusable="False">
+                <Border x:Name="Hoja" Width="794" MinHeight="1123" Padding="76" Background="White" HorizontalAlignment="Center">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="45" ShadowDepth="15" Direction="270" Opacity="0.18" Color="#1F2923" />
+                    </Border.Effect>
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Padding="0,0,0,14" BorderThickness="0,0,0,2" BorderBrush="#2D6A3E">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="Generado: 08/11/2026 · 16:42" FontSize="8" Foreground="#6B7280" VerticalAlignment="Center" />
+                                <StackPanel Orientation="Horizontal">
+                                    <Image Source="/Agrosoft;component/Assets/Images/sena-logo.png" Width="34" Height="34" />
+                                    <TextBlock Text="AgroSoft" Margin="9,0,0,0" FontSize="16" FontWeight="Bold" Foreground="#2D6A3E" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <DockPanel DockPanel.Dock="Bottom" TextElement.FontSize="8" TextElement.Foreground="#6B7280">
+                            <TextBlock DockPanel.Dock="Right" Text="Generado por AgroSoft" />
+                            <TextBlock Text="{Binding TextoPagina}" />
+                        </DockPanel>
+                        <ContentPresenter Margin="0,20,0,48" Content="{Binding ContenidoPagina}" ContentTemplate="{StaticResource Rep.Contenido}" />
+                    </DockPanel>
+                </Border>
+            </ScrollViewer>
+        </DockPanel>
+    </DataTemplate>
+</ResourceDictionary>

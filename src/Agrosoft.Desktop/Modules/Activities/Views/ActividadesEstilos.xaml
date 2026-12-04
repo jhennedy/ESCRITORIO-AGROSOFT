@@ -1,0 +1,238 @@
+<!--
+  Estilos de Actividades (clases activities-* y activity-* de styles.css): título 800 ~30 px, botón primario 42 px,
+  conmutador Tabla/Calendario, tabla (th 9,5 px, filas de 62 px), tarjetas del detalle (radio 12, relleno 18) y modales.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls">
+
+    <Style x:Key="Act.Titulo" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+        <Setter Property="FontWeight" Value="ExtraBold" />
+        <Setter Property="FontSize" Value="30" />
+        <Setter Property="Foreground" Value="#1E293B" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="Act.Subtitulo" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,7,0,0" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="#94A3B8" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="Act.Primario" TargetType="Button" BasedOn="{StaticResource Boton.Primario}">
+        <Setter Property="MinHeight" Value="42" />
+        <Setter Property="Padding" Value="18,0" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Background" Value="#15733E" />
+        <Setter Property="controls:ButtonAssist.CornerRadius" Value="10" />
+    </Style>
+    <!-- activity-detail-primary / activity-detail-outline: 34 px, 11 px, radio 8 -->
+    <Style x:Key="Act.BotonVerde" TargetType="Button" BasedOn="{StaticResource Boton.Primario}">
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Background" Value="#15733E" />
+        <Setter Property="controls:ButtonAssist.CornerRadius" Value="8" />
+    </Style>
+    <Style x:Key="Act.BotonContorno" TargetType="Button" BasedOn="{StaticResource Boton.Secundario}">
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="controls:ButtonAssist.CornerRadius" Value="8" />
+    </Style>
+    <!-- addResponsibleButton -->
+    <Style x:Key="Act.Agregar" TargetType="Button" BasedOn="{StaticResource Boton.Secundario}">
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="11,8" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Background" Value="#F0FDF4" />
+        <Setter Property="BorderBrush" Value="#BBD8C5" />
+        <Setter Property="Foreground" Value="#15733E" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <!-- removeResourceButton: 38 × 38, rojo; deshabilitado con opacidad .45 -->
+    <Style x:Key="Act.Quitar" TargetType="Button" BasedOn="{StaticResource Boton.Secundario}">
+        <Setter Property="Width" Value="38" />
+        <Setter Property="Height" Value="38" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Foreground" Value="#DC2626" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Style.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- activities-view-toggle -->
+    <Style x:Key="Act.Conmutador" TargetType="RadioButton">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="#475569" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Bd" MinHeight="30" Padding="11,0" CornerRadius="9" Background="Transparent">
+                        <ContentPresenter VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#F0FDF4" />
+                            <Setter Property="Foreground" Value="#15803D" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="#15803D" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- Selector Mes / Semana del calendario -->
+    <Style x:Key="Act.Rango" TargetType="RadioButton">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="#64748B" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Bd" Padding="13,7" Background="White">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#15733E" />
+                            <Setter Property="Foreground" Value="White" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Act.Tarjeta" TargetType="Border">
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="#E2E8F0" />
+        <Setter Property="Background" Value="White" />
+    </Style>
+    <Style x:Key="Act.TarjetaDetalle" TargetType="Border" BasedOn="{StaticResource Act.Tarjeta}">
+        <Setter Property="Padding" Value="18" />
+        <Setter Property="Margin" Value="0,0,0,15" />
+    </Style>
+    <Style x:Key="Act.TituloTarjeta" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="#1E293B" />
+    </Style>
+    <Style x:Key="Act.AyudaTarjeta" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,4,0,0" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="LineHeight" Value="15.2" />
+        <Setter Property="Foreground" Value="#94A3B8" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="Act.Encabezado" TargetType="DataGridColumnHeader" BasedOn="{StaticResource Tabla.Encabezado}">
+        <Setter Property="FontSize" Value="9.5" />
+        <Setter Property="Padding" Value="10,11" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style x:Key="Act.Celda" TargetType="DataGridCell" BasedOn="{StaticResource Tabla.Celda}">
+        <Setter Property="Padding" Value="10" />
+        <Setter Property="MinHeight" Value="62" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="#475569" />
+    </Style>
+    <Style x:Key="Act.EncabezadoDetalle" TargetType="DataGridColumnHeader" BasedOn="{StaticResource Tabla.Encabezado}">
+        <Setter Property="FontSize" Value="9" />
+        <Setter Property="Padding" Value="11,10" />
+    </Style>
+    <Style x:Key="Act.CeldaDetalle" TargetType="DataGridCell" BasedOn="{StaticResource Tabla.Celda}">
+        <Setter Property="Padding" Value="11" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="Foreground" Value="#475569" />
+    </Style>
+    <Style x:Key="Act.CampoTabla" TargetType="TextBox" BasedOn="{StaticResource Form.Campo}">
+        <Setter Property="Width" Value="82" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+
+    <!-- Formularios de los modales (inputStyle / labelStyle del prototipo) -->
+    <Style x:Key="Act.Etiqueta" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,0,0,5" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="#606263" />
+    </Style>
+    <Style x:Key="Act.Requerida" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <TextBlock Margin="0,0,0,5" FontSize="12" FontWeight="SemiBold" Foreground="#606263">
+                        <Run Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}" /><Run Text=" *" Foreground="#DC2626" FontWeight="ExtraBold" />
+                    </TextBlock>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Act.Campo" TargetType="TextBox" BasedOn="{StaticResource Form.Campo}">
+        <Setter Property="Height" Value="38" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style x:Key="Act.Bloqueado" TargetType="TextBox" BasedOn="{StaticResource Act.Campo}">
+        <Setter Property="IsReadOnly" Value="True" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Background" Value="#F1F5F9" />
+        <Setter Property="Foreground" Value="#64748B" />
+    </Style>
+    <Style x:Key="Act.Selector" TargetType="ComboBox" BasedOn="{StaticResource Form.Selector}">
+        <Setter Property="Height" Value="38" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+    <!-- readonlyField -->
+    <Style x:Key="Act.SoloLectura" TargetType="Border">
+        <Setter Property="Height" Value="38" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="#E5E6E6" />
+        <Setter Property="Background" Value="#F1F5F9" />
+        <Setter Property="TextElement.FontSize" Value="13" />
+        <Setter Property="TextElement.Foreground" Value="#475569" />
+    </Style>
+    <Style x:Key="Act.SeccionFormulario" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="#0F172A" />
+    </Style>
+    <Style x:Key="Act.Separador" TargetType="Border">
+        <Setter Property="Margin" Value="0,22,0,0" />
+        <Setter Property="Padding" Value="0,20,0,0" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="BorderBrush" Value="#E2E8F0" />
+    </Style>
+    <Style x:Key="Act.TituloModal" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Foreground" Value="#0F172A" />
+    </Style>
+    <Style x:Key="Act.AyudaModal" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,4,0,0" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Foreground" Value="#64748B" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+</ResourceDictionary>

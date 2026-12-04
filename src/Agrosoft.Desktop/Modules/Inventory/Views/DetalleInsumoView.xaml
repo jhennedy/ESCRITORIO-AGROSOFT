@@ -1,0 +1,125 @@
+<!--
+  Detalle de insumo (SupplyDetail de Inventario.tsx): encabezado con insignias y acciones, 4 indicadores,
+  columna principal (kárdex y reservas activas) y lateral (barra de stock y presentación y conversión).
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Inventory.Views.DetalleInsumoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Inventory.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:DetalleInsumoViewModel}"
+             d:DesignWidth="1100">
+    <UserControl.Resources>
+        <ResourceDictionary Source="/Agrosoft;component/Modules/Inventory/Views/InventarioEstilos.xaml" />
+    </UserControl.Resources>
+
+    <StackPanel>
+        <!-- Encabezado -->
+        <DockPanel Margin="0,0,0,20">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="18,0,0,0">
+                <Button Style="{StaticResource Inv.Secundario}" Margin="0,0,8,0" Command="{Binding EditarCommand}" AutomationProperties.Name="Editar"
+                        Visibility="{Binding PuedeEditar, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:Icon Data="{StaticResource Icon.Pencil}" Size="13" />
+                        <TextBlock Text="Editar" Margin="6,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource Inv.Primario}" Command="{Binding RegistrarMovimientoCommand}" AutomationProperties.Name="Registrar movimiento"
+                        Visibility="{Binding PuedeCrear, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:Icon Data="{StaticResource Icon.ArrowLeftRight}" Size="13" Foreground="White" />
+                        <TextBlock Text="Registrar movimiento" Margin="6,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <StackPanel>
+                <WrapPanel>
+                    <TextBlock Text="{Binding Item.Nombre}" Style="{StaticResource Inv.Titulo}" Margin="0,0,8,0" />
+                    <controls:Insignia Texto="{Binding Estado.Texto}" Fondo="{Binding Estado.Fondo}" Tinta="{Binding Estado.Tinta}" Margin="0,0,8,0" />
+                    <controls:Insignia Texto="Insumo" Fondo="#F1F5F9" Tinta="#475569" />
+                </WrapPanel>
+                <TextBlock Text="{Binding Subtitulo}" Style="{StaticResource Inv.Subtitulo}" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Indicadores -->
+        <UniformGrid Columns="4" Margin="0,0,-11,15">
+            <Border Style="{StaticResource Inv.Kpi}">
+                <StackPanel>
+                    <TextBlock Text="Stock" Style="{StaticResource Inv.KpiRotulo}" />
+                    <TextBlock Text="{Binding Stock}" Style="{StaticResource Inv.KpiValor}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Inv.Kpi}">
+                <StackPanel>
+                    <TextBlock Text="Disponible" Style="{StaticResource Inv.KpiRotulo}" />
+                    <TextBlock Text="{Binding Disponible}" Style="{StaticResource Inv.KpiValor}" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Inv.Kpi}">
+                <StackPanel>
+                    <TextBlock Text="Precio de uso" Style="{StaticResource Inv.KpiRotulo}" />
+                    <TextBlock Text="{Binding PrecioUso}" Style="{StaticResource Inv.KpiValor}" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Inv.Kpi}">
+                <StackPanel>
+                    <TextBlock Text="Valor del inventario" Style="{StaticResource Inv.KpiRotulo}" />
+                    <TextBlock Text="{Binding Valor}" Style="{StaticResource Inv.KpiValor}" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.5*" />
+                <ColumnDefinition Width="15" />
+                <ColumnDefinition Width="0.65*" MinWidth="300" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel>
+                <ContentControl Style="{StaticResource Tarjeta}" Padding="18" Margin="0,0,0,15">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,13">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <DatePicker Style="{StaticResource Form.Fecha}" Width="130" MinHeight="34" FontSize="10" Margin="0,0,7,0" AutomationProperties.Name="Desde" />
+                                <DatePicker Style="{StaticResource Form.Fecha}" Width="130" MinHeight="34" FontSize="10" AutomationProperties.Name="Hasta" />
+                            </StackPanel>
+                            <TextBlock Text="Movimientos (kárdex)" Style="{StaticResource Inv.Seccion}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <controls:TablaSimple Filas="{Binding Kardex}" Encabezados="FECHA|TIPO|DETALLE|ORIGEN → DESTINO" />
+                    </StackPanel>
+                </ContentControl>
+                <ContentControl Style="{StaticResource Tarjeta}" Padding="18" Margin="0,0,0,15">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,13">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Inv.Secundario}" Content="Ver reservas" Command="{Binding VerReservasCommand}" />
+                            <TextBlock Text="Reservas activas" Style="{StaticResource Inv.Seccion}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <controls:TablaSimple Filas="{Binding Reservas}" Encabezados="ACTIVIDAD|CANTIDAD|FECHA|ESTADO" />
+                    </StackPanel>
+                </ContentControl>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2">
+                <ContentControl Style="{StaticResource Tarjeta}" Padding="18" Margin="0,0,0,15">
+                    <StackPanel>
+                        <TextBlock Text="Stock" Style="{StaticResource Inv.Seccion}" />
+                        <controls:BarraProporcion Height="12" Margin="0,18,0,9" Proporcion="{Binding ProporcionDisponible}" Relleno="#16A34A" Resto="#F59E0B"
+                                                  AutomationProperties.Name="Stock disponible y reservado" />
+                        <TextBlock Text="{Binding TextoBarra}" Style="{StaticResource Inv.Subtexto}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </ContentControl>
+                <ContentControl Style="{StaticResource Tarjeta}" Padding="18">
+                    <StackPanel>
+                        <TextBlock Text="Presentación y conversión" Style="{StaticResource Inv.Seccion}" />
+                        <ItemsControl ItemsSource="{Binding Datos}" ItemTemplate="{StaticResource Inv.Dato}" Margin="0,13,0,0" Focusable="False" />
+                    </StackPanel>
+                </ContentControl>
+            </StackPanel>
+        </Grid>
+    </StackPanel>
+</UserControl>

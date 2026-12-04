@@ -1,0 +1,509 @@
+<!--
+  "Registrar insumo o herramienta" (UnifiedRegisterScreen de Inventario.tsx): encabezado, pestañas, dos columnas
+  (1.4fr | minmax(280, .6fr)): datos generales; para insumo "Presentación y conversión" y "Stock y precios";
+  para herramienta "Compra" y "Depreciación"; a la derecha el resumen. Errores en rojo y Guardar deshabilitado.
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Inventory.Views.ItemFormularioView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Inventory.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:ItemFormularioViewModel}"
+             d:DesignWidth="1100">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Agrosoft;component/Modules/Inventory/Views/InventarioEstilos.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- toolInput / toolSelect: alto 44, fondo blanco, 12 px -->
+            <Style x:Key="Campo" TargetType="TextBox" BasedOn="{StaticResource Form.Campo}">
+                <Setter Property="MinHeight" Value="44" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Background" Value="White" />
+            </Style>
+            <Style x:Key="Selector" TargetType="ComboBox" BasedOn="{StaticResource Form.Selector}">
+                <Setter Property="MinHeight" Value="44" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Background" Value="White" />
+            </Style>
+            <!-- Sufijo dentro del campo (inputSuffix): 10.5 negrita #64748b a la derecha -->
+            <Style x:Key="Sufijo" TargetType="TextBlock">
+                <Setter Property="HorizontalAlignment" Value="Right" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Margin" Value="0,0,11,0" />
+                <Setter Property="FontSize" Value="10.5" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="Foreground" Value="#64748B" />
+                <Setter Property="IsHitTestVisible" Value="False" />
+            </Style>
+            <!-- Prefijo "$" (currencyPrefix) -->
+            <Style x:Key="Prefijo" TargetType="TextBlock" BasedOn="{StaticResource Sufijo}">
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="Margin" Value="12,0,0,0" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Text" Value="$" />
+            </Style>
+            <Style x:Key="Seccion" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,0,0,15" />
+                <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="Foreground" Value="#0F172A" />
+            </Style>
+            <Style x:Key="SeccionAyuda" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,-11,0,17" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="LineHeight" Value="16.5" />
+                <Setter Property="Foreground" Value="#64748B" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+            <Style x:Key="Tarjeta20" TargetType="ContentControl" BasedOn="{StaticResource Tarjeta}">
+                <Setter Property="Padding" Value="20" />
+                <Setter Property="Margin" Value="0,0,0,15" />
+            </Style>
+            <!-- Calc: rótulo 10 #94a3b8, valor 12 negrita #0f172a -->
+            <Style x:Key="CalcRotulo" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="10" />
+                <Setter Property="Foreground" Value="#94A3B8" />
+            </Style>
+            <Style x:Key="CalcValor" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="Foreground" Value="#0F172A" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+            <!-- Botón de forma del costo (toolCostModeButton / selectedCostMode) -->
+            <Style x:Key="ModoCosto" TargetType="RadioButton">
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="Foreground" Value="#64748B" />
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Border x:Name="Bd" MinHeight="48" CornerRadius="8" BorderThickness="1" BorderBrush="#E2E8F0" Background="White" Padding="12,0">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#15733E" />
+                                    <Setter TargetName="Bd" Property="Background" Value="#F0FDF4" />
+                                    <Setter Property="Foreground" Value="#15733E" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel Margin="0,0,0,24">
+        <TextBlock Text="Registrar insumo o herramienta" Style="{StaticResource Inv.Titulo}" />
+        <TextBlock Text="Crea el producto con sus datos de compra y, según el tipo, su presentación o sus unidades y depreciación."
+                   Style="{StaticResource Inv.Subtitulo}" Margin="0,7,0,20" />
+
+        <Border Style="{StaticResource Pestanas.Barra}" Margin="0,0,0,18">
+            <WrapPanel>
+                <RadioButton Style="{StaticResource Pestana}" Content="Insumos y herramientas" IsChecked="True" GroupName="InventarioForm" />
+                <RadioButton Style="{StaticResource Pestana}" Content="Movimientos" GroupName="InventarioForm"
+                             Command="{Binding AbrirPestanaCommand}" CommandParameter="{x:Static vm:PestanaInventario.Movimientos}" />
+                <RadioButton Style="{StaticResource Pestana}" Content="Reservas" GroupName="InventarioForm"
+                             Command="{Binding AbrirPestanaCommand}" CommandParameter="{x:Static vm:PestanaInventario.Reservas}" />
+                <RadioButton Style="{StaticResource Pestana}" Content="Catálogos" GroupName="InventarioForm"
+                             Command="{Binding AbrirPestanaCommand}" CommandParameter="{x:Static vm:PestanaInventario.Catalogos}" />
+            </WrapPanel>
+        </Border>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.4*" />
+                <ColumnDefinition Width="15" />
+                <ColumnDefinition Width="0.6*" MinWidth="280" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel>
+                <!-- ═══ Datos generales ═══ -->
+                <ContentControl Style="{StaticResource Tarjeta20}">
+                    <StackPanel>
+                        <TextBlock Text="Datos generales" Style="{StaticResource Seccion}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="14" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="14" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="14" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <controls:CampoFormulario Etiqueta="Nombre" EsRequerido="True" Error="{Binding ErrorNombre}">
+                                <TextBox Style="{StaticResource Campo}" Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Nombre" />
+                            </controls:CampoFormulario>
+                            <controls:CampoFormulario Grid.Column="2" Etiqueta="Tipo" EsRequerido="True">
+                                <ComboBox Style="{StaticResource Selector}" ItemsSource="{Binding Tipos}" DisplayMemberPath="Value" SelectedValuePath="Key"
+                                          SelectedValue="{Binding Tipo}" AutomationProperties.Name="Tipo" />
+                            </controls:CampoFormulario>
+                            <controls:CampoFormulario Grid.Row="2" Etiqueta="Categoría" EsRequerido="True">
+                                <ComboBox Style="{StaticResource Selector}" ItemsSource="{Binding Categorias}" SelectedItem="{Binding Categoria}"
+                                          AutomationProperties.Name="Categoría" />
+                            </controls:CampoFormulario>
+                            <controls:CampoFormulario Grid.Row="2" Grid.Column="2" Etiqueta="{Binding EtiquetaProveedor}" EsRequerido="{Binding ProveedorObligatorio}">
+                                <ComboBox Style="{StaticResource Selector}" ItemsSource="{Binding Proveedores}" DisplayMemberPath="Value" SelectedValuePath="Key"
+                                          SelectedValue="{Binding Proveedor}" AutomationProperties.Name="Proveedor" />
+                            </controls:CampoFormulario>
+                            <controls:CampoFormulario Grid.Row="4" Etiqueta="Almacén" EsRequerido="True">
+                                <ComboBox Style="{StaticResource Selector}" ItemsSource="{Binding Almacenes}" SelectedItem="{Binding Almacen}"
+                                          AutomationProperties.Name="Almacén" />
+                            </controls:CampoFormulario>
+                            <controls:CampoFormulario Grid.Row="4" Grid.Column="2" Etiqueta="Estado" EsRequerido="True">
+                                <ComboBox Style="{StaticResource Selector}" ItemsSource="{Binding Estados}" SelectedItem="{Binding Estado}"
+                                          AutomationProperties.Name="Estado" />
+                            </controls:CampoFormulario>
+                            <controls:CampoFormulario Grid.Row="6" Grid.ColumnSpan="3" Etiqueta="Descripción (opcional)">
+                                <TextBox Style="{StaticResource Form.AreaTexto}" Background="White" MinHeight="88"
+                                         Text="{Binding Descripcion, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Descripción" />
+                            </controls:CampoFormulario>
+                        </Grid>
+                    </StackPanel>
+                </ContentControl>
+
+                <!-- ═══ INSUMO: Presentación y conversión ═══ -->
+                <ContentControl Style="{StaticResource Tarjeta20}" Visibility="{Binding EsInsumo, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <TextBlock Text="Presentación y conversión" Style="{StaticResource Seccion}" />
+                        <TextBlock Text="El stock en unidad de uso se calcula con el factor de conversión de la presentación." Style="{StaticResource SeccionAyuda}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="14" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="14" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <controls:CampoFormulario Etiqueta="Tipo de materia (opcional)">
+                                <ComboBox Style="{StaticResource Selector}" ItemsSource="{Binding TiposMaterial}" SelectedItem="{Binding TipoMaterial}"
+                                          AutomationProperties.Name="Tipo de materia" />
+                            </controls:CampoFormulario>
+                            <controls:CampoFormulario Grid.Column="2" Etiqueta="Tipo de presentación" EsRequerido="True">
+                                <ComboBox Style="{StaticResource Selector}" ItemsSource="{Binding Presentaciones}" SelectedItem="{Binding Presentacion}"
+                                          AutomationProperties.Name="Tipo de presentación" />
+                            </controls:CampoFormulario>
+                            <controls:CampoFormulario Grid.Row="2" Etiqueta="Cantidad por presentación" EsRequerido="True" Error="{Binding ErrorCantidadPresentacion}">
+                                <Grid>
+                                    <TextBox Style="{StaticResource Campo}" Padding="10,0,44,0" Text="{Binding CantidadPresentacion, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="Cantidad por presentación" />
+                                    <TextBlock Text="{Binding UnidadPresentacion}" Style="{StaticResource Sufijo}" />
+                                </Grid>
+                            </controls:CampoFormulario>
+                            <controls:CampoFormulario Grid.Row="2" Grid.Column="2" Etiqueta="Unidad de la presentación" EsRequerido="True">
+                                <ComboBox Style="{StaticResource Selector}" ItemsSource="{Binding UnidadesPresentacion}" SelectedItem="{Binding UnidadPresentacion}"
+                                          AutomationProperties.Name="Unidad de la presentación" />
+                            </controls:CampoFormulario>
+                            <controls:CampoFormulario Grid.Row="4" Etiqueta="Unidad de uso" EsRequerido="True"
+                                                      Ayuda="Unidad en que se consume en las actividades." Error="{Binding ErrorCompatibilidad}">
+                                <ComboBox Style="{StaticResource Selector}" ItemsSource="{Binding UnidadesUso}" SelectedItem="{Binding UnidadUso}"
+                                          AutomationProperties.Name="Unidad de uso" />
+                            </controls:CampoFormulario>
+                            <controls:CampoFormulario Grid.Row="4" Grid.Column="2" Etiqueta="Factor de conversión a unidad de uso">
+                                <TextBox Style="{StaticResource Campo}" IsReadOnly="True" Text="{Binding FactorConversion, Mode=OneWay}"
+                                         AutomationProperties.Name="Factor de conversión" />
+                            </controls:CampoFormulario>
+                        </Grid>
+                        <!-- conversionStrip -->
+                        <Border Margin="0,16,0,0" Padding="13,11" CornerRadius="9" Background="#F0FDF4"
+                                Visibility="{Binding TextoConversion, Converter={StaticResource NullOrEmptyToVisibility}}">
+                            <TextBlock Text="{Binding TextoConversion}" FontSize="12" FontWeight="Bold" Foreground="#166534" TextWrapping="Wrap" />
+                        </Border>
+                    </StackPanel>
+                </ContentControl>
+
+                <!-- ═══ INSUMO: Stock y precios ═══ -->
+                <ContentControl Style="{StaticResource Tarjeta20}" Visibility="{Binding EsInsumo, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <TextBlock Text="Stock y precios" Style="{StaticResource Seccion}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="14" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <controls:CampoFormulario Etiqueta="Stock en presentaciones" EsRequerido="True" Error="{Binding ErrorStockPresentaciones}">
+                                <Grid>
+                                    <TextBox Style="{StaticResource Campo}" Padding="10,0,68,0" Text="{Binding StockPresentaciones, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="Stock en presentaciones" />
+                                    <TextBlock Text="{Binding PluralPresentacion}" Style="{StaticResource Sufijo}" />
+                                </Grid>
+                            </controls:CampoFormulario>
+                            <controls:CampoFormulario Grid.Column="2" Etiqueta="Precio unitario de la presentación" EsRequerido="True"
+                                                      Ayuda="Precio de compra de 1 presentación." Error="{Binding ErrorPrecioPresentacion}">
+                                <Grid>
+                                    <TextBox Style="{StaticResource Campo}" Padding="28,0,10,0" Text="{Binding PrecioPresentacion, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="Precio unitario de la presentación" />
+                                    <TextBlock Style="{StaticResource Prefijo}" />
+                                </Grid>
+                            </controls:CampoFormulario>
+                            <controls:CampoFormulario Grid.Row="2" Etiqueta="Stock mínimo (opcional)" Ayuda="Por debajo se genera una alerta.">
+                                <Grid>
+                                    <TextBox Style="{StaticResource Campo}" Padding="10,0,44,0" Text="{Binding Minimo, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="Stock mínimo" />
+                                    <TextBlock Text="{Binding UnidadUso}" Style="{StaticResource Sufijo}" />
+                                </Grid>
+                            </controls:CampoFormulario>
+                            <controls:CampoFormulario Grid.Row="2" Grid.Column="2" Etiqueta="Costo unitario (opcional)" Ayuda="Costo de compra, si difiere del precio.">
+                                <Grid>
+                                    <TextBox Style="{StaticResource Campo}" Padding="28,0,10,0" Text="{Binding CostoUnitarioInsumo, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="Costo unitario" />
+                                    <TextBlock Style="{StaticResource Prefijo}" />
+                                </Grid>
+                            </controls:CampoFormulario>
+                        </Grid>
+                        <!-- CalculatedSection -->
+                        <Border Margin="0,17,0,0" Padding="0,16,0,0" BorderThickness="0,1,0,0" BorderBrush="#E2E8F0">
+                            <StackPanel>
+                                <TextBlock Text="Calculados por el sistema" Margin="0,0,0,12" FontSize="11.5" FontWeight="Bold" Foreground="#475569" />
+                                <Border Padding="14" CornerRadius="9" Background="#F8FAFC">
+                                    <UniformGrid Columns="2" Margin="0,0,0,-12">
+                                        <StackPanel Margin="0,0,12,12">
+                                            <TextBlock Text="Stock en unidad de uso" Style="{StaticResource CalcRotulo}" />
+                                            <TextBlock Text="{Binding StockUso}" Style="{StaticResource CalcValor}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,12,12">
+                                            <TextBlock Text="Precio unitario de uso" Style="{StaticResource CalcRotulo}" />
+                                            <TextBlock Text="{Binding PrecioUso}" Style="{StaticResource CalcValor}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,12,12">
+                                            <TextBlock Text="Valor del inventario" Style="{StaticResource CalcRotulo}" />
+                                            <TextBlock Text="{Binding ValorInventario}" Style="{StaticResource CalcValor}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,12,12">
+                                            <TextBlock Text="Stock reservado" Style="{StaticResource CalcRotulo}" />
+                                            <TextBlock Text="{Binding StockReservado}" Style="{StaticResource CalcValor}" />
+                                        </StackPanel>
+                                    </UniformGrid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                        <Border Margin="0,12,0,0" Padding="10" CornerRadius="8" Background="#FFFBEB"
+                                Visibility="{Binding AlertaMinimo, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:Icon Data="{StaticResource Icon.TriangleAlert}" Size="14" Foreground="#92400E" VerticalAlignment="Top" />
+                                <TextBlock Margin="8,0,0,0" FontSize="12" Foreground="#92400E" TextWrapping="Wrap"
+                                           Text="Con este stock el insumo queda en o por debajo del mínimo y se generará una alerta." />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ContentControl>
+
+                <!-- ═══ HERRAMIENTA: Compra ═══ -->
+                <ContentControl Style="{StaticResource Tarjeta20}" Visibility="{Binding EsHerramienta, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <TextBlock Text="Compra" Style="{StaticResource Seccion}" />
+                        <TextBlock Text="Registra cuántas unidades ingresan y cuánto costaron." Style="{StaticResource SeccionAyuda}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="14" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="14" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <controls:CampoFormulario Etiqueta="Cantidad de unidades que ingresan" EsRequerido="True" Error="{Binding ErrorCantidad}">
+                                <Border CornerRadius="8" BorderThickness="1" ClipToBounds="True">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="BorderBrush" Value="#E2E8F0" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ErrorCantidad, Converter={StaticResource NullOrEmptyToVisibility}}" Value="Visible">
+                                                    <Setter Property="BorderBrush" Value="#DC2626" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <Grid Height="42">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="44" />
+                                            <ColumnDefinition Width="*" MinWidth="90" />
+                                            <ColumnDefinition Width="44" />
+                                            <ColumnDefinition Width="42" />
+                                        </Grid.ColumnDefinitions>
+                                        <Button Style="{StaticResource Boton.Icono}" Width="44" Height="42" BorderThickness="0" Background="#F8FAFC" Foreground="#15733E"
+                                                Command="{Binding AjustarCantidadCommand}" CommandParameter="-1" AutomationProperties.Name="Restar una unidad">
+                                            <controls:Icon Data="{StaticResource Icon.Minus}" Size="15" />
+                                        </Button>
+                                        <TextBox Grid.Column="1" Style="{StaticResource Campo}" BorderThickness="0" MinHeight="0" Height="42" HorizontalContentAlignment="Center"
+                                                 FontSize="15" FontWeight="ExtraBold" Text="{Binding Cantidad, UpdateSourceTrigger=PropertyChanged}"
+                                                 AutomationProperties.Name="Cantidad de unidades" />
+                                        <Button Grid.Column="2" Style="{StaticResource Boton.Icono}" Width="44" Height="42" BorderThickness="0" Background="#F8FAFC" Foreground="#15733E"
+                                                Command="{Binding AjustarCantidadCommand}" CommandParameter="1" AutomationProperties.Name="Sumar una unidad">
+                                            <controls:Icon Data="{StaticResource Icon.Plus}" Size="15" />
+                                        </Button>
+                                        <TextBlock Grid.Column="3" Text="und" FontSize="12" FontWeight="Bold" Foreground="#64748B" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </controls:CampoFormulario>
+                            <controls:CampoFormulario Grid.Column="2" Etiqueta="Fecha de adquisición" EsRequerido="True" Error="{Binding ErrorFechaAdquisicion}">
+                                <DatePicker Style="{StaticResource Form.Fecha}" MinHeight="44" SelectedDate="{Binding FechaAdquisicion}" AutomationProperties.Name="Fecha de adquisición" />
+                            </controls:CampoFormulario>
+                            <controls:CampoFormulario Grid.Row="2" Grid.ColumnSpan="3" Etiqueta="Forma de ingresar el costo" EsRequerido="True">
+                                <UniformGrid Columns="2" Margin="0,0,-9,0">
+                                    <RadioButton Style="{StaticResource ModoCosto}" Content="Costo total del lote" Margin="0,0,9,0" GroupName="ModoCosto"
+                                                 IsChecked="{Binding ModoCosto, Converter={StaticResource EnumBool}, ConverterParameter={x:Static vm:ModoCosto.TotalDelLote}}" />
+                                    <RadioButton Style="{StaticResource ModoCosto}" Content="Costo por unidad" Margin="0,0,9,0" GroupName="ModoCosto"
+                                                 IsChecked="{Binding ModoCosto, Converter={StaticResource EnumBool}, ConverterParameter={x:Static vm:ModoCosto.PorUnidad}}" />
+                                </UniformGrid>
+                            </controls:CampoFormulario>
+                            <controls:CampoFormulario Grid.Row="4" Etiqueta="{Binding EtiquetaCosto}" EsRequerido="True" Error="{Binding ErrorCosto}">
+                                <Grid>
+                                    <TextBox Style="{StaticResource Campo}" Padding="28,0,10,0" Text="{Binding Costo, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="Costo" />
+                                    <TextBlock Style="{StaticResource Prefijo}" />
+                                </Grid>
+                            </controls:CampoFormulario>
+                            <controls:CampoFormulario Grid.Row="4" Grid.Column="2" Etiqueta="Stock mínimo (opcional)">
+                                <Grid>
+                                    <TextBox Style="{StaticResource Campo}" Padding="10,0,44,0" Text="{Binding Minimo, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="Stock mínimo de herramientas" />
+                                    <TextBlock Text="und" Style="{StaticResource Sufijo}" />
+                                </Grid>
+                            </controls:CampoFormulario>
+                        </Grid>
+                        <Border Margin="0,17,0,0" Padding="0,16,0,0" BorderThickness="0,1,0,0" BorderBrush="#E2E8F0">
+                            <StackPanel>
+                                <TextBlock Text="Calculados por el sistema" Margin="0,0,0,12" FontSize="11.5" FontWeight="Bold" Foreground="#475569" />
+                                <Border Padding="14" CornerRadius="9" Background="#F8FAFC">
+                                    <UniformGrid Columns="2" Margin="0,0,0,-12">
+                                        <StackPanel Margin="0,0,12,12">
+                                            <TextBlock Text="Costo por unidad" Style="{StaticResource CalcRotulo}" />
+                                            <TextBlock Text="{Binding CostoPorUnidad}" Style="{StaticResource CalcValor}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,12,12">
+                                            <TextBlock Text="Costo total del lote" Style="{StaticResource CalcRotulo}" />
+                                            <TextBlock Text="{Binding TotalLote}" Style="{StaticResource CalcValor}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,12,12">
+                                            <TextBlock Text="Valor del inventario" Style="{StaticResource CalcRotulo}" />
+                                            <TextBlock Text="{Binding TotalLote}" Style="{StaticResource CalcValor}" />
+                                        </StackPanel>
+                                    </UniformGrid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ContentControl>
+
+                <!-- ═══ HERRAMIENTA: Depreciación ═══ -->
+                <ContentControl Style="{StaticResource Tarjeta20}" Visibility="{Binding EsHerramienta, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <TextBlock Text="Depreciación" Style="{StaticResource Seccion}" />
+                        <TextBlock Text="Reparte el costo de cada unidad según las horas que se use en las actividades." Style="{StaticResource SeccionAyuda}" />
+                        <DockPanel Margin="0,4,0,17">
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Form.Interruptor}" Margin="18,0,0,0" VerticalAlignment="Center"
+                                      IsChecked="{Binding Depreciar}" AutomationProperties.Name="Depreciar por horas de uso" />
+                            <StackPanel>
+                                <TextBlock Text="Depreciar por horas de uso" FontSize="12" FontWeight="Bold" Foreground="#334155" />
+                                <TextBlock Text="Recomendado para herramientas motorizadas; no para palas, machetes o azadones." Style="{StaticResource Inv.Subtexto}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                        <Grid Visibility="{Binding Depreciar, Converter={StaticResource BoolToVisibility}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="14" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <controls:CampoFormulario Etiqueta="Valor residual por unidad (opcional)" Error="{Binding ErrorValorResidual}"
+                                                      Ayuda="Lo que valdría cada unidad al final de su vida útil (vendida usada o como chatarra). Si no vale nada, deja 0.">
+                                <Grid>
+                                    <TextBox Style="{StaticResource Campo}" Padding="28,0,10,0" Text="{Binding ValorResidual, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="Valor residual por unidad" />
+                                    <TextBlock Style="{StaticResource Prefijo}" />
+                                </Grid>
+                            </controls:CampoFormulario>
+                            <controls:CampoFormulario Grid.Column="2" Etiqueta="Vida útil por unidad" EsRequerido="True" Error="{Binding ErrorVidaUtil}"
+                                                      Ayuda="Si no la conoces: años que dura × semanas de uso al año × horas de uso por semana.">
+                                <Grid>
+                                    <TextBox Style="{StaticResource Campo}" Padding="10,0,52,0" Text="{Binding VidaUtilHoras, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="Vida útil por unidad" />
+                                    <TextBlock Text="horas" Style="{StaticResource Sufijo}" />
+                                </Grid>
+                            </controls:CampoFormulario>
+                            <controls:CampoFormulario Grid.Row="2" Etiqueta="Depreciación por hora de uso">
+                                <TextBox Style="{StaticResource Campo}" IsReadOnly="True" Text="{Binding DepreciacionPorHora, Mode=OneWay}"
+                                         AutomationProperties.Name="Depreciación por hora de uso" />
+                            </controls:CampoFormulario>
+                        </Grid>
+                        <Border Padding="13" CornerRadius="10" BorderThickness="1" BorderBrush="#BAE6FD" Background="#E0F2FE"
+                                Visibility="{Binding Depreciar, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                            <TextBlock TextWrapping="Wrap" FontSize="11" LineHeight="16.5" Foreground="#075985"
+                                       Text="Esta herramienta no se depreciará por horas: su costo se registra una sola vez, en la compra." />
+                        </Border>
+                    </StackPanel>
+                </ContentControl>
+            </StackPanel>
+
+            <!-- ═══ Resumen ═══ -->
+            <ContentControl Grid.Column="2" Style="{StaticResource Tarjeta20}" VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock Text="Resumen" Style="{StaticResource Seccion}" Margin="0" />
+                    <ItemsControl ItemsSource="{Binding Resumen}" Margin="0,13,0,0" Focusable="False" AutomationProperties.Name="Resumen">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="0,8" BorderThickness="0,0,0,1" BorderBrush="#F1F5F9">
+                                    <DockPanel>
+                                        <TextBlock Text="{Binding Key}" FontSize="11" Foreground="#94A3B8" Margin="0,0,12,0" />
+                                        <TextBlock Text="{Binding Value}" FontSize="11" FontWeight="Bold" Foreground="#334155" TextAlignment="Right" TextWrapping="Wrap" />
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border Margin="0,15,0,0" Padding="0,14,0,0" BorderThickness="0,1,0,0" BorderBrush="#F1F5F9">
+                        <TextBlock Text="{Binding NotaAlGuardar}"
+                                   FontSize="10.5" LineHeight="16" Foreground="#64748B" TextWrapping="Wrap" />
+                    </Border>
+                </StackPanel>
+            </ContentControl>
+        </Grid>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,17,0,0"
+                    Visibility="{Binding TieneErrores, Converter={StaticResource BoolToVisibility}}">
+            <controls:Icon Data="{StaticResource Icon.TriangleAlert}" Size="14" Foreground="#B91C1C" />
+            <TextBlock Text="Revisa los campos marcados en rojo para poder guardar." Margin="7,0,0,0" FontSize="11.5" FontWeight="Bold" Foreground="#B91C1C" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,13,0,0">
+            <Button Style="{StaticResource Inv.Secundario}" MinHeight="44" Content="Cancelar" Margin="0,0,8,0" Command="{Binding CancelarCommand}" />
+            <Button Style="{StaticResource Inv.Primario}" MinHeight="44" Content="Guardar" Command="{Binding GuardarCommand}" AutomationProperties.Name="Guardar ítem" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

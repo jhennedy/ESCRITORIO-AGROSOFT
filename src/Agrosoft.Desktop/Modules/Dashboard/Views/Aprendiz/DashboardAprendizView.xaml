@@ -1,0 +1,95 @@
+<!--
+  Dashboard del APRENDIZ (DashboardAprendiz de Dashboard.tsx del prototipo de Figma Make).
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Dashboard.Views.Aprendiz.DashboardAprendizView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Dashboard.ViewModels.Aprendiz"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:DashboardAprendizViewModel}"
+             d:DesignWidth="1060" d:DesignHeight="800">
+
+    <UserControl.Resources>
+        <ResourceDictionary Source="/Agrosoft;component/Modules/Dashboard/Views/Shared/DashboardEstilos.xaml" />
+    </UserControl.Resources>
+
+    <StackPanel>
+        <ItemsControl ItemsSource="{Binding Kpis}" ItemTemplate="{StaticResource Dash.KpiPlantilla}"
+                      ItemsPanel="{StaticResource Dash.TresColumnas}" Margin="0,0,-14,24" Focusable="False" />
+
+        <!-- Mis Tareas de Hoy -->
+        <ContentControl Style="{StaticResource Dash.Tarjeta}">
+            <StackPanel>
+                <TextBlock Text="Mis Tareas de Hoy" Style="{StaticResource Dash.SeccionTitulo}" />
+                <ItemsControl ItemsSource="{Binding Tareas}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:TareaItem}">
+                            <Border Style="{StaticResource Dash.Fila}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Titulo}" Style="{StaticResource Dash.FilaTitulo}" />
+                                        <TextBlock Text="{Binding Detalle}" Style="{StaticResource Dash.FilaDetalle}" />
+                                    </StackPanel>
+                                    <Border x:Name="Insignia" Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0"
+                                            Padding="6,2" CornerRadius="4" Background="#F8FAFC">
+                                        <TextBlock x:Name="InsigniaTexto" Text="{Binding Prioridad}" FontSize="10"
+                                                   FontWeight="SemiBold" Foreground="#94A3B8" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding EsPrioridadAlta}" Value="True">
+                                    <Setter TargetName="Insignia" Property="Background" Value="#FEF2F2" />
+                                    <Setter TargetName="InsigniaTexto" Property="Foreground" Value="#DC2626" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ContentControl>
+
+        <!-- Alertas de Sensores -->
+        <ContentControl Style="{StaticResource Dash.Tarjeta}" Margin="0,18,0,0">
+            <StackPanel>
+                <TextBlock Text="Alertas de Sensores" Style="{StaticResource Dash.SeccionTitulo}" />
+                <ItemsControl ItemsSource="{Binding Alertas}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:AlertaItem}">
+                            <Border x:Name="Caja" Margin="0,0,0,8" Padding="10,8" CornerRadius="8" BorderThickness="1"
+                                    Background="#F8FAFC" BorderBrush="#E2E8F0">
+                                <StackPanel>
+                                    <TextBlock x:Name="Nombre" Text="{Binding Nombre}" FontSize="12" FontWeight="SemiBold"
+                                               Foreground="#92400E" />
+                                    <TextBlock Text="{Binding Detalle}" Style="{StaticResource Dash.FilaDetalle}" />
+                                </StackPanel>
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Estilo}" Value="{x:Static vm:EstiloAlerta.Informativa}">
+                                    <Setter TargetName="Caja" Property="Background" Value="#EFF6FF" />
+                                    <Setter TargetName="Caja" Property="BorderBrush" Value="#BFDBFE" />
+                                    <Setter TargetName="Nombre" Property="Foreground" Value="#1D4ED8" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Estilo}" Value="{x:Static vm:EstiloAlerta.Critica}">
+                                    <Setter TargetName="Caja" Property="Background" Value="#FEF2F2" />
+                                    <Setter TargetName="Caja" Property="BorderBrush" Value="#FECACA" />
+                                    <Setter TargetName="Nombre" Property="Foreground" Value="#DC2626" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Estilo}" Value="{x:Static vm:EstiloAlerta.Advertencia}">
+                                    <Setter TargetName="Caja" Property="Background" Value="#FFFBEB" />
+                                    <Setter TargetName="Caja" Property="BorderBrush" Value="#FDE68A" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ContentControl>
+    </StackPanel>
+</UserControl>

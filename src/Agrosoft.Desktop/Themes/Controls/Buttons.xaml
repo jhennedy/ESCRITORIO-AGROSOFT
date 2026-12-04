@@ -1,0 +1,349 @@
+<!-- Botones del prototipo: principal (degradado verde), enlaces, secundarios, peligro, íconos y tarjetas. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Agrosoft;component/Themes/Tokens/Tokens.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- Indicador de foco de teclado con esquinas redondeadas -->
+    <Style x:Key="Focus.Visual">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Border Margin="-3" BorderBrush="#5916A34A" BorderThickness="2" CornerRadius="10" SnapsToDevicePixels="True" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Base sin cromo: el aspecto lo definen Background, BorderBrush y ButtonAssist.CornerRadius -->
+    <Style x:Key="Button.Base" TargetType="{x:Type ButtonBase}">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.Visual}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+        <Setter Property="FontFamily" Value="{StaticResource Font.Body}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ButtonBase}">
+                    <Grid x:Name="Raiz">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding controls:ButtonAssist.CornerRadius}"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              RecognizesAccessKey="True" />
+                        </Border>
+                        <!-- Capa que imita filter: brightness() del prototipo -->
+                        <Border x:Name="Brillo" IsHitTestVisible="False" Opacity="0" Background="White"
+                                CornerRadius="{TemplateBinding controls:ButtonAssist.CornerRadius}" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <!-- button:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px) } -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="IsEnabled" Value="True" />
+                                <Condition Property="controls:ButtonAssist.EsPlano" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Raiz" Property="Margin" Value="0,-1,0,1" />
+                            <Setter TargetName="Brillo" Property="Opacity" Value="0.1" />
+                        </MultiTrigger>
+                        <!-- button:active:not(:disabled) { filter: brightness(0.95); transform: translateY(0) } -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsPressed" Value="True" />
+                                <Condition Property="controls:ButtonAssist.EsPlano" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Raiz" Property="Margin" Value="0" />
+                            <Setter TargetName="Brillo" Property="Background" Value="Black" />
+                            <Setter TargetName="Brillo" Property="Opacity" Value="0.05" />
+                        </MultiTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Botón principal: linear-gradient(135deg, #15803d, #16a34a), radio 9, sombra verde -->
+    <Style x:Key="Button.Primary" TargetType="{x:Type Button}" BasedOn="{StaticResource Button.Base}">
+        <Setter Property="Background" Value="{StaticResource Brush.Button.Primary}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Height" Value="44" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="controls:ButtonAssist.CornerRadius" Value="{StaticResource Radius.Input}" />
+        <Setter Property="Effect" Value="{StaticResource Shadow.Primary}" />
+        <Style.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.72" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Enlace verde: "¿Olvidaste tu contraseña?", "Regístrate aquí" -->
+    <Style x:Key="Button.Link" TargetType="{x:Type Button}" BasedOn="{StaticResource Button.Base}">
+        <Setter Property="Foreground" Value="{StaticResource Brush.Primary}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="13" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource Brush.PrimaryDark}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Botón secundario con borde: "Cancelar" -->
+    <Style x:Key="Button.Secondary" TargetType="{x:Type Button}" BasedOn="{StaticResource Button.Base}">
+        <Setter Property="Background" Value="White" />
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text2}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="controls:ButtonAssist.CornerRadius" Value="{StaticResource Radius.Control}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Brush.MenuHover}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Botón de peligro: "Cerrar sesión" -->
+    <Style x:Key="Button.Danger" TargetType="{x:Type Button}" BasedOn="{StaticResource Button.Base}">
+        <Setter Property="Background" Value="{StaticResource Brush.Danger}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="controls:ButtonAssist.CornerRadius" Value="{StaticResource Radius.Control}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="#B91C1C" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.72" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Botón cuadrado gris de la barra superior (Volver, notificaciones) -->
+    <Style x:Key="Button.HeaderIcon" TargetType="{x:Type Button}" BasedOn="{StaticResource Button.Base}">
+        <Setter Property="Background" Value="{StaticResource Brush.Subtle}" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text2}" />
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="controls:ButtonAssist.CornerRadius" Value="{StaticResource Radius.Control}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Brush.SubtleHover}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Botón transparente para íconos dentro de campos (mostrar contraseña) -->
+    <Style x:Key="Button.Flat" TargetType="{x:Type ButtonBase}" BasedOn="{StaticResource Button.Base}">
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text3}" />
+        <Setter Property="controls:ButtonAssist.EsPlano" Value="True" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource Brush.Text2}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Opción de menú emergente (menú de usuario) -->
+    <Style x:Key="Button.MenuItem" TargetType="{x:Type Button}" BasedOn="{StaticResource Button.Base}">
+        <Setter Property="Foreground" Value="{StaticResource Brush.TextBody}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Padding" Value="14,9" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Brush.MenuHover}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Button.MenuItem.Danger" TargetType="{x:Type Button}" BasedOn="{StaticResource Button.MenuItem}">
+        <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Brush.DangerHover}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Tarjeta clicable (accesos del Dashboard) -->
+    <Style x:Key="Button.Card" TargetType="{x:Type Button}" BasedOn="{StaticResource Button.Base}">
+        <Setter Property="Background" Value="{StaticResource Brush.Card}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="18" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="controls:ButtonAssist.CornerRadius" Value="{StaticResource Radius.Lg}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Brush.PrimaryTint}" />
+                <Setter Property="BorderBrush" Value="{StaticResource Brush.PrimaryBorde}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- ═══ Botones de las páginas de módulos (primaryButton, secondaryButton, iconButton... del prototipo) ═══ -->
+
+    <!-- Principal: fondo #15733e, alto mínimo 38, radio 8, 12 px en negrita -->
+    <Style x:Key="Boton.Primario" TargetType="{x:Type Button}" BasedOn="{StaticResource Button.Base}">
+        <Setter Property="Background" Value="#15733E" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="Padding" Value="15,0" />
+        <Setter Property="controls:ButtonAssist.CornerRadius" Value="8" />
+        <Style.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.5" />
+                <Setter Property="Cursor" Value="No" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Principal claro (#16a34a), usado en Calendario, Cosechas, Wiki y Unidades -->
+    <Style x:Key="Boton.PrimarioClaro" TargetType="{x:Type Button}" BasedOn="{StaticResource Boton.Primario}">
+        <Setter Property="Background" Value="#16A34A" />
+    </Style>
+
+    <!-- Secundario: blanco con borde #e2e8f0 y texto #475569 -->
+    <Style x:Key="Boton.Secundario" TargetType="{x:Type Button}" BasedOn="{StaticResource Boton.Primario}">
+        <Setter Property="Background" Value="White" />
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text2}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- Peligro: rojo sólido (Eliminar, Anular venta) -->
+    <Style x:Key="Boton.Peligro" TargetType="{x:Type Button}" BasedOn="{StaticResource Boton.Primario}">
+        <Setter Property="Background" Value="#DC2626" />
+    </Style>
+
+    <!-- Peligro suave: fondo #fff5f5, borde #fecaca, texto rojo (Rechazar, Desactivar) -->
+    <Style x:Key="Boton.PeligroSuave" TargetType="{x:Type Button}" BasedOn="{StaticResource Boton.Primario}">
+        <Setter Property="Background" Value="#FFF5F5" />
+        <Setter Property="BorderBrush" Value="#FECACA" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="#DC2626" />
+    </Style>
+
+    <!-- Botón de ícono 30 × 30 con borde (editar, ver detalle) -->
+    <Style x:Key="Boton.Icono" TargetType="{x:Type Button}" BasedOn="{StaticResource Button.Base}">
+        <Setter Property="Width" Value="30" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Background" Value="White" />
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text2}" />
+        <Setter Property="controls:ButtonAssist.CornerRadius" Value="7" />
+    </Style>
+
+    <!-- Botón de ícono de eliminar: borde #fecaca, fondo #fff5f5, ícono rojo -->
+    <Style x:Key="Boton.IconoPeligro" TargetType="{x:Type Button}" BasedOn="{StaticResource Boton.Icono}">
+        <Style.Resources>
+            <!-- El estilo general de Icon fija #475569; aquí el ícono toma el rojo del botón -->
+            <Style TargetType="{x:Type controls:Icon}">
+                <Setter Property="Foreground" Value="#DC2626" />
+            </Style>
+        </Style.Resources>
+        <Setter Property="Background" Value="#FFF5F5" />
+        <Setter Property="BorderBrush" Value="#FECACA" />
+        <Setter Property="Foreground" Value="#DC2626" />
+    </Style>
+
+    <!-- Botón pequeño con borde ("Ver detalle", "Desactivar") -->
+    <Style x:Key="Boton.Pequeno" TargetType="{x:Type Button}" BasedOn="{StaticResource Button.Base}">
+        <Setter Property="Background" Value="White" />
+        <Setter Property="BorderBrush" Value="#E5E6E6" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="#606263" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Padding" Value="12,4" />
+        <Setter Property="controls:ButtonAssist.CornerRadius" Value="6" />
+    </Style>
+
+    <!-- Enlace verde en negrita ("Ver lotes y cultivos →", número de factura) -->
+    <Style x:Key="Boton.Enlace" TargetType="{x:Type Button}" BasedOn="{StaticResource Button.Base}">
+        <Setter Property="Foreground" Value="#15733E" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="controls:ButtonAssist.EsPlano" Value="True" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="#14532D" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Botón de borde punteado ("Agregar producto", "Agregar fila") -->
+    <Style x:Key="Boton.Punteado" TargetType="{x:Type Button}" BasedOn="{StaticResource Button.Base}">
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="Background" Value="White" />
+        <Setter Property="Foreground" Value="#15733E" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Grid>
+                        <Rectangle RadiusX="8" RadiusY="8" Fill="{TemplateBinding Background}" Stroke="#94A3B8"
+                                   StrokeThickness="1" StrokeDashArray="4 3" />
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10,0" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Cerrar modal: 28 × 28 gris #f1f5f9 con X -->
+    <Style x:Key="Boton.CerrarModal" TargetType="{x:Type Button}" BasedOn="{StaticResource Button.Base}">
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Background" Value="#F1F5F9" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}" />
+        <Setter Property="controls:ButtonAssist.CornerRadius" Value="6" />
+        <Setter Property="ToolTip" Value="Cerrar" />
+    </Style>
+
+    <!-- Principal grande (.activities-primary-button): alto 42, radio 10, 13 px, sombra verde suave -->
+    <Style x:Key="Boton.PrincipalGrande" TargetType="{x:Type Button}" BasedOn="{StaticResource Boton.Primario}">
+        <Setter Property="MinHeight" Value="42" />
+        <Setter Property="Padding" Value="18,0" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="controls:ButtonAssist.CornerRadius" Value="10" />
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect Color="#15733E" Opacity="0.16" BlurRadius="12" ShadowDepth="4" Direction="270" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

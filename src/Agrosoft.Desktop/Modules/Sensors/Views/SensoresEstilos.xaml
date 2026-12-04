@@ -1,0 +1,170 @@
+<!--
+  Estilos de Sensores IoT (clases iot-*, sensor-* y detail-* de Sensores.tsx): verde #2F6B3F, paneles radio 11 con borde
+  #DDE3DD, títulos Outfit 800, botones de contorno de 32 px y campos de 38 px.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls">
+
+    <Style x:Key="Iot.Titulo" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+        <Setter Property="FontWeight" Value="ExtraBold" />
+        <Setter Property="FontSize" Value="32" />
+        <Setter Property="Foreground" Value="#233128" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="Iot.Subtitulo" TargetType="TextBlock">
+        <Setter Property="MaxWidth" Value="850" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="0,8,0,0" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="LineHeight" Value="20.8" />
+        <Setter Property="Foreground" Value="#6B746E" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="Iot.Primario" TargetType="Button" BasedOn="{StaticResource Boton.Primario}">
+        <Setter Property="MinHeight" Value="41" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Background" Value="#2F6B3F" />
+        <Setter Property="controls:ButtonAssist.CornerRadius" Value="9" />
+    </Style>
+    <Style x:Key="Iot.Contorno" TargetType="Button" BasedOn="{StaticResource Boton.Secundario}">
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Padding" Value="11,0" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="#455249" />
+        <Setter Property="BorderBrush" Value="#D6DDD7" />
+        <Setter Property="controls:ButtonAssist.CornerRadius" Value="8" />
+    </Style>
+    <Style x:Key="Iot.Peligro" TargetType="Button" BasedOn="{StaticResource Iot.Contorno}">
+        <Setter Property="Foreground" Value="#B92F2F" />
+        <Setter Property="BorderBrush" Value="#EFCACA" />
+    </Style>
+    <Style x:Key="Iot.Panel" TargetType="Border">
+        <Setter Property="CornerRadius" Value="11" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="#DDE3DD" />
+        <Setter Property="Background" Value="White" />
+    </Style>
+    <Style x:Key="Iot.Tarjeta" TargetType="Border" BasedOn="{StaticResource Iot.Panel}">
+        <Setter Property="Padding" Value="18" />
+        <Setter Property="Margin" Value="0,0,0,15" />
+    </Style>
+    <Style x:Key="Iot.TituloTarjeta" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="#2D3931" />
+    </Style>
+    <Style x:Key="Iot.AyudaTarjeta" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,4,0,0" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="Foreground" Value="#8A928D" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="Iot.Etiqueta" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,0,0,5" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="#5F6B62" />
+    </Style>
+    <!-- RegisterField: etiqueta con "*" rojo (Tag="*") u "(opcional)" gris (Tag="o") -->
+    <Style x:Key="Iot.Rotulo" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <TextBlock Margin="0,0,0,5" FontSize="10.5" FontWeight="Bold" Foreground="#5F6B62">
+                        <Run Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}" /><Run x:Name="Marca" Text="" />
+                    </TextBlock>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Tag" Value="*">
+                            <Setter TargetName="Marca" Property="Text" Value=" *" />
+                            <Setter TargetName="Marca" Property="Foreground" Value="#C73535" />
+                        </Trigger>
+                        <Trigger Property="Tag" Value="o">
+                            <Setter TargetName="Marca" Property="Text" Value=" (opcional)" />
+                            <Setter TargetName="Marca" Property="Foreground" Value="#9AA29C" />
+                            <Setter TargetName="Marca" Property="FontWeight" Value="Normal" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Iot.Ayuda" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,5,0,0" />
+        <Setter Property="FontSize" Value="9.5" />
+        <Setter Property="Foreground" Value="#929A94" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="Iot.Campo" TargetType="TextBox" BasedOn="{StaticResource Form.Campo}">
+        <Setter Property="Height" Value="38" />
+        <Setter Property="FontSize" Value="11.5" />
+    </Style>
+    <Style x:Key="Iot.Bloqueado" TargetType="TextBox" BasedOn="{StaticResource Iot.Campo}">
+        <Setter Property="IsReadOnly" Value="True" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Background" Value="#F1F5F9" />
+        <Setter Property="Foreground" Value="#64748B" />
+    </Style>
+    <Style x:Key="Iot.Selector" TargetType="ComboBox" BasedOn="{StaticResource Form.Selector}">
+        <Setter Property="Height" Value="38" />
+        <Setter Property="FontSize" Value="11.5" />
+    </Style>
+    <Style x:Key="Iot.Encabezado" TargetType="DataGridColumnHeader" BasedOn="{StaticResource Tabla.Encabezado}">
+        <Setter Property="FontSize" Value="9" />
+        <Setter Property="Padding" Value="11,9" />
+        <Setter Property="Background" Value="#F8FAF8" />
+        <Setter Property="Foreground" Value="#7C857F" />
+    </Style>
+    <Style x:Key="Iot.Celda" TargetType="DataGridCell" BasedOn="{StaticResource Tabla.Celda}">
+        <Setter Property="Padding" Value="11,10" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="Foreground" Value="#59635D" />
+    </Style>
+    <Style x:Key="Iot.EncabezadoAlertas" TargetType="DataGridColumnHeader" BasedOn="{StaticResource Iot.Encabezado}">
+        <Setter Property="Padding" Value="13,11" />
+        <Setter Property="Background" Value="#F6F8F6" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style x:Key="Iot.CeldaAlertas" TargetType="DataGridCell" BasedOn="{StaticResource Iot.Celda}">
+        <Setter Property="Padding" Value="13" />
+        <Setter Property="Foreground" Value="#566159" />
+    </Style>
+    <!-- Resumen (iot-stat): rótulo 10,5 y valor Outfit 800 24 -->
+    <Style x:Key="Iot.Resumen" TargetType="Border" BasedOn="{StaticResource Iot.Panel}">
+        <Setter Property="Padding" Value="17,15" />
+        <Setter Property="Margin" Value="0,0,13,0" />
+    </Style>
+    <Style x:Key="Iot.ResumenRotulo" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,0,0,5" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="#89918C" />
+    </Style>
+    <Style x:Key="Iot.ResumenValor" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+        <Setter Property="FontWeight" Value="ExtraBold" />
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="Foreground" Value="#28342C" />
+    </Style>
+    <!-- broker-fact / detail-fact -->
+    <DataTemplate x:Key="Iot.Dato">
+        <StackPanel Margin="0,0,10,12">
+            <TextBlock Text="{Binding Key}" Margin="0,0,0,3" FontSize="9" FontWeight="SemiBold" Foreground="#929A94" />
+            <TextBlock Text="{Binding Value}" FontSize="10.5" FontWeight="Bold" Foreground="#3F4A42" TextWrapping="Wrap" />
+        </StackPanel>
+    </DataTemplate>
+    <Style x:Key="Iot.Info" TargetType="Border">
+        <Setter Property="Margin" Value="0,10,0,0" />
+        <Setter Property="Padding" Value="10" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="#CFE4EE" />
+        <Setter Property="Background" Value="#EEF8FC" />
+        <Setter Property="TextElement.Foreground" Value="#42697A" />
+        <Setter Property="TextElement.FontSize" Value="9.5" />
+    </Style>
+</ResourceDictionary>

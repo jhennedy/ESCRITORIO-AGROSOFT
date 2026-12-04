@@ -1,0 +1,20 @@
+{
+  "profiles": {
+    "Agrosoft (datos simulados)": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development",
+        "Auth__Proveedor": "Mock",
+        "Datos__Modo": "Simulado"
+      }
+    },
+    "Agrosoft (API NestJS)": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development",
+        "Auth__Proveedor": "Api",
+        "Datos__Modo": "Api"
+      }
+    }
+  }
+}

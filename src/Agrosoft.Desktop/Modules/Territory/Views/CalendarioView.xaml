@@ -1,0 +1,315 @@
+<!--
+  Calendario y Tareas (Calendario.tsx): 4 indicadores por estado (filtran al pulsarlos), barra con mes, Mes / Lista,
+  filtro de estado y "Nueva tarea"; cuadrícula del mes (7 columnas, celdas de 90 px) o lista de tareas.
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Territory.Views.CalendarioView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Territory.ViewModels"
+             xmlns:views="clr-namespace:Agrosoft.Desktop.Modules.Territory.Views"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:CalendarioViewModel}"
+             d:DesignWidth="1060" d:DesignHeight="900">
+
+    <UserControl.Resources>
+        <!-- Botón de mes ‹ ›: 28 × 28, borde #e2e8f0, radio 6 -->
+        <Style x:Key="Cal.Navegar" TargetType="Button" BasedOn="{StaticResource Boton.Secundario}">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="controls:ButtonAssist.CornerRadius" Value="6" />
+        </Style>
+
+        <!-- Segmento Mes / Lista: 7×16, activo #dcfce7 / #15803d negrita -->
+        <Style x:Key="Cal.Segmento" TargetType="RadioButton">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="#475569" />
+            <Setter Property="Background" Value="White" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border Background="{TemplateBinding Background}" Padding="16,7">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter Property="Background" Value="#DCFCE7" />
+                                <Setter Property="Foreground" Value="#15803D" />
+                                <Setter Property="FontWeight" Value="Bold" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Botones de acción de la lista: 30 × 30, radio 6 -->
+        <Style x:Key="Cal.Accion" TargetType="Button" BasedOn="{StaticResource Boton.Icono}">
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Background" Value="#F8FAFC" />
+            <Setter Property="controls:ButtonAssist.CornerRadius" Value="6" />
+        </Style>
+
+        <!-- Día de la semana: 11 px negrita mayúsculas #94a3b8, relleno vertical 10 -->
+        <Style x:Key="Cal.Dia" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,10" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="#94A3B8" />
+            <Setter Property="TextAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="Cal.Meta" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="#94A3B8" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="4,0,16,0" />
+        </Style>
+
+        <Style x:Key="Cal.SoloMes" TargetType="FrameworkElement">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Vista}" Value="{x:Static vm:VistaCalendario.Mes}">
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Cal.SoloLista" TargetType="FrameworkElement">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Vista}" Value="{x:Static vm:VistaCalendario.Lista}">
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <!-- ═══ Indicadores por estado ═══ -->
+        <ItemsControl ItemsSource="{Binding Indicadores}" Margin="0,0,-12,20" Focusable="False">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="4" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:IndicadorTarea}">
+                    <Button Margin="0,0,12,0" Cursor="Hand" AutomationProperties.Name="{Binding Estilo.Texto, StringFormat='Filtrar {0}'}"
+                            Command="{Binding DataContext.AlternarFiltroCommand, RelativeSource={RelativeSource AncestorType=views:CalendarioView}}"
+                            CommandParameter="{Binding}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Tarjeta" CornerRadius="10" Padding="16,14" BorderThickness="1" Background="White" BorderBrush="#E2E8F0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <controls:Icon Data="{Binding Icono, Converter={StaticResource IconKeyToGeometry}}" Size="20"
+                                                       Foreground="{Binding Estilo.Tinta, Converter={StaticResource HexToBrush}}" VerticalAlignment="Center" />
+                                        <StackPanel Margin="12,0,0,0">
+                                            <TextBlock Text="{Binding Cantidad}" FontFamily="{StaticResource Font.Display}" FontWeight="ExtraBold" FontSize="20"
+                                                       Foreground="{Binding Estilo.Tinta, Converter={StaticResource HexToBrush}}" />
+                                            <TextBlock Text="{Binding Estilo.Texto}" FontSize="12" Foreground="#94A3B8" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Activo}" Value="True">
+                                        <Setter TargetName="Tarjeta" Property="Background" Value="{Binding Estilo.Fondo, Converter={StaticResource HexToBrush}}" />
+                                        <Setter TargetName="Tarjeta" Property="BorderBrush" Value="{Binding BordeActivo, Converter={StaticResource HexToBrush}}" />
+                                    </DataTrigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- ═══ Barra de herramientas ═══ -->
+        <Border Background="White" CornerRadius="10" Padding="16,12" Margin="0,0,0,16" BorderThickness="1" BorderBrush="#E2E8F0">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource Cal.Navegar}" Content="‹" FontSize="16" Command="{Binding MesAnteriorCommand}"
+                            AutomationProperties.Name="Mes anterior" />
+                    <TextBlock Text="{Binding TituloMes}" MinWidth="140" Margin="10,0" TextAlignment="Center" VerticalAlignment="Center"
+                               FontFamily="{StaticResource Font.Display}" FontWeight="Bold" FontSize="15" Foreground="#15803D" />
+                    <Button Style="{StaticResource Cal.Navegar}" Content="›" FontSize="16" Command="{Binding MesSiguienteCommand}"
+                            AutomationProperties.Name="Mes siguiente" />
+                </StackPanel>
+                <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Border BorderThickness="1" BorderBrush="#E2E8F0" CornerRadius="8" ClipToBounds="True" Margin="0,0,10,0" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource Cal.Segmento}" GroupName="VistaCalendario" AutomationProperties.Name="Vista mes"
+                                         IsChecked="{Binding Vista, Converter={StaticResource EnumBool}, ConverterParameter={x:Static vm:VistaCalendario.Mes}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <controls:Icon Data="{StaticResource Icon.CalendarDays}" Size="13" />
+                                    <TextBlock Text="Mes" Margin="5,0,0,0" />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource Cal.Segmento}" GroupName="VistaCalendario" AutomationProperties.Name="Vista lista"
+                                         IsChecked="{Binding Vista, Converter={StaticResource EnumBool}, ConverterParameter={x:Static vm:VistaCalendario.Lista}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <controls:Icon Data="{StaticResource Icon.AlignJustify}" Size="13" />
+                                    <TextBlock Text="Lista" Margin="5,0,0,0" />
+                                </StackPanel>
+                            </RadioButton>
+                        </StackPanel>
+                    </Border>
+                    <ComboBox Style="{StaticResource Form.Selector}" MinWidth="140" Margin="0,0,10,0" VerticalAlignment="Center"
+                              ItemsSource="{Binding OpcionesEstado}" DisplayMemberPath="Value" SelectedValuePath="Key"
+                              SelectedValue="{Binding FiltroEstado}" AutomationProperties.Name="Filtrar por estado" />
+                    <Button Style="{StaticResource Boton.PrimarioClaro}" MinHeight="32" Padding="16,0" VerticalAlignment="Center"
+                            Command="{Binding NuevaTareaCommand}" AutomationProperties.Name="Nueva tarea"
+                            Visibility="{Binding PuedeCrear, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Data="{StaticResource Icon.Plus}" Size="13" Foreground="White" />
+                            <TextBlock Text="Nueva tarea" Margin="6,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ═══ Vista Mes ═══ -->
+        <Border CornerRadius="12" Background="White" BorderThickness="1" BorderBrush="#E2E8F0" Style="{StaticResource Cal.SoloMes}">
+            <Border.Effect>
+                <DropShadowEffect Color="Black" Opacity="0.06" BlurRadius="4" ShadowDepth="1" Direction="270" />
+            </Border.Effect>
+            <Grid>
+                <StackPanel>
+                    <Border Background="#F8FAFC" BorderThickness="0,0,0,1" BorderBrush="#E2E8F0" CornerRadius="11,11,0,0">
+                        <UniformGrid Columns="7">
+                            <TextBlock Text="DOM" Style="{StaticResource Cal.Dia}" />
+                            <TextBlock Text="LUN" Style="{StaticResource Cal.Dia}" />
+                            <TextBlock Text="MAR" Style="{StaticResource Cal.Dia}" />
+                            <TextBlock Text="MIÉ" Style="{StaticResource Cal.Dia}" />
+                            <TextBlock Text="JUE" Style="{StaticResource Cal.Dia}" />
+                            <TextBlock Text="VIE" Style="{StaticResource Cal.Dia}" />
+                            <TextBlock Text="SÁB" Style="{StaticResource Cal.Dia}" />
+                        </UniformGrid>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding Celdas}" Margin="0,0,-1,0" Focusable="False" AutomationProperties.Name="Calendario del mes">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="7" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:CeldaCalendario}">
+                                <Border x:Name="Celda" MinHeight="90" Padding="6,8" BorderThickness="0,0,1,1" BorderBrush="#E2E8F0" Background="White">
+                                    <StackPanel Visibility="{Binding Dia, Converter={StaticResource NullOrEmptyToVisibility}}">
+                                        <Border x:Name="Circulo" Width="22" Height="22" CornerRadius="11" HorizontalAlignment="Left" Margin="0,0,0,4">
+                                            <TextBlock x:Name="Numero" Text="{Binding Dia}" FontSize="13" Foreground="#1E293B"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <ItemsControl ItemsSource="{Binding Tareas}" Focusable="False">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type vm:FilaTarea}">
+                                                    <Button Margin="0,0,0,2" Cursor="Hand" ToolTip="{Binding Tarea.Titulo}"
+                                                            AutomationProperties.Name="{Binding Tarea.Titulo}"
+                                                            Command="{Binding DataContext.VerTareaCommand, RelativeSource={RelativeSource AncestorType=views:CalendarioView}}"
+                                                            CommandParameter="{Binding Tarea}">
+                                                        <Button.Template>
+                                                            <ControlTemplate TargetType="Button">
+                                                                <Border CornerRadius="4" Padding="5,2" Background="{Binding Estado.Fondo, Converter={StaticResource HexToBrush}}">
+                                                                    <TextBlock Text="{Binding Tarea.Titulo}" FontSize="10" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                                                               Foreground="{Binding Estado.Tinta, Converter={StaticResource HexToBrush}}" />
+                                                                </Border>
+                                                            </ControlTemplate>
+                                                        </Button.Template>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Text="{Binding Mas}" FontSize="10" Foreground="#94A3B8"
+                                                   Visibility="{Binding Mas, Converter={StaticResource NullOrEmptyToVisibility}}" />
+                                    </StackPanel>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding EsHoy}" Value="True">
+                                        <Setter TargetName="Celda" Property="Background" Value="#F0FDF4" />
+                                        <Setter TargetName="Circulo" Property="Background" Value="#16A34A" />
+                                        <Setter TargetName="Numero" Property="Foreground" Value="White" />
+                                        <Setter TargetName="Numero" Property="FontWeight" Value="ExtraBold" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ═══ Vista Lista ═══ -->
+        <StackPanel Style="{StaticResource Cal.SoloLista}">
+            <ItemsControl ItemsSource="{Binding Lista}" Focusable="False" AutomationProperties.Name="Lista de tareas">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:FilaTarea}">
+                        <Border Background="White" CornerRadius="10" Padding="18,14" Margin="0,0,0,10" BorderThickness="1" BorderBrush="#E2E8F0">
+                            <DockPanel>
+                                <controls:Icon DockPanel.Dock="Left" Data="{Binding Icono, Converter={StaticResource IconKeyToGeometry}}" Size="20"
+                                               Foreground="{Binding Estado.Tinta, Converter={StaticResource HexToBrush}}" VerticalAlignment="Top" Margin="0,2,14,0" />
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="14,0,0,0">
+                                    <Button Style="{StaticResource Cal.Accion}" ToolTip="Editar" Margin="0,0,4,0"
+                                            AutomationProperties.Name="{Binding Tarea.Titulo, StringFormat='Editar {0}'}"
+                                            Command="{Binding DataContext.EditarTareaCommand, RelativeSource={RelativeSource AncestorType=views:CalendarioView}}"
+                                            CommandParameter="{Binding Tarea}"
+                                            Visibility="{Binding DataContext.PuedeEditar, RelativeSource={RelativeSource AncestorType=views:CalendarioView}, Converter={StaticResource BoolToVisibility}}">
+                                        <controls:Icon Data="{StaticResource Icon.Pencil}" Size="13" />
+                                    </Button>
+                                    <Button Style="{StaticResource Cal.Accion}" Background="#FFF5F5" BorderBrush="#FECACA" Foreground="#DC2626" ToolTip="Eliminar"
+                                            AutomationProperties.Name="{Binding Tarea.Titulo, StringFormat='Eliminar {0}'}"
+                                            Command="{Binding DataContext.EliminarTareaCommand, RelativeSource={RelativeSource AncestorType=views:CalendarioView}}"
+                                            CommandParameter="{Binding Tarea}"
+                                            Visibility="{Binding DataContext.PuedeEliminar, RelativeSource={RelativeSource AncestorType=views:CalendarioView}, Converter={StaticResource BoolToVisibility}}">
+                                        <controls:Icon Data="{StaticResource Icon.Trash2}" Size="13" />
+                                    </Button>
+                                </StackPanel>
+                                <Button Cursor="Hand" AutomationProperties.Name="{Binding Tarea.Titulo, StringFormat='Ver {0}'}"
+                                        Command="{Binding DataContext.VerTareaCommand, RelativeSource={RelativeSource AncestorType=views:CalendarioView}}"
+                                        CommandParameter="{Binding Tarea}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <StackPanel Background="Transparent">
+                                                <DockPanel Margin="0,0,0,4">
+                                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                                                        <controls:Insignia Texto="{Binding Prioridad.Texto}" Fondo="{Binding Prioridad.Fondo}" Tinta="{Binding Prioridad.Tinta}" Margin="0,0,6,0" />
+                                                        <controls:Insignia Texto="{Binding Estado.Texto}" Fondo="{Binding Estado.Fondo}" Tinta="{Binding Estado.Tinta}" />
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding Tarea.Titulo}" FontFamily="{StaticResource Font.Display}" FontWeight="Bold" FontSize="14"
+                                                               Foreground="#15803D" TextWrapping="Wrap" Margin="0,0,10,0" />
+                                                </DockPanel>
+                                                <TextBlock Text="{Binding Tarea.Descripcion}" FontSize="12" Foreground="#475569" Margin="0,0,0,4" TextWrapping="Wrap" />
+                                                <WrapPanel>
+                                                    <controls:Icon Data="{StaticResource Icon.Sprout}" Size="11" Foreground="#94A3B8" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{Binding Tarea.Unidad}" Style="{StaticResource Cal.Meta}" />
+                                                    <controls:Icon Data="{StaticResource Icon.User}" Size="11" Foreground="#94A3B8" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{Binding Tarea.Responsable}" Style="{StaticResource Cal.Meta}" />
+                                                    <controls:Icon Data="{StaticResource Icon.Calendar}" Size="11" Foreground="#94A3B8" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{Binding FechaHora}" Style="{StaticResource Cal.Meta}" />
+                                                </WrapPanel>
+                                            </StackPanel>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Border Background="White" CornerRadius="12" Padding="40" BorderThickness="1" BorderBrush="#E2E8F0"
+                    Visibility="{Binding ListaVacia, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel HorizontalAlignment="Center">
+                    <controls:Icon Data="{StaticResource Icon.CalendarDays}" Size="40" Foreground="#CBD5E1" HorizontalAlignment="Center" Margin="0,0,0,10" />
+                    <TextBlock Text="No hay tareas con los filtros seleccionados" FontSize="13" Foreground="#94A3B8" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

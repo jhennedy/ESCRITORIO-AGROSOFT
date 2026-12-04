@@ -1,0 +1,117 @@
+<!-- Estilos del control fitosanitario (Incidencias.tsx y Tratamientos.tsx). -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Agrosoft.Desktop.Shared.Controls">
+
+    <!-- Pestaña de navegación: 12 px, subrayado 2 px #15733e -->
+    <Style x:Key="Fito.Pestana" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="#64748B" />
+        <Setter Property="Margin" Value="0,0,24,0" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" Padding="2,0,2,11" BorderThickness="0,0,0,2" BorderBrush="Transparent" Background="Transparent">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Tag" Value="Activa">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="#15733E" />
+                            <Setter Property="Foreground" Value="#15733E" />
+                            <Setter Property="FontWeight" Value="Bold" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Fito.Etiqueta" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,0,0,5" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="#606263" />
+    </Style>
+    <Style x:Key="Fito.EtiquetaRequerida" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <TextBlock Margin="0,0,0,5" FontSize="12" FontWeight="SemiBold" Foreground="#606263">
+                        <Run Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}" /><Run Text=" *" Foreground="#DC2626" />
+                    </TextBlock>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Fito.Campo" TargetType="TextBox" BasedOn="{StaticResource Form.Campo}">
+        <Setter Property="Height" Value="38" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Background" Value="#FAFAFA" />
+        <Setter Property="BorderBrush" Value="#E5E6E6" />
+    </Style>
+    <Style x:Key="Fito.Bloqueado" TargetType="TextBox" BasedOn="{StaticResource Fito.Campo}">
+        <Setter Property="IsReadOnly" Value="True" />
+        <Setter Property="Background" Value="#F1F5F9" />
+        <Setter Property="Foreground" Value="#64748B" />
+    </Style>
+    <Style x:Key="Fito.Selector" TargetType="ComboBox" BasedOn="{StaticResource Form.Selector}">
+        <Setter Property="Height" Value="38" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Background" Value="#FAFAFA" />
+        <Setter Property="BorderBrush" Value="#E5E6E6" />
+    </Style>
+    <Style x:Key="Fito.Fecha" TargetType="DatePicker" BasedOn="{StaticResource Form.Fecha}">
+        <Setter Property="Height" Value="38" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style x:Key="Fito.Primario" TargetType="Button" BasedOn="{StaticResource Boton.Primario}">
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="Padding" Value="18,0" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style x:Key="Fito.Secundario" TargetType="Button" BasedOn="{StaticResource Boton.Secundario}">
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="Padding" Value="18,0" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style x:Key="Fito.TituloCreacion" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="Foreground" Value="#0F172A" />
+    </Style>
+    <Style x:Key="Fito.SubtituloCreacion" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,6,0,0" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="#64748B" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="Fito.TarjetaCreacion" TargetType="Border">
+        <Setter Property="Padding" Value="26" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="#E2E8F0" />
+        <Setter Property="Background" Value="White" />
+    </Style>
+    <Style x:Key="Fito.Error" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,12,0,0" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="Foreground" Value="#DC2626" />
+        <Setter Property="Visibility" Value="{Binding Text, RelativeSource={RelativeSource Self}, Converter={StaticResource NullOrEmptyToVisibility}}" />
+    </Style>
+
+    <!-- Dato de detalle: rótulo pequeño gris y valor -->
+    <DataTemplate x:Key="Fito.Dato">
+        <StackPanel Margin="0,0,14,14">
+            <TextBlock Text="{Binding Key}" FontSize="11" Foreground="#9FA1A2" Margin="0,0,0,2" />
+            <TextBlock Text="{Binding Value}" FontSize="13" FontWeight="SemiBold" Foreground="#404142" TextWrapping="Wrap" />
+        </StackPanel>
+    </DataTemplate>
+</ResourceDictionary>

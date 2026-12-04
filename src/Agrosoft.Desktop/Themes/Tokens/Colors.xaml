@@ -1,0 +1,124 @@
+<!--
+  Tokens de color tomados del prototipo de Figma Make (styles.css :root, Layout.tsx y Login.tsx).
+  Los colores rgba de CSS se expresan como #AARRGGBB (alfa = opacidad x 255).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Verde de marca (escala green de Tailwind) -->
+    <Color x:Key="Color.Green950">#052E16</Color>
+    <Color x:Key="Color.Green900">#14532D</Color>
+    <Color x:Key="Color.Green800">#166534</Color>
+    <Color x:Key="Color.Green700">#15803D</Color>
+    <Color x:Key="Color.Green600">#16A34A</Color>
+    <Color x:Key="Color.Green500">#22C55E</Color>
+    <Color x:Key="Color.Green400">#4ADE80</Color>
+    <Color x:Key="Color.Green300">#86EFAC</Color>
+    <Color x:Key="Color.Green200">#BBF7D0</Color>
+    <Color x:Key="Color.Green100">#DCFCE7</Color>
+    <Color x:Key="Color.Green50">#F0FDF4</Color>
+    <Color x:Key="Color.Sidebar">#15733E</Color>
+    <Color x:Key="Color.SidebarActivo">#186438</Color>
+
+    <!-- Neutros (escala slate) -->
+    <Color x:Key="Color.Slate900">#0F172A</Color>
+    <Color x:Key="Color.Slate800">#1E293B</Color>
+    <Color x:Key="Color.Slate700">#334155</Color>
+    <Color x:Key="Color.Slate600">#475569</Color>
+    <Color x:Key="Color.Slate500">#64748B</Color>
+    <Color x:Key="Color.Slate400">#94A3B8</Color>
+    <Color x:Key="Color.Slate300">#CBD5E1</Color>
+    <Color x:Key="Color.Slate200">#E2E8F0</Color>
+    <Color x:Key="Color.Slate100">#F1F5F9</Color>
+    <Color x:Key="Color.Slate50">#F8FAFC</Color>
+
+    <!-- Estados -->
+    <Color x:Key="Color.Danger">#DC2626</Color>
+    <Color x:Key="Color.DangerBg">#FEE2E2</Color>
+    <Color x:Key="Color.DangerBorde">#FCA5A5</Color>
+    <Color x:Key="Color.Warn">#F59E0B</Color>
+    <Color x:Key="Color.WarnBg">#FEF3C7</Color>
+    <Color x:Key="Color.WarnTexto">#92400E</Color>
+    <Color x:Key="Color.WarnBorde">#FDE68A</Color>
+    <Color x:Key="Color.Info">#0284C7</Color>
+    <Color x:Key="Color.InfoBg">#E0F2FE</Color>
+    <Color x:Key="Color.InfoBorde">#BAE6FD</Color>
+
+    <!-- Pinceles semánticos de la aplicación -->
+    <SolidColorBrush x:Key="Brush.Primary" Color="{StaticResource Color.Green600}" />
+    <SolidColorBrush x:Key="Brush.PrimaryDark" Color="{StaticResource Color.Green700}" />
+    <SolidColorBrush x:Key="Brush.PrimaryDeep" Color="{StaticResource Color.Green900}" />
+    <SolidColorBrush x:Key="Brush.PrimaryTint" Color="{StaticResource Color.Green50}" />
+    <SolidColorBrush x:Key="Brush.PrimarySoft" Color="{StaticResource Color.Green100}" />
+    <SolidColorBrush x:Key="Brush.PrimaryBorde" Color="{StaticResource Color.Green200}" />
+
+    <SolidColorBrush x:Key="Brush.AppBackground" Color="#F8F9FA" />
+    <SolidColorBrush x:Key="Brush.PageBackground" Color="{StaticResource Color.Slate50}" />
+    <SolidColorBrush x:Key="Brush.Card" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Brush.Border" Color="{StaticResource Color.Slate200}" />
+    <SolidColorBrush x:Key="Brush.Divider" Color="{StaticResource Color.Slate100}" />
+
+    <SolidColorBrush x:Key="Brush.TextStrong" Color="{StaticResource Color.Slate900}" />
+    <SolidColorBrush x:Key="Brush.Text" Color="{StaticResource Color.Slate800}" />
+    <SolidColorBrush x:Key="Brush.TextBody" Color="{StaticResource Color.Slate700}" />
+    <SolidColorBrush x:Key="Brush.Text2" Color="{StaticResource Color.Slate600}" />
+    <SolidColorBrush x:Key="Brush.TextMuted" Color="{StaticResource Color.Slate500}" />
+    <SolidColorBrush x:Key="Brush.Text3" Color="{StaticResource Color.Slate400}" />
+    <SolidColorBrush x:Key="Brush.TextFaint" Color="{StaticResource Color.Slate300}" />
+    <SolidColorBrush x:Key="Brush.Subtle" Color="{StaticResource Color.Slate100}" />
+    <SolidColorBrush x:Key="Brush.SubtleHover" Color="{StaticResource Color.Slate200}" />
+    <SolidColorBrush x:Key="Brush.MenuHover" Color="{StaticResource Color.Slate50}" />
+
+    <SolidColorBrush x:Key="Brush.Danger" Color="{StaticResource Color.Danger}" />
+    <SolidColorBrush x:Key="Brush.DangerBg" Color="{StaticResource Color.DangerBg}" />
+    <SolidColorBrush x:Key="Brush.DangerBorde" Color="{StaticResource Color.DangerBorde}" />
+    <SolidColorBrush x:Key="Brush.DangerHover" Color="#FEF2F2" />
+    <SolidColorBrush x:Key="Brush.WarnBg" Color="{StaticResource Color.WarnBg}" />
+    <SolidColorBrush x:Key="Brush.WarnTexto" Color="{StaticResource Color.WarnTexto}" />
+    <SolidColorBrush x:Key="Brush.WarnBorde" Color="{StaticResource Color.WarnBorde}" />
+    <SolidColorBrush x:Key="Brush.Info" Color="{StaticResource Color.Info}" />
+    <SolidColorBrush x:Key="Brush.InfoBg" Color="{StaticResource Color.InfoBg}" />
+    <SolidColorBrush x:Key="Brush.InfoBorde" Color="{StaticResource Color.InfoBorde}" />
+    <SolidColorBrush x:Key="Brush.Overlay" Color="#66000000" />
+
+    <!-- Menú lateral (Layout.tsx) -->
+    <SolidColorBrush x:Key="Brush.Sidebar" Color="{StaticResource Color.Sidebar}" />
+    <SolidColorBrush x:Key="Brush.Sidebar.GrupoActivo" Color="{StaticResource Color.SidebarActivo}" />
+    <SolidColorBrush x:Key="Brush.Sidebar.DashboardActivo" Color="#2E4ADE80" />
+    <SolidColorBrush x:Key="Brush.Sidebar.DashboardBorde" Color="#3886EFAC" />
+    <SolidColorBrush x:Key="Brush.Sidebar.DirectoActivo" Color="#294ADE80" />
+    <SolidColorBrush x:Key="Brush.Sidebar.InferiorActivo" Color="#14FFFFFF" />
+    <SolidColorBrush x:Key="Brush.Sidebar.Hover" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="Brush.Sidebar.Divisor" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="Brush.Sidebar.ZonaInferior" Color="#29052E16" />
+    <SolidColorBrush x:Key="Brush.Sidebar.Texto" Color="#B8FFFFFF" />
+    <SolidColorBrush x:Key="Brush.Sidebar.TextoDashboard" Color="#ADFFFFFF" />
+    <SolidColorBrush x:Key="Brush.Sidebar.TextoInferior" Color="#A3FFFFFF" />
+    <SolidColorBrush x:Key="Brush.Sidebar.Icono" Color="#94FFFFFF" />
+    <SolidColorBrush x:Key="Brush.Sidebar.IconoActivo" Color="{StaticResource Color.Green300}" />
+    <SolidColorBrush x:Key="Brush.Sidebar.Chevron" Color="#7AFFFFFF" />
+    <SolidColorBrush x:Key="Brush.Sidebar.Subtitulo" Color="#85FFFFFF" />
+    <SolidColorBrush x:Key="Brush.Sidebar.Salir" Color="#B8FECACA" />
+    <SolidColorBrush x:Key="Brush.Sidebar.SalirHover" Color="#F87171" />
+    <SolidColorBrush x:Key="Brush.Sidebar.Punto" Color="{StaticResource Color.Green400}" />
+
+    <!-- Login (Login.tsx) -->
+    <LinearGradientBrush x:Key="Brush.Login.Panel" StartPoint="0.33,0" EndPoint="0.67,1">
+        <GradientStop Offset="0" Color="{StaticResource Color.Green900}" />
+        <GradientStop Offset="0.6" Color="{StaticResource Color.Green800}" />
+        <GradientStop Offset="1" Color="{StaticResource Color.Green700}" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Brush.Button.Primary" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0" Color="{StaticResource Color.Green700}" />
+        <GradientStop Offset="1" Color="{StaticResource Color.Green600}" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Brush.Login.Titulo" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Brush.Login.Subtitulo" Color="#80FFFFFF" />
+    <SolidColorBrush x:Key="Brush.Login.Parrafo" Color="#A6FFFFFF" />
+    <SolidColorBrush x:Key="Brush.Login.Institucion" Color="#8CFFFFFF" />
+    <SolidColorBrush x:Key="Brush.Login.Copyright" Color="#4DFFFFFF" />
+    <SolidColorBrush x:Key="Brush.Login.Divisor" Color="#1AFFFFFF" />
+
+    <!-- Avatar de usuario en la barra superior -->
+    <SolidColorBrush x:Key="Brush.Avatar" Color="{StaticResource Color.Green700}" />
+</ResourceDictionary>

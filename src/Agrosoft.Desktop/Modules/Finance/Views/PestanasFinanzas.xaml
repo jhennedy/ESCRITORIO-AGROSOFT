@@ -1,0 +1,17 @@
+<!-- FinanceTop: pestañas "Finanzas" / "Metas de producción" que navegan entre ambas páginas. Tag = pestaña activa. -->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Finance.Views.PestanasFinanzas"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:nav="clr-namespace:Agrosoft.Desktop.Navigation.Models"
+             x:Name="Raiz">
+    <Border Style="{StaticResource Pestanas.Barra}" Margin="0,0,0,20">
+        <WrapPanel>
+            <RadioButton Style="{StaticResource Pestana}" Content="Finanzas"
+                         IsChecked="{Binding EsMetas, ElementName=Raiz, Converter={StaticResource InverseBool}, Mode=OneWay}"
+                         Command="{Binding IrACommand}" CommandParameter="{x:Static nav:PageKey.Finanzas}" />
+            <RadioButton Style="{StaticResource Pestana}" Content="Metas de producción"
+                         IsChecked="{Binding EsMetas, ElementName=Raiz, Mode=OneWay}"
+                         Command="{Binding IrACommand}" CommandParameter="{x:Static nav:PageKey.Metas}" />
+        </WrapPanel>
+    </Border>
+</UserControl>

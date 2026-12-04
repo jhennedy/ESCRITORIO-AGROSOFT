@@ -1,0 +1,298 @@
+<!--
+  Dashboard del ADMINISTRADOR: panel de sensores (SensorDashboard.tsx del prototipo de Figma Make).
+-->
+<UserControl x:Class="Agrosoft.Desktop.Modules.Dashboard.Views.Administrador.DashboardAdministradorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:charts="clr-namespace:Agrosoft.Desktop.Shared.Controls.Charts"
+             xmlns:vm="clr-namespace:Agrosoft.Desktop.Modules.Dashboard.ViewModels.Administrador"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:DashboardAdministradorViewModel}"
+             d:DesignWidth="1060" d:DesignHeight="1100">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Agrosoft;component/Modules/Dashboard/Views/Shared/DashboardEstilos.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <Style x:Key="Dash.Th" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="Foreground" Value="{StaticResource Dash.Gray900}" />
+                <Setter Property="Margin" Value="12,8" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="0.625*" />
+                <ColumnDefinition Width="20" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Columna izquierda -->
+            <StackPanel>
+                <!-- Último valor por variable: 2 columnas para que el número y su unidad se lean completos
+                     (en 4 columnas la tarjeta medía ~110 px y el valor se cortaba). Solo nombre y dato. -->
+                <ItemsControl ItemsSource="{Binding Variables}" Margin="0,0,-12,-12" Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="2" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:VariableItem}">
+                            <Border Margin="0,0,12,12" MinHeight="96" Padding="16,14" Background="White"
+                                    BorderBrush="{StaticResource Dash.Gray200}" BorderThickness="1" CornerRadius="12"
+                                    AutomationProperties.Name="{Binding Nombre}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Nombre}" FontFamily="{StaticResource Font.Display}" FontSize="14" FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis" Foreground="{StaticResource Dash.Slate700}" />
+                                    <TextBlock Margin="0,14,0,0" Foreground="{StaticResource Brush.TextStrong}" TextTrimming="CharacterEllipsis">
+                                        <Run Text="{Binding Valor, Mode=OneWay}" FontSize="24" FontWeight="SemiBold" />
+                                        <Run Text="{Binding Unidad, Mode=OneWay}" FontSize="13" Foreground="{StaticResource Dash.Slate600}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Estado de conexión -->
+                <Border Style="{StaticResource Dash.Panel}" Margin="0,20,0,0" MinHeight="472">
+                    <StackPanel>
+                        <TextBlock Text="Estado de conexión de sensores" Style="{StaticResource Dash.PanelTitulo}" />
+                        <Grid Height="280" MaxWidth="360" Margin="0,20,0,0"
+                              AutomationProperties.Name="Estado de conexión de los sensores">
+                            <charts:DonutChart Segmentos="{Binding SegmentosConexion}" RadioInterior="74" RadioExterior="110"
+                                               AnguloInicio="215" AnguloSeparacion="1" CentroVertical="0.47" />
+                            <StackPanel Margin="0,101,0,0" VerticalAlignment="Top" HorizontalAlignment="Center"
+                                        IsHitTestVisible="False">
+                                <TextBlock Text="{Binding TotalSensores}" HorizontalAlignment="Center" FontSize="36"
+                                           FontWeight="SemiBold" Foreground="{StaticResource Dash.Gray900}" />
+                                <TextBlock Text="sensores" HorizontalAlignment="Center" FontSize="12"
+                                           Foreground="{StaticResource Dash.Slate600}" />
+                            </StackPanel>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding LeyendaConexion}" Margin="0,8,0,0" HorizontalAlignment="Center"
+                                      Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" Margin="6,0">
+                                        <Rectangle Width="12" Height="12" Fill="{Binding ColorHex, Converter={StaticResource HexToBrush}}" />
+                                        <TextBlock Margin="4,0,0,0" FontSize="12" Foreground="{StaticResource Dash.Slate700}">
+                                            <Run Text="{Binding Nombre, Mode=OneWay}" /><Run Text=": " /><Run Text="{Binding Valor, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Columna derecha -->
+            <StackPanel Grid.Column="2">
+                <Border Style="{StaticResource Dash.Panel}" MinHeight="296">
+                    <StackPanel>
+                        <TextBlock Text="Lecturas en tiempo real" Style="{StaticResource Dash.PanelTitulo}" />
+                        <TextBlock Text="Valores mínimos, máximos y lecturas fuera de umbral" Margin="0,8,0,0"
+                                   FontSize="14" Foreground="{StaticResource Dash.Slate600}" TextWrapping="Wrap" />
+                        <!-- Gráfica en tiempo real de la variable elegida, con la franja del rango óptimo (umbral) -->
+                        <StackPanel Margin="0,14,0,0" Visibility="{Binding HayLecturas24h, Converter={StaticResource BoolToVisibility}}">
+                            <ListBox ItemsSource="{Binding Lecturas24h}" SelectedItem="{Binding Seleccionada}"
+                                     BorderThickness="0" Background="Transparent" Padding="0"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     AutomationProperties.Name="Variable de la gráfica">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="AutomationProperties.Name" Value="{Binding Variable}" />
+                                        <Setter Property="Cursor" Value="Hand" />
+                                        <Setter Property="Margin" Value="0,0,8,6" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border x:Name="Chip" Padding="12,5" CornerRadius="14" BorderThickness="1"
+                                                            Background="White" BorderBrush="{StaticResource Dash.Gray200}">
+                                                        <TextBlock x:Name="Texto" Text="{Binding Variable}" FontSize="13" FontWeight="SemiBold"
+                                                                   Foreground="{StaticResource Dash.Slate700}" />
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="Chip" Property="Background" Value="#F0FDF4" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsSelected" Value="True">
+                                                            <Setter TargetName="Chip" Property="Background" Value="#15803D" />
+                                                            <Setter TargetName="Chip" Property="BorderBrush" Value="#15803D" />
+                                                            <Setter TargetName="Texto" Property="Foreground" Value="White" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                            </ListBox>
+
+                            <StackPanel DataContext="{Binding Seleccionada}">
+                                <TextBlock Margin="0,4,0,0" FontSize="12" Foreground="{StaticResource Dash.Slate600}" TextTrimming="CharacterEllipsis">
+                                    <Run Text="{Binding Sensor, Mode=OneWay}" /><Run Text=" · últimas lecturas, se actualiza cada 10 s" />
+                                </TextBlock>
+                                <Grid Height="210" Margin="0,8,0,0">
+                                    <charts:GraficoLineaRango Puntos="{Binding Puntos}" Minimo="{Binding RangoMinimo}" Maximo="{Binding RangoMaximo}"
+                                                              Medida="{Binding Unidad}" AutomationProperties.Name="Gráfica de lecturas en tiempo real" />
+                                    <TextBlock Text="Esperando lecturas de este sensor..." HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               FontSize="13" Foreground="{StaticResource Dash.Slate600}"
+                                               Visibility="{Binding HayPuntos, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                                </Grid>
+                                <!-- Resumen de las últimas 24 horas -->
+                                <WrapPanel Margin="0,10,0,0">
+                                    <WrapPanel.Resources>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="FontSize" Value="13" />
+                                            <Setter Property="Margin" Value="0,0,18,4" />
+                                            <Setter Property="Foreground" Value="{StaticResource Dash.Slate600}" />
+                                        </Style>
+                                    </WrapPanel.Resources>
+                                    <TextBlock>Ahora: <Run Text="{Binding Ahora, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource Brush.TextStrong}" /></TextBlock>
+                                    <TextBlock>Mín. 24 h: <Run Text="{Binding Minimo, Mode=OneWay}" Foreground="{StaticResource Brush.TextStrong}" /></TextBlock>
+                                    <TextBlock>Máx. 24 h: <Run Text="{Binding Maximo, Mode=OneWay}" Foreground="{StaticResource Brush.TextStrong}" /></TextBlock>
+                                    <TextBlock>Rango óptimo: <Run Text="{Binding Rango, Mode=OneWay}" Foreground="{StaticResource Brush.TextStrong}" /></TextBlock>
+                                    <TextBlock>Fuera de umbral (24 h):
+                                        <Run Text="{Binding Fuera, Mode=OneWay}" FontWeight="SemiBold">
+                                            <Run.Style>
+                                                <Style TargetType="Run">
+                                                    <Setter Property="Foreground" Value="#15803D" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HayFuera}" Value="True">
+                                                            <Setter Property="Foreground" Value="#C2412D" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Run.Style>
+                                        </Run>
+                                    </TextBlock>
+                                </WrapPanel>
+                            </StackPanel>
+                        </StackPanel>
+                        <TextBlock Text="No hay sensores conectados: aquí aparecerán el valor actual, el mínimo y el máximo de las últimas 24 horas de cada variable."
+                                   Margin="0,40,0,0" FontSize="13" Foreground="{StaticResource Dash.Slate600}" TextWrapping="Wrap" TextAlignment="Center"
+                                   Visibility="{Binding MostrarSinLecturas, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Dash.Panel}" Margin="0,20,0,0" MinHeight="296">
+                    <StackPanel>
+                        <TextBlock Text="Alertas por lote y tipo" Style="{StaticResource Dash.PanelTitulo}" />
+                        <charts:StackedBarChart Height="195" Margin="0,16,0,0"
+                                                Categorias="{Binding CategoriasAlertas}" Series="{Binding SeriesAlertas}"
+                                                AutomationProperties.Name="Alertas por lote y tipo" />
+                        <ItemsControl ItemsSource="{Binding LeyendaAlertas}" Margin="0,8,0,0" HorizontalAlignment="Center"
+                                      Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" Margin="8,0">
+                                        <Rectangle Width="10" Height="10" Fill="{Binding ColorHex, Converter={StaticResource HexToBrush}}" />
+                                        <TextBlock Text="{Binding Nombre}" Margin="4,0,0,0" FontSize="12"
+                                                   Foreground="{StaticResource Dash.Slate700}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <!-- Registro de mediciones -->
+        <Border Style="{StaticResource Dash.Panel}" Margin="0,20,0,0" MinHeight="390">
+            <StackPanel>
+                <TextBlock Text="Registro de mediciones" Style="{StaticResource Dash.PanelTitulo}" />
+                <Grid Margin="0,16,0,0" MinWidth="720">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Column="0" Text="Sensor" Style="{StaticResource Dash.Th}" />
+                    <TextBlock Grid.Column="1" Text="Variable" Style="{StaticResource Dash.Th}" />
+                    <TextBlock Grid.Column="2" Text="Medición" Style="{StaticResource Dash.Th}" />
+                    <TextBlock Grid.Column="3" Text="Límite" Style="{StaticResource Dash.Th}" />
+                    <TextBlock Grid.Column="4" Text="Fecha" Style="{StaticResource Dash.Th}" />
+                    <TextBlock Grid.Column="5" Text="Hora" Style="{StaticResource Dash.Th}" />
+                    <TextBlock Grid.Column="6" Text="Estado" Style="{StaticResource Dash.Th}" />
+
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="7" Height="290" Text="Esperando mediciones de los sensores..."
+                               FontSize="14" Foreground="{StaticResource Dash.Slate600}" TextAlignment="Center"
+                               Padding="0,136,0,0"
+                               Visibility="{Binding HayMediciones, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                    <ItemsControl Grid.Row="1" Grid.ColumnSpan="7" ItemsSource="{Binding Mediciones}" Focusable="False"
+                                  Visibility="{Binding HayMediciones, Converter={StaticResource BoolToVisibility}}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:MedicionItem}">
+                                <Grid>
+                                    <Grid.Resources>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="FontSize" Value="14" />
+                                            <Setter Property="Margin" Value="12,8" />
+                                            <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+                                            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                        </Style>
+                                    </Grid.Resources>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding Sensor}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Variable}" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Medicion}" />
+                                    <TextBlock Grid.Column="3" Text="{Binding Limite}" />
+                                    <TextBlock Grid.Column="4" Text="{Binding Fecha}" />
+                                    <TextBlock Grid.Column="5" Text="{Binding Hora}" />
+                                    <TextBlock Grid.Column="6" Text="{Binding Estado}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <TextBlock Style="{StaticResource Dash.Nota}"
+                   Text="Vista de prototipo: conexión y alertas de demostración. Sin fuente de mediciones en vivo conectada."
+                   Visibility="{Binding EsDemostracion, Converter={StaticResource BoolToVisibility}}" />
+    </StackPanel>
+</UserControl>
