@@ -82,10 +82,10 @@ public sealed partial class LoginViewModel
     public bool RegistroSimulado => _registroCuentas?.EsSimulado ?? true;
 
     /// <summary>
-    /// Aviso tras verificar el correo. Con la API la cuenta queda por aprobar (decisión RG3 del 2026-12-03), así que no
-    /// se dice «Ya puedes iniciar sesión».
+    /// Aviso tras verificar el correo. Con la API el Aprendiz queda activo (cambio del 2026-12-04), pero el Encargado
+    /// técnico queda por aprobar (RG3), así que a él no se le dice «Ya puedes iniciar sesión».
     /// </summary>
-    public string TextoCorreoVerificado => RegistroSimulado
+    public string TextoCorreoVerificado => RegistroSimulado || RegRol == "aprendiz"
         ? "Correo verificado. Ya puedes iniciar sesión con tu cuenta."
         : "Correo verificado. Un administrador revisará tu solicitud antes de activar el acceso.";
 
@@ -116,6 +116,7 @@ public sealed partial class LoginViewModel
     public partial string RegIdentificacion { get; set; } = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TextoCorreoVerificado))]
     public partial string RegRol { get; set; } = "aprendiz";
 
     [ObservableProperty]

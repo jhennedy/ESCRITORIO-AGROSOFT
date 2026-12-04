@@ -187,6 +187,9 @@ public class AccesoViewModelTests
         Assert.True(vm.CorreoVerificado);
         Assert.Equal("nuevo@agrosoft.co", vm.Correo);
         Assert.Equal("verificar:nuevo@agrosoft.co|AB3K9Z", registro.Llamadas[^1]);
+        // El Aprendiz ya no necesita aprobación; el Encargado técnico sí.
+        Assert.Equal("Correo verificado. Ya puedes iniciar sesión con tu cuenta.", vm.TextoCorreoVerificado);
+        vm.RegRol = "productor";
         Assert.Equal("Correo verificado. Un administrador revisará tu solicitud antes de activar el acceso.", vm.TextoCorreoVerificado);
     }
 

@@ -78,7 +78,7 @@ En modo API se oculta «Simulación: usa el código 123456. No se envían correo
 | Paso | Llamada (pública, sin token) | Qué hace el backend |
 |---|---|---|
 | «Crear cuenta» | `POST auth/register` (CreateUsuarioDto) | Crea la cuenta con estado `pendiente` y envía un código de 6 caracteres por correo (vence en 10 min) |
-| «Verificar» | `POST auth/verificar-correo` `{ correo, codigo }` | Si el código es correcto, la cuenta queda `por_aprobar` (RG3); máximo 5 intentos |
+| «Verificar» | `POST auth/verificar-correo` `{ correo, codigo }` | Si el código es correcto, el Aprendiz queda `activo` y el Encargado técnico `por_aprobar` (RG3, cambio del 2026-12-04); máximo 5 intentos |
 | «Reenviar correo» | `POST auth/reenviar-codigo` `{ correo }` | Código nuevo; 429 si no han pasado 60 s |
 
 Correspondencias del formulario: rol «Aprendiz» → `APRENDIZ`, «Encargado técnico» → `ENCARGADO_TECNICO`;
@@ -162,7 +162,7 @@ misma solicitud quedaron con `usedAt` = 09:49:23, así que el enlace de la web y
 |---|---|
 | `usuario.repository.ts`, `usuario-typeorm.repository.ts` | `buscarPorIdentificacion` (incluye borrados lógicos); `aOrm` guarda `emailVerifiedAt` (RG4, RG5) |
 | `crear-usuario.usecase.ts` | 409 «Ya existe un usuario con esa identificación» (RG4) |
-| `verificacion-correo.service.ts` | Misma comprobación al actualizar un registro pendiente; al verificar, `estado` = `por_aprobar` (RG3) |
+| `verificacion-correo.service.ts` | Misma comprobación al actualizar un registro pendiente; al verificar, `estado` = `activo` para el Aprendiz y `por_aprobar` para el Encargado técnico (RG3, cambio del 2026-12-04) |
 | `login.usecase.ts` | 401 «Tu cuenta está pendiente de aprobación…» para `por_aprobar` (RG3) |
 | Pruebas | `crear-usuario.usecase.spec.ts`, `verificacion-correo.service.spec.ts` (nuevas) y un caso en `login.usecase.spec.ts`: 9 de 9 correctas |
 
