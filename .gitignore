@@ -21,6 +21,7 @@ __pycache__/
 
 # Configuración local con secretos
 appsettings.*.local.json
+appsettings.local.json
 
 # Variables de entorno y credenciales (nunca en Git)
 .env

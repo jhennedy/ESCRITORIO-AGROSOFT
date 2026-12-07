@@ -5,6 +5,7 @@ using Agrosoft.Desktop.Configuration;
 using Agrosoft.Desktop.Modules.Shell.ViewModels;
 using Agrosoft.Desktop.Modules.Shell.Views;
 using Agrosoft.Infrastructure;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -36,6 +37,9 @@ public partial class App : Application
                 Args = e.Args,
                 ContentRootPath = AppContext.BaseDirectory,
             });
+
+            // Configuración propia de cada computador (p. ej. la URL del túnel). No se sube a Git.
+            builder.Configuration.AddJsonFile("appsettings.local.json", optional: true, reloadOnChange: false);
 
             builder.Logging.ClearProviders();
             builder.Logging.AddDebug();
