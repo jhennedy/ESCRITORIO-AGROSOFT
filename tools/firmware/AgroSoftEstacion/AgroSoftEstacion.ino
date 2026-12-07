@@ -11,6 +11,9 @@
   2. Se publica cada 10 s (antes cada 2,5 s). La pantalla sigue actualizándose cada 2,5 s.
      El backend guarda como máximo una lectura por minuto por sensor (o de inmediato si sale del rango).
   3. Nada más cambia: WiFiManager, el portal, TLS con EMQX y el estado online/offline siguen igual.
+  4. (2026-12-04) Varias redes WiFi: la placa recuerda hasta 5 y se conecta sola a la que tenga mejor señal
+     donde esté. Cada red se escribe UNA vez en el portal; el portal solo se abre si no encuentra ninguna conocida
+     (o con el botón). La red que ya estaba guardada se pasa sola a la lista.
 
   El backend de Agrosoft escucha "<tema>/datos" y reparte cada clave del JSON al sensor registrado con el tópico
   "<tema>/<clave>". Con el tema por defecto, los sensores se registran en Agrosoft con estos tópicos:
@@ -27,6 +30,7 @@
 
 #include <Wire.h>
 #include <WiFi.h>
+#include <WiFiMulti.h>
 #include <WiFiClientSecure.h>
 #include <WiFiManager.h>
 #include <PubSubClient.h>
@@ -76,6 +80,12 @@ WiFiClient clienteWiFi;          // puerto 1883 (sin cifrar)
 WiFiClientSecure clienteSeguro;  // puerto 8883 (TLS)
 PubSubClient mqtt;
 Preferences prefs;
+
+// Redes WiFi conocidas: la placa se conecta sola a la de mejor señal entre las que estén al alcance
+const int MAX_REDES = 5;
+char redesSsid[MAX_REDES][33];
+char redesClave[MAX_REDES][65];
+WiFiMulti* wifiMulti = nullptr;
 
 /*
   Certificado CA de EMQX (solo para el puerto 8883): DigiCert Global Root G2.
@@ -156,7 +166,9 @@ unsigned long inicioPulsacion = 0;
 const unsigned long intervaloPantalla = 4000;
 const unsigned long intervaloLectura = 2500;
 const unsigned long intervaloPublicacion = 10000;
-const unsigned long intervaloReintentoWiFi = 10000;
+const unsigned long intervaloReintentoWiFi = 15000;
+const unsigned long esperaRedArranque = 15000;   // buscar redes conocidas al encender
+const unsigned long esperaRedReintento = 8000;   // buscar redes conocidas cuando se pierde la conexion
 const unsigned long intervaloReintentoMQTT = 5000;
 const unsigned long tiempoBotonPortal = 3000;
 
@@ -206,6 +218,128 @@ void alAbrirPortal(WiFiManager* gestor) {
 }
 
 // ---------------------------------------------------------------
+// Redes WiFi conocidas (guardadas en memoria, hasta MAX_REDES)
+// ---------------------------------------------------------------
+int contarRedes() {
+  int total = 0;
+  for (int i = 0; i < MAX_REDES; i++) {
+    if (redesSsid[i][0] != '\0') total++;
+  }
+  return total;
+}
+
+void guardarRedes() {
+  char clave[4];
+  prefs.begin("redes", false);
+  for (int i = 0; i < MAX_REDES; i++) {
+    snprintf(clave, sizeof(clave), "s%d", i);
+    prefs.putString(clave, redesSsid[i]);
+    snprintf(clave, sizeof(clave), "c%d", i);
+    prefs.putString(clave, redesClave[i]);
+  }
+  prefs.end();
+}
+
+// WiFiMulti no permite quitar redes: se vuelve a crear con la lista actual
+void prepararWiFiMulti() {
+  delete wifiMulti;
+  wifiMulti = new WiFiMulti();
+  for (int i = 0; i < MAX_REDES; i++) {
+    if (redesSsid[i][0] != '\0') {
+      wifiMulti->addAP(redesSsid[i], redesClave[i][0] != '\0' ? redesClave[i] : NULL);
+    }
+  }
+}
+
+void mostrarRedesSerie() {
+  Serial.println("--- Redes WiFi conocidas ---");
+  for (int i = 0; i < MAX_REDES; i++) {
+    if (redesSsid[i][0] == '\0') continue;
+    Serial.print(i + 1); Serial.print(". "); Serial.print(redesSsid[i]);
+    if (WiFi.status() == WL_CONNECTED && WiFi.SSID() == redesSsid[i]) Serial.print("  (conectada)");
+    Serial.println();
+  }
+  if (contarRedes() == 0) Serial.println("(ninguna: se agregan desde el portal)");
+}
+
+// Pone la red de primera en la lista (la mas reciente). Si ya hay MAX_REDES, se olvida la usada hace mas tiempo.
+void recordarRed(const char* ssid, const char* clave) {
+  if (ssid == NULL || ssid[0] == '\0') return;
+  if (strcmp(redesSsid[0], ssid) == 0 && strcmp(redesClave[0], clave) == 0) return;  // sin cambios
+
+  char nuevasSsid[MAX_REDES][33];
+  char nuevasClave[MAX_REDES][65];
+  memset(nuevasSsid, 0, sizeof(nuevasSsid));
+  memset(nuevasClave, 0, sizeof(nuevasClave));
+  strlcpy(nuevasSsid[0], ssid, sizeof(nuevasSsid[0]));
+  strlcpy(nuevasClave[0], clave, sizeof(nuevasClave[0]));
+
+  int n = 1;
+  for (int i = 0; i < MAX_REDES && n < MAX_REDES; i++) {
+    if (redesSsid[i][0] == '\0' || strcmp(redesSsid[i], ssid) == 0) continue;
+    strlcpy(nuevasSsid[n], redesSsid[i], sizeof(nuevasSsid[n]));
+    strlcpy(nuevasClave[n], redesClave[i], sizeof(nuevasClave[n]));
+    n++;
+  }
+
+  memcpy(redesSsid, nuevasSsid, sizeof(redesSsid));
+  memcpy(redesClave, nuevasClave, sizeof(redesClave));
+  guardarRedes();
+  prepararWiFiMulti();
+  Serial.print("Red recordada: ");
+  Serial.println(ssid);
+}
+
+void olvidarRed(int numero) {
+  int i = numero - 1;
+  if (i < 0 || i >= MAX_REDES || redesSsid[i][0] == '\0') {
+    Serial.println("Numero de red no valido. Escribe 'redes' para ver la lista.");
+    return;
+  }
+  Serial.print("Red olvidada: ");
+  Serial.println(redesSsid[i]);
+  for (int j = i; j < MAX_REDES - 1; j++) {
+    strlcpy(redesSsid[j], redesSsid[j + 1], sizeof(redesSsid[j]));
+    strlcpy(redesClave[j], redesClave[j + 1], sizeof(redesClave[j]));
+  }
+  redesSsid[MAX_REDES - 1][0] = '\0';
+  redesClave[MAX_REDES - 1][0] = '\0';
+  guardarRedes();
+  prepararWiFiMulti();
+}
+
+void cargarRedes() {
+  memset(redesSsid, 0, sizeof(redesSsid));
+  memset(redesClave, 0, sizeof(redesClave));
+  char clave[4];
+  prefs.begin("redes", true);
+  for (int i = 0; i < MAX_REDES; i++) {
+    snprintf(clave, sizeof(clave), "s%d", i);
+    strlcpy(redesSsid[i], prefs.getString(clave, "").c_str(), sizeof(redesSsid[i]));
+    snprintf(clave, sizeof(clave), "c%d", i);
+    strlcpy(redesClave[i], prefs.getString(clave, "").c_str(), sizeof(redesClave[i]));
+  }
+  prefs.end();
+
+  // Primera vez con este firmware: se pasa a la lista la red que guardo WiFiManager antes
+  if (contarRedes() == 0 && wm.getWiFiIsSaved()) {
+    String ssid = wm.getWiFiSSID();
+    String pass = wm.getWiFiPass();
+    recordarRed(ssid.c_str(), pass.c_str());
+  }
+
+  prepararWiFiMulti();
+  mostrarRedesSerie();
+}
+
+// Busca las redes conocidas al alcance y se conecta a la de mejor señal
+bool conectarRedConocida(unsigned long espera) {
+  if (contarRedes() == 0) return false;
+  Serial.println("Buscando redes WiFi conocidas...");
+  return wifiMulti->run(espera) == WL_CONNECTED;
+}
+
+// ---------------------------------------------------------------
 // WiFi
 // ---------------------------------------------------------------
 void configurarWiFi(bool forzarPortal) {
@@ -223,13 +357,21 @@ void configurarWiFi(bool forzarPortal) {
   lcd.setCursor(0, 0);
   lcd.print("Conectando WiFi...");
 
-  bool conectado;
+  bool conectado = false;
 
-  if (forzarPortal) {
+  if (!forzarPortal) {
+    // Se conecta sola a cualquiera de las redes conocidas que este al alcance
+    conectado = conectarRedConocida(esperaRedArranque);
+  }
+
+  if (!conectado) {
+    // Ninguna red conocida aqui (o boton): el portal agrega la red nueva a la lista
+    Serial.println(forzarPortal ? "Portal: pedido (boton D2 o comando)" : "Portal: no se encontro ninguna red conocida");
     conectado = wm.startConfigPortal(AP_NOMBRE, AP_CLAVE);
-  } else {
-    // Usa la red guardada; si falla, abre el portal
-    conectado = wm.autoConnect(AP_NOMBRE, AP_CLAVE);
+  }
+
+  if (conectado) {
+    recordarRed(WiFi.SSID().c_str(), WiFi.psk().c_str());
   }
 
   if (guardarConfig) {
@@ -332,9 +474,13 @@ void gestionarConexiones(unsigned long tiempoActual) {
 
   if (WiFi.status() != WL_CONNECTED) {
     if (tiempoActual - tiempoReintentoWiFi >= intervaloReintentoWiFi) {
-      tiempoReintentoWiFi = tiempoActual;
-      Serial.println("Reintentando WiFi...");
-      WiFi.reconnect();
+      // Si la estacion cambio de lugar, se conecta sola a otra red conocida
+      if (conectarRedConocida(esperaRedReintento)) {
+        Serial.print("WiFi conectado: ");
+        Serial.println(WiFi.SSID());
+        tiempoReintentoMQTT = 0;  // reconecta MQTT de inmediato
+      }
+      tiempoReintentoWiFi = millis();
     }
     return;
   }
@@ -643,11 +789,28 @@ void setup() {
   snprintf(idCliente, sizeof(idCliente), "AgroSoft-%04X%08X",
            (uint16_t)(mac >> 32), (uint32_t)mac);
 
+  // Por que arranco la placa (ayuda a detectar caidas de voltaje de las pilas o del USB)
+  Serial.print("Motivo del arranque: ");
+  switch (esp_reset_reason()) {
+    case ESP_RST_POWERON:  Serial.println("encendido"); break;
+    case ESP_RST_BROWNOUT: Serial.println("CAIDA DE VOLTAJE (la fuente no da suficiente corriente)"); break;
+    case ESP_RST_SW:       Serial.println("reinicio por software (carga de firmware)"); break;
+    case ESP_RST_PANIC:    Serial.println("error del programa (panic)"); break;
+    case ESP_RST_INT_WDT:
+    case ESP_RST_TASK_WDT:
+    case ESP_RST_WDT:      Serial.println("watchdog (el programa se trabo)"); break;
+    case ESP_RST_EXT:      Serial.println("boton RESET"); break;
+    default:               Serial.println((int)esp_reset_reason()); break;
+  }
+  if (digitalRead(BOTON_CONFIG) == LOW) Serial.println("Aviso: D2 esta en GND al encender");
+
   // Configuracion WiFi + MQTT
   cargarConfig();
 
   WiFi.mode(WIFI_STA);
-  WiFi.setAutoReconnect(true);
+  // La reconexion la maneja WiFiMulti (elige entre todas las redes conocidas, no solo la ultima)
+  WiFi.setAutoReconnect(false);
+  cargarRedes();
 
   wm.addParameter(&paramServidor);
   wm.addParameter(&paramPuerto);
@@ -686,7 +849,9 @@ void setup() {
 //   usuario <nombre>  cambia el usuario MQTT y reconecta
 //   clave <clave>     cambia la clave MQTT y reconecta
 //   tema <tema>       cambia el tema base (ej: agrosoft/estacion1)
-//   portal            abre el portal de configuracion (igual que el boton)
+//   portal            abre el portal de configuracion (igual que el boton) y agrega una red nueva
+//   redes             muestra las redes WiFi conocidas (sin las claves)
+//   olvidar <numero>  borra una red de la lista (el numero que muestra "redes")
 // ---------------------------------------------------------------
 char lineaSerie[96];
 size_t largoLinea = 0;
@@ -726,9 +891,14 @@ void ejecutarComando(char* linea) {
     strlcpy(mqttTema, linea + 5, sizeof(mqttTema));
     aplicarCambioMQTT();
   } else if (strcmp(linea, "portal") == 0) {
+    Serial.println("Portal: comando 'portal' del Monitor serie");
     abrirPortalConfig();
+  } else if (strcmp(linea, "redes") == 0) {
+    mostrarRedesSerie();
+  } else if (strncmp(linea, "olvidar ", 8) == 0) {
+    olvidarRed(atoi(linea + 8));
   } else {
-    Serial.println("Comandos: config | usuario <nombre> | clave <clave> | tema <tema> | portal");
+    Serial.println("Comandos: config | usuario <nombre> | clave <clave> | tema <tema> | portal | redes | olvidar <numero>");
   }
 }
 
@@ -762,6 +932,7 @@ void loop() {
       inicioPulsacion = tiempoActual;
     } else if (tiempoActual - inicioPulsacion >= tiempoBotonPortal) {
       inicioPulsacion = 0;
+      Serial.println("Portal: pin D2 en GND durante 3 s");
       abrirPortalConfig();
       tiempoActual = millis();
       tiempoLectura = tiempoActual;

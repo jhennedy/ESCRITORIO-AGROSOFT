@@ -63,6 +63,11 @@ ESP32 (tools/firmware/AgroSoftEstacion) ──MQTT/TLS 8883──► EMQX Cloud 
 - También publica los valores crudos (`*_adc`) para calibrar.
 - **Calibración de la humedad del suelo:** con la sonda seca y luego dentro de agua, lee `suelo_adc` en el monitor serie y ajusta `SUELO_SECO` y `SUELO_MOJADO`.
 - **Credenciales:** EMQX Cloud Serverless exige usuario y contraseña. Se escriben en el portal de la placa (red `AgroSoft-Config`).
+- **Varias redes WiFi (2026-12-04):** la placa recuerda hasta 5 redes y, al encender o al perder la conexión, se conecta
+  sola a la de mejor señal que esté al alcance (`WiFiMulti`). Cada red se escribe **una sola vez** en el portal; el
+  portal solo se abre solo si no hay ninguna red conocida cerca, o con el botón D2 (3 s). Con 5 redes guardadas, una
+  nueva reemplaza la usada hace más tiempo. La red que tenía guardada el firmware anterior pasa sola a la lista.
+  Monitor Serie: `redes` lista las redes (sin claves) y `olvidar <número>` borra una.
 
 ## Puesta en marcha (en este orden)
 
