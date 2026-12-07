@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<!-- Reconocimiento biométrico con modelos de Teachable Machine. Lo abre VentanaBiometria (WebView2). -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { margin: 0; background: #F8FAFC; color: #0F172A; font-family: "Segoe UI", sans-serif; text-align: center; overflow: hidden; }
+    #vista { width: 320px; height: 320px; margin: 16px auto 12px; background: #14532D; border-radius: 14px;
+             display: flex; align-items: center; justify-content: center; font-size: 72px; overflow: hidden; }
+    #vista canvas { width: 320px; height: 320px; }
+    #estado { font-size: 15px; min-height: 22px; padding: 0 12px; color: #334155; }
+  </style>
+</head>
+<body>
+  <div id="vista">📷</div>
+  <div id="estado">Cargando...</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/speech-commands@0.4.0/dist/speech-commands.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/pose@0.8/dist/teachablemachine-pose.min.js"></script>
+  <script src="reconocimiento.js"></script>
+</body>
+</html>

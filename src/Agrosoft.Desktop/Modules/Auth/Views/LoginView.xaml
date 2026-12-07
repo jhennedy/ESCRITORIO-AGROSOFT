@@ -288,6 +288,35 @@
                         <Rectangle Grid.Column="2" Height="1" Fill="{StaticResource Brush.Border}" VerticalAlignment="Center" />
                     </Grid>
 
+                    <!-- Ingreso biométrico: Rostro · Voz · Postura (modelos de Teachable Machine) -->
+                    <UniformGrid Columns="3" Margin="0,0,0,20"
+                                 Visibility="{Binding BiometriaDisponible, Converter={StaticResource BoolToVisibility}}">
+                        <Button Style="{StaticResource Button.Secondary}" Margin="0,0,4,0"
+                                Command="{Binding IngresarConBiometriaCommand}" CommandParameter="Rostro"
+                                AutomationProperties.Name="Ingresar con rostro">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:Icon Data="{StaticResource Icon.ScanFace}" Size="16" Margin="0,0,6,0" />
+                                <TextBlock Text="Rostro" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource Button.Secondary}" Margin="4,0,4,0"
+                                Command="{Binding IngresarConBiometriaCommand}" CommandParameter="Voz"
+                                AutomationProperties.Name="Ingresar con voz">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:Icon Data="{StaticResource Icon.Mic}" Size="16" Margin="0,0,6,0" />
+                                <TextBlock Text="Voz" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource Button.Secondary}" Margin="4,0,0,0"
+                                Command="{Binding IngresarConBiometriaCommand}" CommandParameter="Postura"
+                                AutomationProperties.Name="Ingresar con postura">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:Icon Data="{StaticResource Icon.PersonStanding}" Size="16" Margin="0,0,6,0" />
+                                <TextBlock Text="Postura" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </UniformGrid>
+
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                         <TextBlock Text="¿No tienes cuenta? " FontSize="13" Foreground="{StaticResource Brush.TextMuted}" VerticalAlignment="Center" />
                         <Button Style="{StaticResource Button.Link}" Content="Regístrate aquí" FontWeight="Bold"

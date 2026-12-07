@@ -36,6 +36,8 @@ public static class DesktopServiceCollectionExtensions
         services.AddSingleton<IContextoCultivo, ContextoCultivoService>();
         services.AddSingleton<INavegadorExterno, NavegadorExterno>();
         services.AddSingleton<ISelectorArchivos, SelectorArchivos>();
+        services.AddSingleton<Modules.Auth.Services.IReconocedorBiometrico, Modules.Auth.Services.ReconocedorBiometrico>();
+        services.AddSingleton<Modules.Auth.Services.IAccesosBiometricos>(_ => new Modules.Auth.Services.AccesosBiometricosDpapi());
 
         // ViewModels
         services.AddSingleton<MainViewModel>();
