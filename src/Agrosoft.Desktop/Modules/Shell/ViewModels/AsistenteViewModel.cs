@@ -1,4 +1,6 @@
 using System.Collections.ObjectModel;
+using Agrosoft.Core.Assistant;
+using Agrosoft.Core.Common;
 using Agrosoft.Desktop.Shared.ViewModels;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -9,16 +11,15 @@ namespace Agrosoft.Desktop.Modules.Shell.ViewModels;
 /// Asistente virtual flotante (ChatAssistant.tsx del prototipo).
 /// </summary>
 /// <remarks>
-/// SIMULADO, igual que en el prototipo: responde siempre con un texto fijo y no envía la conversación
-/// a ningún servicio. La integración con un asistente real queda para una fase posterior.
+/// La respuesta viene de <see cref="IAsistenteService"/>: en modo Simulado es el texto fijo del prototipo;
+/// en modo Api es el bot de n8n a través del backend (<c>POST /asistente/mensajes</c>).
 /// </remarks>
-public sealed partial class AsistenteViewModel : ViewModelBase
+public sealed partial class AsistenteViewModel(IAsistenteService asistente) : ViewModelBase
 {
     public const string MensajeBienvenida =
         "Hola, soy el asistente de AGROSOFT. ¿En qué puedo ayudarte con la gestión agrícola?";
 
-    public const string RespuestaSimulada =
-        "He recibido tu consulta. Puedo orientarte sobre unidades productivas, incidencias, tratamientos y sensores.";
+    public const string MensajeEscribiendo = "Escribiendo…";
 
     public ObservableCollection<MensajeChat> Mensajes { get; } = [new(EsDelUsuario: false, MensajeBienvenida)];
 
@@ -29,16 +30,20 @@ public sealed partial class AsistenteViewModel : ViewModelBase
     [NotifyCanExecuteChangedFor(nameof(EnviarCommand))]
     public partial string Borrador { get; set; } = string.Empty;
 
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(EnviarCommand))]
+    public partial bool EstaEsperando { get; set; }
+
     [RelayCommand]
     private void Alternar() => EstaAbierto = !EstaAbierto;
 
     [RelayCommand]
     private void Cerrar() => EstaAbierto = false;
 
-    private bool PuedeEnviar() => !string.IsNullOrWhiteSpace(Borrador);
+    private bool PuedeEnviar() => !EstaEsperando && !string.IsNullOrWhiteSpace(Borrador);
 
     [RelayCommand(CanExecute = nameof(PuedeEnviar))]
-    private void Enviar()
+    private async Task EnviarAsync()
     {
         var texto = Borrador.Trim();
         if (texto.Length == 0)
@@ -47,8 +52,40 @@ public sealed partial class AsistenteViewModel : ViewModelBase
         }
 
         Mensajes.Add(new MensajeChat(EsDelUsuario: true, texto));
-        Mensajes.Add(new MensajeChat(EsDelUsuario: false, RespuestaSimulada));
         Borrador = string.Empty;
+
+        var escribiendo = new MensajeChat(EsDelUsuario: false, MensajeEscribiendo);
+        Mensajes.Add(escribiendo);
+        EstaEsperando = true;
+
+        string respuesta;
+        try
+        {
+            respuesta = await asistente.EnviarAsync(texto);
+        }
+        catch (ServicioDatosException ex)
+        {
+            respuesta = ex.Message;
+        }
+        catch (Exception)
+        {
+            respuesta = ErroresDatos.Desconocido.Mensaje;
+        }
+        finally
+        {
+            EstaEsperando = false;
+        }
+
+        var indice = Mensajes.IndexOf(escribiendo);
+        var mensaje = new MensajeChat(EsDelUsuario: false, respuesta);
+        if (indice >= 0)
+        {
+            Mensajes[indice] = mensaje;
+        }
+        else
+        {
+            Mensajes.Add(mensaje);
+        }
     }
 }
 

@@ -1,5 +1,6 @@
 using System.Net.Http.Headers;
 using Agrosoft.Core.Activities;
+using Agrosoft.Core.Assistant;
 using Agrosoft.Core.Auth;
 using Agrosoft.Core.Common;
 using Agrosoft.Core.Dashboard;
@@ -18,6 +19,7 @@ using Agrosoft.Core.Users;
 using Agrosoft.Core.Wiki;
 using Agrosoft.Infrastructure.Api;
 using Agrosoft.Infrastructure.Activities;
+using Agrosoft.Infrastructure.Assistant;
 using Agrosoft.Infrastructure.Auth;
 using Agrosoft.Infrastructure.Configuration;
 using Agrosoft.Infrastructure.Finance;
@@ -93,6 +95,7 @@ public static class DependencyInjection
         origen.Conectado<IVentasService, DemoVentasService, ApiVentasService>();
         origen.Conectado<IWikiService, DemoWikiService, ApiWikiService>();
         origen.Conectado<INotificacionesService, DemoNotificacionesService, ApiNotificacionesService>();
+        origen.Conectado<IAsistenteService, DemoAsistenteService, ApiAsistenteService>();
         origen.Conectado<IFinanzasService, ApiFinanzasService>(_ => new DemoFinanzasService(DemoFinanzasService.TransaccionesPrototipo));
 
         services.AddSingleton<IOrigenDatos>(origen.Construir());
