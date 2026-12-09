@@ -14,7 +14,8 @@ namespace Agrosoft.Desktop.Modules.General.ViewModels;
 
 /// <summary>
 /// Mi Perfil (Perfil.tsx): tarjeta de identidad con foto, datos de la cuenta no editables, datos personales con
-/// validación y barra Descartar / Guardar cambios, y Seguridad con el cambio de contraseña.
+/// validación y barra Descartar / Guardar cambios, Seguridad con el cambio de contraseña y,
+/// fuera del prototipo (autorizado), la tarjeta «Telegram» para vincular la cuenta con el bot.
 /// Al salir con cambios sin guardar pide confirmación ("Tienes cambios sin guardar").
 /// Guarda con <see cref="IPerfilService"/> (API: PATCH /usuarios/:id y PATCH /usuarios/me/password). Si el servidor
 /// rechaza algo, el mensaje se muestra debajo del campo afectado; sin servicio (pruebas antiguas) se simula como el prototipo.
@@ -40,7 +41,9 @@ public sealed partial class PerfilViewModel : PageViewModel, IProtegeSalida
         IDialogService dialogos,
         ISelectorArchivos archivos,
         IPerfilService? perfil = null,
-        Func<string, string>? codificarFoto = null)
+        Func<string, string>? codificarFoto = null,
+        ITelegramVinculoService? telegram = null,
+        INavegadorExterno? navegador = null)
         : base(PageCatalog.Obtener(PageKey.Perfil))
     {
         _sesion = sesion;
@@ -49,6 +52,7 @@ public sealed partial class PerfilViewModel : PageViewModel, IProtegeSalida
         _archivos = archivos;
         _perfil = perfil;
         _codificarFoto = codificarFoto ?? FotoPerfilCodificador.ADataUrl;
+        Telegram = telegram is null ? null : new TelegramVinculoViewModel(telegram, notificador, navegador);
         var usuario = sesion.SesionActual?.Usuario;
         Foto = usuario?.Foto;
         Identificacion = usuario?.Identificacion ?? string.Empty;
@@ -56,6 +60,13 @@ public sealed partial class PerfilViewModel : PageViewModel, IProtegeSalida
         _guardado = new DatosPerfil(usuario?.Nombre ?? string.Empty, usuario?.Apellido ?? string.Empty, usuario?.Correo ?? string.Empty, usuario?.Telefono ?? string.Empty);
         Restablecer();
     }
+
+    /// <summary>Tarjeta «Telegram» (fuera del prototipo, autorizada); null sin servicio (pruebas antiguas).</summary>
+    public TelegramVinculoViewModel? Telegram { get; }
+
+    /// <summary>Solo consulta el vínculo con Telegram; un fallo ahí se muestra en su tarjeta, no en toda la página.</summary>
+    public override Task CargarAsync(CancellationToken cancellationToken = default) =>
+        Telegram?.CargarAsync(cancellationToken) ?? Task.CompletedTask;
 
     private sealed record DatosPerfil(string Nombre, string Apellido, string Correo, string Telefono);
 

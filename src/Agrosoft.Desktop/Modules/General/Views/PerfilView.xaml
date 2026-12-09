@@ -1,6 +1,7 @@
 <!--
   Mi Perfil (Perfil.tsx y reglas .profile-* de styles.css): ancho máximo 1040 centrado, columna de identidad de 320 px
-  y columna principal con "Datos personales" (rejilla 2 columnas, barra Descartar / Guardar cambios) y "Seguridad".
+  y columna principal con "Datos personales" (rejilla 2 columnas, barra Descartar / Guardar cambios), "Seguridad" y
+  "Telegram" (esta última fuera del prototipo, autorizada).
 -->
 <UserControl x:Class="Agrosoft.Desktop.Modules.General.Views.PerfilView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -207,6 +208,50 @@
                             </StackPanel>
                         </StackPanel>
                     </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- Telegram: NO está en el prototipo de Figma; agregada con autorización para obtener el código del bot. -->
+            <Border Style="{StaticResource Perfil.Tarjeta}" Padding="24" Margin="0,24,0,0" DataContext="{Binding Telegram}"
+                    Visibility="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataContext.Telegram, Converter={StaticResource NullOrEmptyToVisibility}}">
+                <StackPanel>
+                    <StackPanel Margin="0,0,0,22">
+                        <TextBlock Text="Telegram" Style="{StaticResource Perfil.TituloTarjeta}" />
+                        <TextBlock Text="Vincula tu cuenta con el bot de Agrosoft para recibir avisos de riego y sensores y hacerle preguntas sobre la finca."
+                                   Style="{StaticResource Perfil.SubtituloTarjeta}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Border Padding="14" CornerRadius="11" BorderThickness="1" BorderBrush="#E3E6DE" Background="#F8F9F6">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="9" Background="#E6F0E8" Margin="0,0,11,0">
+                                <controls:Icon Data="{StaticResource Icon.Send}" Size="19" Foreground="#2D6A3E" />
+                            </Border>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Style="{StaticResource Perfil.Secundario}" Content="Desvincular" Margin="0,0,9,0" Command="{Binding DesvincularCommand}"
+                                        IsEnabled="{Binding Libre}" Visibility="{Binding Vinculado, Converter={StaticResource BoolToVisibility}}" />
+                                <Button Style="{StaticResource Perfil.Primario}" Content="{Binding TextoBotonCodigo}" Command="{Binding GenerarCodigoCommand}" IsEnabled="{Binding Libre}" />
+                            </StackPanel>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Bot de Telegram" FontSize="11.5" FontWeight="Bold" Foreground="#334155" />
+                                <TextBlock Text="{Binding TextoEstado}" Margin="0,3,0,0" FontSize="9.5" Foreground="#6B7280" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Margin="0,14,0,0" Padding="17" CornerRadius="11" BorderThickness="1" BorderBrush="#D5D9CF"
+                            Visibility="{Binding TieneCodigo, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel>
+                            <TextBlock Text="Tu código" FontSize="10" FontWeight="SemiBold" Foreground="#6B7280" />
+                            <TextBox Text="{Binding Codigo.Codigo, Mode=OneWay}" IsReadOnly="True" BorderThickness="0" Background="Transparent"
+                                     FontSize="28" FontWeight="Bold" Foreground="#2D6A3E" Margin="0,4,0,8" ToolTip="Puedes seleccionarlo y copiarlo" />
+                            <TextBlock Text="{Binding InstruccionCodigo}" FontSize="10.5" Foreground="#334155" TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+                                <Button Style="{StaticResource Perfil.Secundario}" Content="Abrir el bot" Margin="0,0,9,0" Command="{Binding AbrirBotCommand}"
+                                        Visibility="{Binding TieneEnlace, Converter={StaticResource BoolToVisibility}}" />
+                                <Button Style="{StaticResource Perfil.Secundario}" Content="Ya lo envié" Command="{Binding ActualizarCommand}" IsEnabled="{Binding Libre}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="{Binding Error}" FontSize="9.5" Foreground="#DC2626" TextWrapping="Wrap" Margin="0,12,0,0"
+                               Visibility="{Binding Error, Converter={StaticResource NullOrEmptyToVisibility}}" />
                 </StackPanel>
             </Border>
         </StackPanel>

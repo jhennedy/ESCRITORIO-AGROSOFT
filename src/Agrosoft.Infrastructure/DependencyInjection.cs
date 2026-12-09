@@ -34,6 +34,7 @@ using Agrosoft.Infrastructure.Production;
 using Agrosoft.Infrastructure.Reports;
 using Agrosoft.Infrastructure.Sales;
 using Agrosoft.Infrastructure.Territory;
+using Agrosoft.Infrastructure.Telegram;
 using Agrosoft.Infrastructure.Users;
 using Agrosoft.Infrastructure.Wiki;
 using Microsoft.Extensions.Configuration;
@@ -96,6 +97,7 @@ public static class DependencyInjection
         origen.Conectado<IWikiService, DemoWikiService, ApiWikiService>();
         origen.Conectado<INotificacionesService, DemoNotificacionesService, ApiNotificacionesService>();
         origen.Conectado<IAsistenteService, DemoAsistenteService, ApiAsistenteService>();
+        origen.Conectado<ITelegramVinculoService, DemoTelegramVinculoService, ApiTelegramVinculoService>();
         origen.Conectado<IFinanzasService, ApiFinanzasService>(_ => new DemoFinanzasService(DemoFinanzasService.TransaccionesPrototipo));
 
         services.AddSingleton<IOrigenDatos>(origen.Construir());
