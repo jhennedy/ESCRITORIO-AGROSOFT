@@ -8,7 +8,11 @@ namespace Agrosoft.Desktop.Navigation.Services;
 /// </summary>
 public static class NavigationCatalog
 {
-    /// <summary>Grupos principales. Los de modo Cultivo aparecen al seleccionar un cultivo activo (fase posterior).</summary>
+    /// <summary>
+    /// Grupos principales. Los de modo Cultivo aparecen al seleccionar un cultivo activo.
+    /// Excepción al prototipo (pedida por el equipo el 2026-12-09): «Producción y cosecha» y «Ventas» también se muestran en
+    /// modo general, para llegar a ellas sin elegir un cultivo. Sin cultivo activo, esas páginas muestran todos los registros.
+    /// </summary>
     public static IReadOnlyList<NavEntryDefinition> Grupos { get; } =
     [
         new("territory", "Territorio y cultivo", "Map", PageKey.Unidades, ModuloSistema.Territorio, ModoNavegacion.General | ModoNavegacion.Cultivo),
@@ -16,8 +20,8 @@ public static class NavigationCatalog
         new("phytosanitary", "Control fitosanitario", "ShieldAlert", PageKey.Tratamientos, ModuloSistema.Fitosanitario, ModoNavegacion.Cultivo),
         new("iot", "Sensores", "Radio", PageKey.Sensores, ModuloSistema.Sensores, ModoNavegacion.Cultivo),
         new("inventory", "Inventario", "Package", PageKey.Inventario, ModuloSistema.Inventario, ModoNavegacion.General),
-        new("production", "Producción y cosecha", "ChartColumn", PageKey.Cosechas, ModuloSistema.Produccion, ModoNavegacion.Cultivo),
-        new("commercial", "Ventas", "ShoppingCart", PageKey.Ventas, ModuloSistema.Ventas, ModoNavegacion.Cultivo),
+        new("production", "Producción y cosecha", "ChartColumn", PageKey.Cosechas, ModuloSistema.Produccion, ModoNavegacion.General | ModoNavegacion.Cultivo),
+        new("commercial", "Ventas", "ShoppingCart", PageKey.Ventas, ModuloSistema.Ventas, ModoNavegacion.General | ModoNavegacion.Cultivo),
         new("finance", "Finanzas y metas", "Wallet", PageKey.Finanzas, ModuloSistema.Finanzas, ModoNavegacion.General),
         new("security", "Usuarios", "Users", PageKey.Usuarios, ModuloSistema.Usuarios, ModoNavegacion.General),
 

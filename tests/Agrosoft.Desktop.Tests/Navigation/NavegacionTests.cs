@@ -116,7 +116,7 @@ public class NavegacionTests
 
         var paginas = sidebar.Grupos.Concat(sidebar.Directos).Select(e => e.Pagina).ToList();
 
-        Assert.Equal([PageKey.Unidades, PageKey.Inventario, PageKey.Wiki], paginas);
+        Assert.Equal([PageKey.Unidades, PageKey.Inventario, PageKey.Cosechas, PageKey.Wiki], paginas);
         Assert.Equal([PageKey.Configuracion, PageKey.Perfil], sidebar.Inferiores.Select(e => e.Pagina));
     }
 
@@ -149,12 +149,13 @@ public class NavegacionTests
         Assert.False(sidebar.Dashboard.EstaActivo);
     }
 
-    // Menú en modo general por rol, tal como lo arma Layout.tsx (GENERAL_GROUPS + DIRECT_NAV filtrados por canRole).
+    // Menú en modo general por rol, como Layout.tsx (GENERAL_GROUPS + DIRECT_NAV filtrados por canRole), más «Producción y
+    // cosecha» y «Ventas» (excepción al prototipo pedida el 2026-12-09; el aprendiz no tiene permiso de ver Ventas).
     public static TheoryData<Rol, PageKey[]> MenuPorRol => new()
     {
-        { Rol.Administrador, [PageKey.Unidades, PageKey.Inventario, PageKey.Finanzas, PageKey.Usuarios, PageKey.Wiki, PageKey.Reportes] },
-        { Rol.Tecnico, [PageKey.Unidades, PageKey.Inventario, PageKey.Wiki, PageKey.Reportes] },
-        { Rol.Aprendiz, [PageKey.Unidades, PageKey.Inventario, PageKey.Wiki] },
+        { Rol.Administrador, [PageKey.Unidades, PageKey.Inventario, PageKey.Cosechas, PageKey.Ventas, PageKey.Finanzas, PageKey.Usuarios, PageKey.Wiki, PageKey.Reportes] },
+        { Rol.Tecnico, [PageKey.Unidades, PageKey.Inventario, PageKey.Cosechas, PageKey.Ventas, PageKey.Wiki, PageKey.Reportes] },
+        { Rol.Aprendiz, [PageKey.Unidades, PageKey.Inventario, PageKey.Cosechas, PageKey.Wiki] },
     };
 
     [Theory]
