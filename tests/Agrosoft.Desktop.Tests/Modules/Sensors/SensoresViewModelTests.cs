@@ -281,6 +281,19 @@ public class SensoresViewModelTests
     }
 
     [Fact]
+    public void Ultima_lectura_de_otro_dia_muestra_la_fecha()
+    {
+        var hoy = new DateTime(2026, 12, 9);
+        DateTimeOffset A(int dia, int h, int m) => new(new DateTime(2026, 12, dia, h, m, 12, DateTimeKind.Local));
+        string Hora(int dia, int h, int m, string formato) => A(dia, h, m).ToLocalTime().ToString(formato, TextosSensores.Cultura);
+
+        Assert.Equal("Sin lecturas", TextosSensores.UltimaLectura(null, hoy));
+        Assert.Equal($"Última lectura: {Hora(9, 8, 5, "hh:mm:ss tt")}", TextosSensores.UltimaLectura(A(9, 8, 5), hoy));
+        Assert.Equal($"Última lectura: ayer {Hora(8, 13, 40, "hh:mm tt")}", TextosSensores.UltimaLectura(A(8, 13, 40), hoy));
+        Assert.Equal($"Última lectura: 04/12/2026 {Hora(4, 1, 55, "hh:mm tt")}", TextosSensores.UltimaLectura(A(4, 1, 55), hoy));
+    }
+
+    [Fact]
     public async Task Ultima_lectura_y_estado_del_broker_vienen_del_servicio()
     {
         var c = await CrearAsync(Rol.Administrador);

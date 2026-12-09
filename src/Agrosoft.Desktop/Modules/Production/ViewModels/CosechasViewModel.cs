@@ -1,5 +1,6 @@
 using System.Globalization;
 using Agrosoft.Core.Auth;
+using Agrosoft.Core.Common;
 using Agrosoft.Core.Production;
 using Agrosoft.Core.Sales;
 using Agrosoft.Core.Security;
@@ -16,8 +17,11 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Agrosoft.Desktop.Modules.Production.ViewModels;
 
-/// <summary>Fila de la tabla de cosechas con lo vendido y lo disponible.</summary>
-public sealed record FilaCosecha(Cosecha Cosecha, double Vendido, double Disponible)
+/// <summary>
+/// Fila de la tabla de cosechas con lo vendido y lo disponible. Vendido y disponible son null cuando el rol no puede ver
+/// las ventas (el aprendiz no tiene «ventas.ver»): entonces se muestra «—».
+/// </summary>
+public sealed record FilaCosecha(Cosecha Cosecha, double? Vendido, double? Disponible)
 {
     public string Cultivo => Cosecha.Cultivo;
 
@@ -25,9 +29,11 @@ public sealed record FilaCosecha(Cosecha Cosecha, double Vendido, double Disponi
 
     public string Cantidad => $"{FormatoCo.Numero(Cosecha.Cantidad, 0, 2)} {Cosecha.UnidadMedida}";
 
-    public string VendidoTexto => $"{FormatoCo.Numero(Vendido, 0, 2)} kg";
+    public string VendidoTexto => Vendido is { } v ? $"{FormatoCo.Numero(v, 0, 2)} kg" : SinDato;
 
-    public string DisponibleTexto => $"{FormatoCo.Numero(Disponible, 0, 2)} kg";
+    public string DisponibleTexto => Disponible is { } d ? $"{FormatoCo.Numero(d, 0, 2)} kg" : SinDato;
+
+    private const string SinDato = "—";
 
     public string Fecha => Cosecha.Fecha.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
@@ -191,13 +197,31 @@ public sealed partial class CosechasViewModel : PageViewModel
     private async Task RecargarAsync(CancellationToken cancellationToken = default)
     {
         _todas = await _servicio.ObtenerCosechasAsync(cancellationToken);
-        var ventas = await _ventas.ObtenerVentasAsync(cancellationToken);
+        var ventas = await VentasVisiblesAsync(cancellationToken);
         var visibles = _todas.Where(c => Cultivo is null || c.CultivoId == Cultivo.CultivoId).ToList();
-        Filas = visibles.Select(c => new FilaCosecha(c, InventarioCosechas.KgVendidos(c.Id, ventas), InventarioCosechas.KgDisponibles(c, ventas))).ToList();
+        Filas = visibles.Select(c => ventas is null
+            ? new FilaCosecha(c, null, null)
+            : new FilaCosecha(c, InventarioCosechas.KgVendidos(c.Id, ventas), InventarioCosechas.KgDisponibles(c, ventas))).ToList();
         Total = visibles.Count.ToString(FormatoCo.Cultura);
         ProduccionKg = $"{FormatoCo.Numero(visibles.Where(c => c.UnidadMedida == "kg").Sum(c => c.Cantidad), 0, 2)} kg";
         Excelentes = visibles.Count(c => c.Calidad == CalidadCosecha.Excelente).ToString(FormatoCo.Cultura);
         EsteMes = visibles.Count(c => c.Fecha is { Year: 2026, Month: 8 }).ToString(FormatoCo.Cultura);
+    }
+
+    /// <summary>
+    /// Ventas para calcular lo vendido y lo disponible. Si el servidor no deja verlas (403: el aprendiz no tiene
+    /// «ventas.ver»), devuelve null y la página de cosechas se muestra igual, sin esas dos columnas de datos.
+    /// </summary>
+    private async Task<IReadOnlyList<Venta>?> VentasVisiblesAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await _ventas.ObtenerVentasAsync(cancellationToken);
+        }
+        catch (ServicioDatosException ex) when (ex.Error.Codigo == ErroresDatos.SinPermiso.Codigo)
+        {
+            return null;
+        }
     }
 }
 

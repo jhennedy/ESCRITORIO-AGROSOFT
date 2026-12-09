@@ -31,6 +31,23 @@ public static class TextosSensores
 
     public static string Numero(double valor) => valor.ToString("#,0.##", Cultura);
 
+    /// <summary>
+    /// «Última lectura: 08:05:52 a. m.» (Figma) si es de hoy; si es de otro día lleva la fecha, para que una lectura
+    /// vieja no parezca de ahora: «Última lectura: ayer 01:55 a. m.» o «Última lectura: 04/12/2026 01:55 a. m.».
+    /// </summary>
+    public static string UltimaLectura(DateTimeOffset? ultima, DateTime hoy)
+    {
+        if (ultima is not { } u)
+        {
+            return "Sin lecturas";
+        }
+
+        var local = u.ToLocalTime().DateTime;
+        return local.Date == hoy.Date ? $"Última lectura: {local.ToString("hh:mm:ss tt", Cultura)}"
+            : local.Date == hoy.Date.AddDays(-1) ? $"Última lectura: ayer {local.ToString("hh:mm tt", Cultura)}"
+            : $"Última lectura: {local.ToString("dd/MM/yyyy hh:mm tt", Cultura)}";
+    }
+
     public static string FechaHora(DateTime fecha) => fecha.ToString("dd/MM/yyyy HH:mm:ss", CultureInfo.InvariantCulture);
 
     public static EstiloInsignia Estado(EstadoSensor estado) => estado switch
@@ -619,9 +636,7 @@ public sealed partial class SensoresViewModel : PageViewModel, IDisposable, IVol
         EnRango = _enAlcance.Count(s => s.Estado == EstadoSensor.EnRango);
         FueraDeRango = _enAlcance.Count(s => s.Estado == EstadoSensor.FueraDeRango);
         Desconectados = _enAlcance.Count(s => s.Estado == EstadoSensor.Desconectado);
-        TextoUltimaLectura = _enAlcance.Max(s => s.UltimaLectura) is { } ultima
-            ? $"Última lectura: {ultima.ToLocalTime().ToString("hh:mm:ss tt", TextosSensores.Cultura)}"
-            : "Sin lecturas";
+        TextoUltimaLectura = TextosSensores.UltimaLectura(_enAlcance.Max(s => s.UltimaLectura), DateTime.Today);
         Avisos = Cultivo is null
             ? _enAlcance.Where(s => s.Estado == EstadoSensor.FueraDeRango).Select(s => new AvisoSensor(
                 $"{s.Condicion} de {s.Tipo.ToLower(TextosSensores.Cultura)}: {s.ValorTexto} {s.Medida}",

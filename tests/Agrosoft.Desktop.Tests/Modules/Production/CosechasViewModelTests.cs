@@ -1,4 +1,6 @@
+using Agrosoft.Core.Common;
 using Agrosoft.Core.Production;
+using Agrosoft.Core.Sales;
 using Agrosoft.Core.Security;
 using Agrosoft.Core.Territory;
 using Agrosoft.Core.Users;
@@ -112,5 +114,34 @@ public class CosechasViewModelTests
 
         Assert.Equal(PageKey.DetalleUnidad, c.Navegacion.Pagina);
         Assert.Equal(EstadoCultivo.Activo, (await c.Territorio.ObtenerCultivosAsync("1")).Single(x => x.Id == "crop-2").Estado);
+    }
+
+    [Fact]
+    public async Task SinPermisoDeVentas_MuestraLasCosechasSinVendidoNiDisponible()
+    {
+        var territorio = new DemoTerritorioService();
+        var pagina = new CosechasViewModel(new DemoCosechasService(), new VentasSinPermiso(), territorio, Sesiones.Con(Rol.Aprendiz),
+            new PermissionService(), new NavegacionRegistrada(), new DialogService(), new Notificador(), new ContextoCultivoService(territorio));
+        pagina.Inicializar(PageKey.Cosechas, null);
+
+        await pagina.CargarAsync();
+
+        Assert.Equal("9", pagina.Total);
+        var maiz = pagina.Filas.Single(f => f.Cosecha.Id == "LP-014");
+        Assert.Equal(("—", "—"), (maiz.VendidoTexto, maiz.DisponibleTexto));
+    }
+
+    /// <summary>Como responde el backend al aprendiz: 403 en GET /ventas.</summary>
+    private sealed class VentasSinPermiso : IVentasService
+    {
+        public Task<IReadOnlyList<Venta>> ObtenerVentasAsync(CancellationToken cancellationToken = default) =>
+            throw new ServicioDatosException(ErroresDatos.SinPermiso);
+
+        public Task<Venta> GuardarVentaAsync(Venta venta, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        public Task<IReadOnlyList<ClienteComercial>> ObtenerClientesAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        public Task<ClienteComercial> GuardarClienteAsync(ClienteComercial cliente, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
     }
 }
