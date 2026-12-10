@@ -21,6 +21,8 @@ public sealed partial class LoginViewModel : ViewModelBase
     private readonly ILogger<LoginViewModel> _logger;
     private readonly IReconocedorBiometrico? _biometria;
     private readonly IAccesosBiometricos? _accesosBiometricos;
+    private readonly IEnrolamientoBiometrico? _enrolamiento;
+    private readonly IPlantillasBiometricas? _plantillas;
 
     /// <summary>Persona reconocida sin acceso guardado: se activa al iniciar sesión con correo y contraseña.</summary>
     private string? _personaPorActivar;
@@ -29,7 +31,8 @@ public sealed partial class LoginViewModel : ViewModelBase
         IAuthService authService, IPreferenciasService preferencias, ILogger<LoginViewModel> logger,
         IRegistroCuentasService? registroCuentas = null, TimeProvider? reloj = null, Shared.Services.ISelectorArchivos? selector = null,
         Func<string, string>? codificarFoto = null, IRecuperacionContrasenaService? recuperacion = null,
-        IReconocedorBiometrico? biometria = null, IAccesosBiometricos? accesosBiometricos = null)
+        IReconocedorBiometrico? biometria = null, IAccesosBiometricos? accesosBiometricos = null,
+        IEnrolamientoBiometrico? enrolamiento = null, IPlantillasBiometricas? plantillas = null)
     {
         ArgumentNullException.ThrowIfNull(authService);
         ArgumentNullException.ThrowIfNull(preferencias);
@@ -43,6 +46,8 @@ public sealed partial class LoginViewModel : ViewModelBase
         _recuperacion = recuperacion;
         _biometria = biometria;
         _accesosBiometricos = accesosBiometricos;
+        _enrolamiento = enrolamiento;
+        _plantillas = plantillas;
 
         var correoRecordado = preferencias.ObtenerCorreoRecordado();
         Correo = correoRecordado ?? string.Empty;

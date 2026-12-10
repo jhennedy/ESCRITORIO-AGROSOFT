@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!-- face-api en un marco oculto y aparte: trae su propio TensorFlow, que no puede convivir
+     en la misma página con el TensorFlow 1.3.1 de Teachable Machine (el análisis no terminaba nunca). -->
+<html lang="es">
+<head><meta charset="UTF-8"></head>
+<body>
+<script src="lib/face-api.js"></script>
+<script>
+    const lienzo = document.createElement("canvas");
+
+    // Carga los modelos y hace un primer análisis en vacío para que la cámara no espere por él.
+    async function preparar() {
+        await faceapi.tf.ready();
+        await Promise.all([
+            faceapi.nets.tinyFaceDetector.loadFromUri("models/facial"),
+            faceapi.nets.faceLandmark68TinyNet.loadFromUri("models/facial"),
+            faceapi.nets.faceRecognitionNet.loadFromUri("models/facial")
+        ]);
+        lienzo.width = lienzo.height = 320;
+        await describir(lienzo);
+    }
+
+    // Vector de 128 números del rostro (o null si no se ve ninguna cara).
+    // Se copia la imagen a un lienzo propio: face-api no admite elementos de otro documento.
+    async function describir(origen) {
+        if (origen !== lienzo) {
+            lienzo.width = origen.width;
+            lienzo.height = origen.height;
+            lienzo.getContext("2d").drawImage(origen, 0, 0);
+        }
+        const r = await faceapi.detectSingleFace(lienzo, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 }))
+            .withFaceLandmarks(true).withFaceDescriptor();
+        return r ? Array.from(r.descriptor) : null;
+    }
+</script>
+</body>
+</html>

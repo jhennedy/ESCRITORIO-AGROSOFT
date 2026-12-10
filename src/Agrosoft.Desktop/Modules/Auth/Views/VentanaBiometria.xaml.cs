@@ -14,18 +14,32 @@ public partial class VentanaBiometria : Window
 {
     private const string Host = "agrosoft-biometria.local";
     private readonly ModoBiometrico _modo;
+    private readonly string _plantillasJson;
+    private readonly bool _registro;
 
-    public VentanaBiometria(ModoBiometrico modo)
+    /// <param name="modo">Rostro, voz o postura.</param>
+    /// <param name="plantillasJson">Plantillas de las personas registradas en la app (null si no hay).</param>
+    /// <param name="registro">true: captura las muestras de una persona nueva en vez de reconocerla.</param>
+    /// <param name="titulo">Título del encabezado en modo registro (p. ej. «Paso 1 de 3: rostro»).</param>
+    public VentanaBiometria(ModoBiometrico modo, string? plantillasJson = null, bool registro = false, string? titulo = null)
     {
         _modo = modo;
+        _registro = registro;
+        _plantillasJson = string.IsNullOrWhiteSpace(plantillasJson) ? "{}" : plantillasJson;
         InitializeComponent();
-        Title = $"AGROSOFT · Ingreso por {Nombre(modo).ToLowerInvariant()}";
-        Titulo.Text = $"Ingreso por {Nombre(modo).ToLowerInvariant()}";
+        var encabezado = registro
+            ? titulo ?? $"Registrar {Nombre(modo).ToLowerInvariant()}"
+            : $"Ingreso por {Nombre(modo).ToLowerInvariant()}";
+        Title = $"AGROSOFT · {encabezado}";
+        Titulo.Text = encabezado;
         Loaded += async (_, _) => await InicializarAsync();
         Closed += (_, _) => Navegador.Dispose(); // apaga la cámara y el micrófono al cerrar
     }
 
     public string? UsuarioReconocido { get; private set; }
+
+    /// <summary>En modo registro: los «embeddings» capturados (una fila por muestra).</summary>
+    public float[][]? MuestrasCapturadas { get; private set; }
 
     private static string Nombre(ModoBiometrico modo) => modo switch
     {
@@ -88,7 +102,10 @@ public partial class VentanaBiometria : Window
         BotonReintentar.IsEnabled = false;
         Estado.Text = _modo == ModoBiometrico.Voz ? "Di tu palabra de acceso..." : "Mira a la cámara...";
         var modo = _modo.ToString().ToLowerInvariant();
-        await Navegador.CoreWebView2.ExecuteScriptAsync($"iniciar('{modo}')");
+        // _plantillasJson es JSON válido (y también una expresión JavaScript válida).
+        await Navegador.CoreWebView2.ExecuteScriptAsync(_registro
+            ? $"registrar('{modo}')"
+            : $"iniciar('{modo}', {_plantillasJson})");
     }
 
     /// <summary>La página envía {"tipo":"ok","usuario":"..."} o {"tipo":"error","mensaje":"..."}.</summary>
@@ -100,7 +117,19 @@ public partial class VentanaBiometria : Window
             var raiz = json.RootElement;
             var tipo = raiz.TryGetProperty("tipo", out var t) ? t.GetString() : null;
 
-            if (tipo == "ok" && raiz.TryGetProperty("usuario", out var u) && !string.IsNullOrWhiteSpace(u.GetString()))
+            if (tipo == "registro" && raiz.TryGetProperty("muestras", out var m2))
+            {
+                MuestrasCapturadas = JsonSerializer.Deserialize<float[][]>(m2.GetRawText());
+                if (MuestrasCapturadas is { Length: > 0 })
+                {
+                    DialogResult = true;
+                }
+                else
+                {
+                    MostrarError("No se capturaron muestras. Inténtalo de nuevo.");
+                }
+            }
+            else if (tipo == "ok" && raiz.TryGetProperty("usuario", out var u) && !string.IsNullOrWhiteSpace(u.GetString()))
             {
                 UsuarioReconocido = u.GetString()!.Trim();
                 DialogResult = true;

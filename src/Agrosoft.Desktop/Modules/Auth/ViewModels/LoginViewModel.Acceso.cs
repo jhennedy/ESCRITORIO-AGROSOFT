@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using Agrosoft.Core.Auth;
 using Agrosoft.Core.Common;
+using Agrosoft.Desktop.Modules.Auth.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -396,6 +397,7 @@ public sealed partial class LoginViewModel
             }
 
             CompletarVerificacion(correo);
+            await RegistrarBiometriaAsync(correo, RegContrasena, $"{RegNombre.Trim()} {RegApellido.Trim()}".Trim()).ConfigureAwait(true);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -598,6 +600,7 @@ public sealed partial class LoginViewModel
             var correo = RegCorreo.Trim().ToLowerInvariant();
             await _registroCuentas!.VerificarCodigoAsync(correo, string.Concat(Codigo.Select(c => c.Valor))).ConfigureAwait(true);
             CompletarVerificacion(correo);
+            await RegistrarBiometriaAsync(correo, RegContrasena, $"{RegNombre.Trim()} {RegApellido.Trim()}".Trim()).ConfigureAwait(true);
         }
         catch (ServicioDatosException ex)
         {
@@ -617,6 +620,47 @@ public sealed partial class LoginViewModel
         MensajeError = null;
         CorreoVerificado = true;
         Modo = ModoAcceso.Login;
+    }
+
+    /// <summary>
+    /// Tras verificar el correo, la persona nueva registra ahí mismo su rostro, su postura y su voz (cada paso se puede
+    /// omitir con «Cancelar»). Las muestras quedan en este equipo y el acceso se enlaza con su correo y contraseña,
+    /// igual que el de los 5 integrantes del modelo de Teachable Machine, que no se tocan.
+    /// </summary>
+    private async Task RegistrarBiometriaAsync(string correo, string contrasena, string nombre)
+    {
+        if (_enrolamiento is null || _plantillas is null || _accesosBiometricos is null || string.IsNullOrEmpty(contrasena))
+        {
+            return;
+        }
+
+        try
+        {
+            ModoBiometrico[] pasos = [ModoBiometrico.Rostro, ModoBiometrico.Postura, ModoBiometrico.Voz];
+            var guardados = new List<string>();
+            for (var i = 0; i < pasos.Length; i++)
+            {
+                var modo = pasos[i];
+                var titulo = $"Registro {i + 1} de {pasos.Length}: {modo.ToString().ToLowerInvariant()}";
+                var muestras = await _enrolamiento.CapturarAsync(modo, titulo).ConfigureAwait(true);
+                if (muestras is { Length: > 0 })
+                {
+                    _plantillas.Guardar(correo, nombre, modo, muestras);
+                    guardados.Add(modo.ToString().ToLowerInvariant());
+                }
+            }
+
+            if (guardados.Count > 0)
+            {
+                _accesosBiometricos.Guardar(correo, new CredencialesLogin(correo, contrasena));
+                MensajeInformativo = $"Ingreso biométrico activado ({string.Join(", ", guardados)}). "
+                    + "Ya puedes entrar con los botones Rostro, Voz o Postura.";
+            }
+        }
+        catch (Exception ex)
+        {
+            LogErrorInesperado(_logger, ex); // el registro de la cuenta ya terminó: solo queda sin biometría
+        }
     }
 
     private SolicitudRegistro CrearSolicitud(string? foto) => new(
