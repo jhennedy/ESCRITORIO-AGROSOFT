@@ -88,7 +88,8 @@ public sealed partial class RegistroSensorViewModel : ViewModelBase
         // Con datos reales, los valores por defecto del prototipo se cambian por la primera opción disponible.
         if (opciones is not null)
         {
-            Tipo = Elegir(Tipo, Tipos);
+            // Sin tipos en la base no se ofrece el de ejemplo («Temperatura (°C)»): no existe y el guardado fallaría.
+            Tipo = Tipos.Count == 0 ? string.Empty : Elegir(Tipo, Tipos);
             Configuracion = Elegir(Configuracion, Configuraciones);
             if (cultivo is null)
             {
@@ -105,6 +106,9 @@ public sealed partial class RegistroSensorViewModel : ViewModelBase
         opciones.Count == 0 || opciones.Contains(actual) ? actual : opciones[0];
 
     public bool EsEdicion => _sensor is not null;
+
+    /// <summary>La base aún no tiene tipos de sensor: el formulario avisa que hay que crearlos primero en la pestaña Tipos.</summary>
+    public bool SinTipos => Tipos.Count == 0;
 
     public bool Bloqueado => _cultivo is not null;
 
@@ -282,6 +286,11 @@ public sealed partial class RegistroSensorViewModel : ViewModelBase
     [RelayCommand]
     private async Task GuardarAsync()
     {
+        if (string.IsNullOrWhiteSpace(Tipo))
+        {
+            return;  // el aviso «Aún no hay tipos de sensor» ya se muestra bajo el campo
+        }
+
         var unidad = _cultivo?.UnidadNombre ?? UnidadProductiva;
         var lote = _cultivo?.LoteNombre ?? Lote.Split(" (")[0];
         var sublote = _cultivo is null ? Sublote : _cultivo.SubloteNombre ?? "Sin sublote";

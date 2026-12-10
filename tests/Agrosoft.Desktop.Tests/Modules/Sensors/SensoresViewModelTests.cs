@@ -262,6 +262,19 @@ public class SensoresViewModelTests
     }
 
     [Fact]
+    public async Task Registro_SinTiposEnLaBase_AvisaYNoIntentaGuardar()
+    {
+        var opciones = new OpcionesSensores([], ["EMQX"], ["Hortalizas"], ["Lote Norte (Hortalizas)"], ["Sin sublote"], ["Tomate"]);
+        var guardados = 0;
+        var registro = new RegistroSensorViewModel(null, null, [], (_, _) => { guardados++; return Task.CompletedTask; }, () => { }, opciones);
+
+        Assert.True(registro.SinTipos);
+        Assert.Equal(string.Empty, registro.Tipo);
+        await registro.GuardarCommand.ExecuteAsync(null);
+        Assert.Equal(0, guardados);
+    }
+
+    [Fact]
     public async Task Conexion_ProbarUsaElServicioYLaContrasenaSoloSeEnviaUnaVez()
     {
         var c = await CrearAsync(Rol.Administrador);

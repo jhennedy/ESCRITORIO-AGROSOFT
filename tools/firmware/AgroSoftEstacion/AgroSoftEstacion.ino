@@ -37,6 +37,7 @@
 #include <Preferences.h>
 #include <DHT.h>
 #include <RTClib.h>
+#include <time.h>
 #include <LiquidCrystal_I2C.h>
 
 // Pines de los sensores
@@ -154,6 +155,18 @@ float luzLux;
 int pantalla = 0;
 
 bool relojDisponible = false;
+
+// Hora por internet (NTP): pone en hora el DS3231 al tener WiFi y luego cada 6 h
+const char* ZONA_HORARIA = "<-05>5";  // Colombia, UTC-5 sin horario de verano
+bool ntpIniciado = false;
+unsigned long tiempoSincronizacion = 0;
+bool relojSincronizado = false;
+const unsigned long intervaloSincronizacion = 6UL * 60UL * 60UL * 1000UL;
+const unsigned long intervaloReintentoHora = 30000;
+
+// Redes que bloquean el puerto de EMQX: tras varios fallos de red seguidos se pasa a otra red conocida
+int fallosRedMqtt = 0;
+const int fallosParaCambiarRed = 6;  // 6 intentos cada 5 s = 30 s
 
 unsigned long tiempoPantalla = 0;
 unsigned long tiempoLectura = 0;
@@ -339,6 +352,53 @@ bool conectarRedConocida(unsigned long espera) {
   return wifiMulti->run(espera) == WL_CONNECTED;
 }
 
+// La red actual no deja llegar a EMQX: se conecta a otra red conocida que este al alcance (la de mejor señal)
+bool cambiarAOtraRed() {
+  String actual = WiFi.SSID();
+  int encontradas = WiFi.scanNetworks();
+  int mejor = -1;
+  int mejorSenal = -1000;
+  for (int i = 0; i < MAX_REDES; i++) {
+    if (redesSsid[i][0] == '\0' || actual == redesSsid[i]) continue;
+    for (int j = 0; j < encontradas; j++) {
+      if (WiFi.SSID(j) == redesSsid[i] && WiFi.RSSI(j) > mejorSenal) {
+        mejor = i;
+        mejorSenal = WiFi.RSSI(j);
+      }
+    }
+  }
+  WiFi.scanDelete();
+
+  if (mejor < 0) {
+    Serial.print("La red ");
+    Serial.print(actual);
+    Serial.println(" no deja llegar a EMQX y no hay otra red conocida al alcance");
+    return false;
+  }
+
+  Serial.print("La red ");
+  Serial.print(actual);
+  Serial.print(" no deja llegar a EMQX: cambiando a ");
+  Serial.println(redesSsid[mejor]);
+
+  WiFi.disconnect();
+  WiFi.begin(redesSsid[mejor], redesClave[mejor][0] != '\0' ? redesClave[mejor] : NULL);
+  unsigned long limite = millis() + 12000;
+  while (WiFi.status() != WL_CONNECTED && millis() < limite) {
+    delay(200);
+  }
+
+  if (WiFi.status() == WL_CONNECTED) {
+    Serial.print("WiFi conectado: ");
+    Serial.println(WiFi.SSID());
+    return true;
+  }
+
+  Serial.println("No se pudo conectar; vuelve a la red de mejor señal");
+  conectarRedConocida(esperaRedReintento);
+  return false;
+}
+
 // ---------------------------------------------------------------
 // WiFi
 // ---------------------------------------------------------------
@@ -458,14 +518,107 @@ bool conectarMQTT() {
                          temaEstado, 1, true, "offline");
 
   if (ok) {
+    fallosRedMqtt = 0;
     Serial.println("MQTT conectado");
     mqtt.publish(temaEstado, "online", true);
   } else {
     // 4 o 5 = usuario o clave incorrectos (EMQX Cloud los exige)
     Serial.print("Fallo MQTT, codigo: ");
     Serial.println(mqtt.state());
+    if (atoi(mqttPuerto) == 8883) {
+      char detalle[100];
+      if (clienteSeguro.lastError(detalle, sizeof(detalle)) != 0) {
+        Serial.print("Detalle TLS: ");
+        Serial.println(detalle);
+      }
+    }
+    // -2 = no se pudo abrir la conexion, -4 = sin respuesta: la red no deja llegar al broker
+    // (4 o 5 son usuario/clave y cambiar de red no lo arregla)
+    fallosRedMqtt = (mqtt.state() == -2 || mqtt.state() == -4) ? fallosRedMqtt + 1 : 0;
   }
 
+  return ok;
+}
+
+// Pone en hora el DS3231 con NTP sin bloquear: si la red bloquea NTP, la placa sigue con la hora del DS3231
+void sincronizarHora(unsigned long tiempoActual) {
+  if (!relojDisponible) {
+    return;
+  }
+
+  unsigned long espera = relojSincronizado ? intervaloSincronizacion : intervaloReintentoHora;
+  if (ntpIniciado && tiempoActual - tiempoSincronizacion < espera) {
+    return;
+  }
+
+  if (!ntpIniciado) {
+    configTzTime(ZONA_HORARIA, "pool.ntp.org", "time.google.com", "time.cloudflare.com");
+    ntpIniciado = true;
+    tiempoSincronizacion = tiempoActual;
+    return;  // la respuesta del servidor llega en segundo plano
+  }
+
+  tiempoSincronizacion = tiempoActual;
+  struct tm local;
+  if (getLocalTime(&local, 0) && local.tm_year + 1900 >= 2025) {
+    rtc.adjust(DateTime(local.tm_year + 1900, local.tm_mon + 1, local.tm_mday, local.tm_hour, local.tm_min, local.tm_sec));
+    relojSincronizado = true;
+    Serial.print("Hora sincronizada por NTP: ");
+    Serial.println(rtc.now().timestamp());
+    return;
+  }
+
+  // Respaldo para redes que bloquean NTP (puerto 123): la hora del encabezado "Date" de una pagina web (puerto 80)
+  if (horaPorHttp()) {
+    relojSincronizado = true;
+    Serial.print("Hora sincronizada por HTTP: ");
+    Serial.println(rtc.now().timestamp());
+  } else {
+    Serial.println("Hora: sin respuesta de NTP ni HTTP, sigue la del DS3231");
+  }
+}
+
+// Lee "Date: Wed, 09 Dec 2026 23:08:40 GMT" de una respuesta HTTP y pone el DS3231 en hora de Colombia
+bool horaPorHttp() {
+  WiFiClient web;
+  web.setTimeout(3000);
+  if (!web.connect("www.google.com", 80)) {
+    return false;
+  }
+
+  web.print("HEAD / HTTP/1.1\r\nHost: www.google.com\r\nConnection: close\r\n\r\n");
+  unsigned long limite = millis() + 3000;
+  bool ok = false;
+  while (millis() < limite && (web.connected() || web.available())) {
+    if (!web.available()) {
+      delay(10);
+      continue;
+    }
+
+    String linea = web.readStringUntil('\n');
+    if (linea.length() <= 1) {
+      break;  // fin de los encabezados
+    }
+
+    if (!linea.startsWith("Date:") && !linea.startsWith("date:")) {
+      continue;
+    }
+
+    int dia, anio, hora, minuto, segundo;
+    char mesTexto[4];
+    if (sscanf(linea.c_str() + 5, " %*3s, %d %3s %d %d:%d:%d", &dia, mesTexto, &anio, &hora, &minuto, &segundo) == 6) {
+      const char* meses = "JanFebMarAprMayJunJulAugSepOctNovDec";
+      const char* encontrado = strstr(meses, mesTexto);
+      if (encontrado != nullptr && anio >= 2025) {
+        DateTime utc(anio, (encontrado - meses) / 3 + 1, dia, hora, minuto, segundo);
+        rtc.adjust(utc - TimeSpan(0, 5, 0, 0));  // Colombia = UTC-5
+        ok = true;
+      }
+    }
+    break;
+  }
+
+  web.stop();
   return ok;
 }
 
@@ -485,10 +638,16 @@ void gestionarConexiones(unsigned long tiempoActual) {
     return;
   }
 
+  sincronizarHora(tiempoActual);
+
   if (!mqtt.connected()) {
     if (tiempoActual - tiempoReintentoMQTT >= intervaloReintentoMQTT) {
       tiempoReintentoMQTT = tiempoActual;
-      conectarMQTT();
+      if (!conectarMQTT() && fallosRedMqtt >= fallosParaCambiarRed) {
+        fallosRedMqtt = 0;
+        cambiarAOtraRed();
+        tiempoReintentoMQTT = 0;
+      }
     }
   } else {
     mqtt.loop();

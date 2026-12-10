@@ -59,6 +59,8 @@
                             <StackPanel Grid.Row="1" Style="{StaticResource Campo}">
                                 <ContentControl Style="{StaticResource Iot.Rotulo}" Content="Tipo de sensor" Tag="*" />
                                 <ComboBox Style="{StaticResource Iot.Selector}" ItemsSource="{Binding Tipos}" SelectedItem="{Binding Tipo}" AutomationProperties.Name="Tipo de sensor" />
+                                <TextBlock Text="Aún no hay tipos de sensor. Créalos primero en la pestaña Tipos." TextWrapping="Wrap" FontSize="11" Foreground="#B92F2F" Margin="0,5,0,0"
+                                           Visibility="{Binding SinTipos, Converter={StaticResource BoolToVisibility}}" />
                             </StackPanel>
                             <StackPanel Grid.Row="1" Grid.Column="1" Style="{StaticResource Campo}">
                                 <ContentControl Style="{StaticResource Iot.Rotulo}" Content="Protocolo" Tag="*" />
